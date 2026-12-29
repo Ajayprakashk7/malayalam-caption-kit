@@ -4,6 +4,12 @@ A local, offline **subtitle quality-control and conservative reflow CLI/library*
 
 This is not transcription, dubbing, translation, a video renderer, or an automatic timing editor.
 
+## Visual render reference
+
+![Two genuine libass-rendered synthetic Malayalam subtitle frames on a neutral background](docs/images/malayalam-caption-render-reference.png)
+
+*Actual stills from the checked 1080×1920 example at 1.5s (left) and 10.0s (right), composited side by side for documentation. Both have measured horizontal bounds within the preset margins (approximately x=81–1000 and x=322–760 respectively in their original 1080px frames). Reproduce from `examples/sample.ass` with the [FFmpeg command below](#vertical-ass-output). No real footage or audio was used; this is not native-reader approval or final platform QC.*
+
 ## Install from a reviewed source checkout
 
 Node 20+ is required, with Intl.Segmenter and Malayalam conjunct support. The package has zero runtime dependencies; the TypeScript build uses locked development dependencies. Registry publication is **not** implied.
@@ -81,15 +87,12 @@ Render/preview with your own approved libass-compatible editor and verify font s
 
 For a reproducible silent preview from the original synthetic fixture, use an FFmpeg build with libass and the specified font installed:
 
-    ffmpeg -f lavfi -i color=c=0x203344:s=1080x1920:r=24:d=2 -vf "ass=examples/sample.ass" -ss 1 -frames:v 1 preview.png
+    ffmpeg -f lavfi -i color=c=0x152538:s=1080x1920:r=2:d=12 -vf "ass=examples/sample.ass" -ss 1.5 -frames:v 1 preview.png
 
-This creates a still reference at 1 second; it does not generate audio or validate an entire video. Use matching frame dimensions for the 720 preset.
+This creates a still reference at 1.5 seconds (use `-ss 10` for the dialogue frame); it does not generate audio or validate an entire video. Use matching frame dimensions for the 720 preset.
 
 On this exact synthetic 1080×1920 ASS fixture, a reference render with libass 0.17.3, HarfBuzz 10.2 and Noto Sans Malayalam Bold showed the first cue's changed-pixel bounds inside the frame (x≈81–1000, two visual rows). The previous font-64/no-wrap reference touched both frame edges (x≈0–1080), visibly clipping. These are measured observations for that fixture and renderer only, not a universal pixel-width or reading-quality guarantee.
 
-![Two genuine libass-rendered synthetic Malayalam subtitle frames on a neutral background](docs/images/malayalam-caption-render-reference.png)
-
-*Actual stills from the checked 1080×1920 example at 1.5s (left) and 10.0s (right), composited side by side for documentation. Both have measured horizontal bounds within the preset margins (approximately x=81–1000 and x=322–760 respectively in their original 1080px frames). Reproduce from `examples/sample.ass` using the FFmpeg command above, setting the source duration to 12 seconds and `-ss` to the desired time. No real footage or audio was used; this is not native-reader approval or final platform QC.*
 
 ## Examples
 
