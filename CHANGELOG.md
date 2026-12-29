@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1
+
+- Use renderer smart wrapping and smaller proportional default fonts for vertical ASS, addressing observed clipping in the synthetic fixture.
+- Add bounded font size and margin CLI overrides, leaving existing caption wording, explicit line breaks and timing unchanged.
+- Regenerate example ASS scripts for both profiles and karaoke; test exact fixture consistency and override validation.
+- Clarify renderer-dependent fit and native review limitations.
+
 ## 2.0.0
 
 Breaking safety release:

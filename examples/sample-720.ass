@@ -1,0 +1,18 @@
+[Script Info]
+Title: Malayalam vertical captions
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Noto Sans Malayalam,32,&H00FFFFFF,&H00606060,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,4,2,2,48,48,228,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:03.20,Default,,0,0,0,,നമസ്കാരം, ഇന്ന് നമ്മൾ കേരളത്തിലെ\Nഒരു ചെറിയ ഗ്രാമത്തിലേക്കാണ് പോകുന്നത്.
+Dialogue: 0,0:00:03.40,0:00:06.00,Default,,0,0,0,,അവിടെ ഒരു ചെറിയ വായനശാലയുണ്ട്.
+Dialogue: 0,0:00:06.20,0:00:09.00,Default,,0,0,0,,പിന്നെ camera ജനലിനടുത്തേക്ക് നീങ്ങി.
+Dialogue: 0,0:00:09.20,0:00:12.00,Default,,0,0,0,,- മഴ പെയ്യുന്നു.\N- വീട്ടിലേക്ക് പോകാം.

@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   parseSubtitles, writeSubtitles, convert, graphemes, graphemeCount,
   graphemeSlice, startsWithOrphanSign, breakLines, splitTextBalanced,
-  checkDocument, fixDocument, generateAss, karaokeText, REEL_PROFILE,
+  checkDocument, fixDocument, generateAss, karaokeText, REEL_PROFILE, VERTICAL_1080, VERTICAL_720,
   parseTimestamp, formatSrtTime, formatAssTime,
 } from "../dist/index.js";
 
@@ -171,10 +172,13 @@ test("ASS generation: vertical profiles, safe area, font", () => {
   const ass1080 = generateAss(d,{allowLossy:true});
   assert.match(ass1080, /PlayResX: 1080/);
   assert.match(ass1080, /PlayResY: 1920/);
-  assert.match(ass1080, /Noto Sans Malayalam,64/);
+  assert.match(ass1080, /Noto Sans Malayalam,48/);
+  assert.match(ass1080, /WrapStyle: 0/);
   assert.match(ass1080, /,72,72,340,1/); // margins incl. safe-area MarginV
-  const ass720 = generateAss(d, { allowLossy:true, profile: { name: "720x1280", playResX: 720, playResY: 1280, fontSize: 44, outline: 4, shadow: 2, marginL: 48, marginR: 48, marginV: 228 } });
+  const ass720 = generateAss(d, { allowLossy:true, profile: VERTICAL_720 });
   assert.match(ass720, /PlayResX: 720/);
+  assert.match(ass720, /Noto Sans Malayalam,32/);
+  assert.match(ass720, /WrapStyle: 0/);
   assert.match(ass720, /,48,48,228,1/);
 });
 
@@ -186,4 +190,23 @@ test("karaoke tags sum to cue duration", () => {
   assert.equal(tags.reduce((a, b) => a + b, 0), 300);
   const ass = generateAss(doc([cue]), { karaoke: true });
   assert.match(ass, /\{\\k\d+\}/);
+});
+
+test("vertical ASS presets preserve caption words/timing and match shipped samples", () => {
+  const fixture = name => readFileSync(new URL("../examples/"+name, import.meta.url), "utf8");
+  const input = parseSubtitles(fixture("sample-clean.srt"), "sample-clean.srt");
+  for(const [profile,name,karaoke] of [[VERTICAL_1080,"sample.ass",false],
+      [VERTICAL_720,"sample-720.ass",false],[VERTICAL_1080,"sample-karaoke.ass",true]]) {
+    const text = generateAss(input,{profile,karaoke});
+    assert.equal(text, fixture(name));
+    const parsed = parseSubtitles(text, "sample.ass");
+    assert.deepEqual(parsed.cues.map(c=>[c.startMs,c.endMs]),input.cues.map(c=>[c.startMs,c.endMs]));
+    assert.deepEqual(parsed.cues.map(c=>c.text.replace(/\n/g," ")),input.cues.map(c=>c.text.replace(/\n/g," ")));
+    assert.equal(parsed.cues.at(-1).text,input.cues.at(-1).text); // speaker lines preserved
+  }
+});
+test("ASS profile rejects trivially unusable font-space combinations", () => {
+  const d=doc([{index:1,startMs:0,endMs:3000,text:"മഴ"}]);
+  assert.throws(()=>generateAss(d,{profile:{...VERTICAL_1080,fontSize:950}}),/insufficient caption space/);
+  assert.throws(()=>generateAss(d,{profile:{...VERTICAL_1080,marginV:1919}}),/insufficient caption space/);
 });

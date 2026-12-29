@@ -23,7 +23,7 @@ export const VERTICAL_1080: VerticalProfile = {
   name: "1080x1920",
   playResX: 1080,
   playResY: 1920,
-  fontSize: 64,
+  fontSize: 48,
   outline: 5,
   shadow: 2,
   marginL: 72,
@@ -35,7 +35,7 @@ export const VERTICAL_720: VerticalProfile = {
   name: "720x1280",
   playResX: 720,
   playResY: 1280,
-  fontSize: 44,
+  fontSize: 32,
   outline: 4,
   shadow: 2,
   marginL: 48,
@@ -104,6 +104,10 @@ export function generateAss(doc: SubtitleDocument, options: AssOptions = {}): st
     assertProfileValue(v as number,key,["playResX","playResY","fontSize"].includes(key)?1:0,8192);
   }
   if(profile.marginL+profile.marginR>=profile.playResX || profile.marginV>=profile.playResY) throw new Error("Invalid vertical margins");
+  // Reject trivially unusable choices, not a claim that shaped text fits.
+  const padding=2*(profile.outline+profile.shadow);
+  if(profile.fontSize+padding>=profile.playResX-profile.marginL-profile.marginR ||
+     profile.fontSize+padding>=profile.playResY-profile.marginV) throw new Error("Font size and margins leave insufficient caption space");
   const reflow = options.reflowProfile ?? REEL_PROFILE;
   const style = defaultAssStyle({
     Fontname: options.font ?? "Noto Sans Malayalam",
@@ -146,7 +150,9 @@ export function generateAss(doc: SubtitleDocument, options: AssOptions = {}): st
       ScriptType: "v4.00+",
       PlayResX: String(profile.playResX),
       PlayResY: String(profile.playResY),
-      WrapStyle: "2",
+      // Allow the renderer to wrap long shaped lines at its measured width.
+      // Explicit hard line breaks remain; grapheme limits do not predict pixels.
+      WrapStyle: "0",
       ScaledBorderAndShadow: "yes",
     },
     styles: [style],

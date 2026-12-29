@@ -7,13 +7,14 @@ import {fixDocument} from "./fix.js";
 import {generateAss,VERTICAL_1080,VERTICAL_720} from "./assgen.js";
 import {BROADCAST_PROFILE,REEL_PROFILE,type Profile,type SubtitleFormat} from "./types.js";
 import {MAX_DOCUMENT_BYTES,assertProfileValue} from "./limits.js";
-const VERSION="2.0.0";
+const VERSION="2.0.1";
 const HELP=`malayalam-caption-kit — offline Malayalam subtitle QC, conservative reflow and vertical ASS
 Usage:
   mck check <input.srt|.vtt|.ass> [--format text|json|markdown] [profile flags]
   mck fix <in> <new-out> [profile flags] [--allow-lossy]
   mck convert <in> <new-out.srt|.vtt|.ass> [--allow-lossy]
-  mck ass <in> <new-out.ass> [--profile 1080x1920|720x1280] [--karaoke] [--font NAME] [--allow-lossy]
+  mck ass <in> <new-out.ass> [--profile 1080x1920|720x1280] [--karaoke] [--font NAME]
+                             [--font-size N] [--margin-x N] [--margin-bottom N] [--allow-lossy]
   mck stats <file> [profile flags]
   mck --version
 Profile flags: --profile reel|broadcast, --max-line N, --max-lines N, --max-cps N,
@@ -22,11 +23,12 @@ No existing output is overwritten. Use - for stdin or stdout (fix keeps input fo
 convert requires an output extension). Exit 0 success, 1 QC errors, 2 invalid input/failure.
 `;
 const profileFlags=["profile","max-line","max-lines","max-cps","min-gap","min-duration"];
-const values=new Set([...profileFlags,"format","font"]);
+const verticalFlags=["font-size","margin-x","margin-bottom"];
+const values=new Set([...profileFlags,...verticalFlags,"format","font"]);
 const flagSets:Record<string,Set<string>>={
   check:new Set([...profileFlags,"format"]),stats:new Set(profileFlags),
   fix:new Set([...profileFlags,"allow-lossy","no-split","no-merge"]),
-  convert:new Set(["allow-lossy"]),ass:new Set([...profileFlags,"karaoke","font","allow-lossy"])
+  convert:new Set(["allow-lossy"]),ass:new Set([...profileFlags,...verticalFlags,"karaoke","font","allow-lossy"])
 };
 function parseArgs(command:string,args:string[]){
   const options=new Map<string,string|boolean>();const files:string[]=[];
@@ -60,6 +62,17 @@ function profileFrom(opts:Map<string,string|boolean>,vertical=false):Profile{
     maxLines:num("max-lines",base.maxLines,1,20),warnGraphemesPerSecond:Math.min(base.warnGraphemesPerSecond,cps),
     errorGraphemesPerSecond:cps,minGapMs:num("min-gap",base.minGapMs,0,60_000),
     minCueMs:num("min-duration",base.minCueMs,1,base.maxCueMs)};
+}
+function verticalProfileFrom(options:Map<string,string|boolean>){
+  const base=options.get("profile")==="720x1280"?VERTICAL_720:VERTICAL_1080;
+  function pixel(name:string,fallback:number,min:number,max:number){
+    const raw=options.get(name);if(raw===undefined)return fallback;
+    if(typeof raw!=="string"||!/^\d+$/u.test(raw))throw new Error("Invalid --"+name);
+    const value=Number(raw);assertProfileValue(value,name,min,max);return value;
+  }
+  const margin=pixel("margin-x",base.marginL,0,Math.floor((base.playResX-1)/2));
+  return {...base,fontSize:pixel("font-size",base.fontSize,1,base.playResX),
+    marginL:margin,marginR:margin,marginV:pixel("margin-bottom",base.marginV,0,base.playResY-1)};
 }
 function readInput(path:string):string{
   const fd=path==="-"?0:openSync(path,constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));const chunks:Buffer[]=[];let total=0;
@@ -123,7 +136,7 @@ function main(argv:string[]):number{
   if(files[1]!=="-"&&formatOf(files[1])!=="ass")throw new Error("ASS output requires .ass extension");
   const p=profileFrom(options,true);
   if(checkDocument(doc,p).summary.error)throw new Error("Caption QC errors need correction before vertical export");
-  writeOutput(files[1],generateAss(doc,{profile:options.get("profile")==="720x1280"?VERTICAL_720:VERTICAL_1080,
+  writeOutput(files[1],generateAss(doc,{profile:verticalProfileFrom(options),
     karaoke:options.has("karaoke"),font:options.get("font") as string|undefined,reflowProfile:p,allowLossy:lossy}));
   return 0;
 }

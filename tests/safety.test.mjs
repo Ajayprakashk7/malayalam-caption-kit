@@ -118,3 +118,25 @@ test("markup tags do not trigger false mixed-script issue",()=>{
 test("stdout fix preserves exact timing and no hidden file",()=>{
   const text=srt("മഴ");const r=run(["fix","-","-"],text);assert.equal(r.status,0);assert.equal(r.stdout,text);
 });
+
+test("ASS visual flags are bounded and preserve cue text and timing",()=>{
+  const input=srt("മഴ പെയ്യുന്നു.");
+  const r=run(["ass","-","-","--profile","720x1280","--font-size","28","--margin-x","60","--margin-bottom","240"],input);
+  assert.equal(r.status,0,r.stderr);
+  assert.match(r.stdout,/Noto Sans Malayalam,28,/);
+  assert.match(r.stdout,/,60,60,240,1/);
+  assert.match(r.stdout,/WrapStyle: 0/);
+  const parsed=parseSubtitles(r.stdout,"a.ass");
+  assert.equal(parsed.cues[0].text,"മഴ പെയ്യുന്നു.");
+  assert.deepEqual([parsed.cues[0].startMs,parsed.cues[0].endMs],[0,3000]);
+  for (const flags of [["--font-size","0"],["--font-size","1.5"],["--font-size","-1"],
+      ["--font-size","99999999999999999999"],["--margin-x","540"],["--margin-bottom","1920"],
+      ["--font-size","900","--margin-x","100"],["--margin-bottom","1900"],
+      ["--font-size","32","--font-size","30"],["--margin-x"]]) {
+    const bad=run(["ass","-","-",...flags],input);
+    assert.equal(bad.status,2,flags.join(" "));assert.equal(bad.stdout,"");
+  }
+  assert.equal(run(["check","-","--font-size","42"],input).status,2);
+  const badTiming=srt("മഴ","00:00:00,000","00:00:00,020");
+  assert.equal(run(["ass","-","-","--font-size","30"],badTiming).status,2);
+});
