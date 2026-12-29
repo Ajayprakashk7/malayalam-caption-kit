@@ -3,6 +3,8 @@ import { REEL_PROFILE } from "./types.js";
 import { defaultAssStyle, plainToAssText, writeAss } from "./formats.js";
 import { visibleGraphemeCount } from "./grapheme.js";
 import { breakLines } from "./reflow.js";
+import { assTiming } from "./time.js";
+import { assertCueCount, assertTextBounds, assertProfileValue } from "./limits.js";
 
 export interface VerticalProfile {
   name: string;
@@ -49,6 +51,7 @@ export interface AssOptions {
   karaoke?: boolean;
   reflowProfile?: Profile;
   title?: string;
+  allowLossy?: boolean;
 }
 
 /**
@@ -57,22 +60,24 @@ export interface AssOptions {
  * so the tags sum to the cue duration.
  */
 export function karaokeText(cue: Cue): string {
-  const words = cue.text.replace(/\n/g, " ").split(/\s+/).filter(Boolean);
-  if (!words.length) return "";
-  const totalCs = Math.max(words.length * 12, Math.round((cue.endMs - cue.startMs) / 10));
-  const weights = words.map((w) => Math.max(1, visibleGraphemeCount(w)));
-  const totalWeight = weights.reduce((a, b) => a + b, 0);
-  let assigned = 0;
-  return words
-    .map((word, i) => {
-      const isLast = i === words.length - 1;
-      const cs = isLast
-        ? totalCs - assigned
-        : Math.max(12, Math.round((totalCs * weights[i]) / totalWeight));
-      assigned += cs;
-      return `{\\k${cs}}${plainToAssText(word)}`;
-    })
-    .join(" ");
+  assertTextBounds(cue.text);
+  const [start,end]=assTiming(cue.startMs,cue.endMs);
+  const words=cue.text.split(/[ \n]/u).filter(Boolean);
+  const cs=(end-start)/10;
+  if(!words.length || cs<words.length) throw new Error("Cue too short for positive karaoke tags");
+  if(/[\t\r]| {2,}|^ | $/u.test(cue.text)) throw new Error("Unsupported whitespace for karaoke");
+  const weights=words.map(w=>Math.max(1,visibleGraphemeCount(w)));
+  const total=weights.reduce((a,b)=>a+b,0);
+  const remaining=cs-words.length;
+  let allocated=0; let cumulative=0; let wi=0;
+  const tag=(word:string):string=>{
+    cumulative+=weights[wi++];
+    const next=Math.floor(remaining*cumulative/total);
+    const n=1+next-allocated;
+    allocated=next;
+    return `{\\k${n}}${plainToAssText(word)}`;
+  };
+  return cue.text.split("\n").map(line=>line.split(" ").filter(Boolean).map(tag).join(" ")).join("\\N");
 }
 
 /**
@@ -86,7 +91,19 @@ export function karaokeText(cue: Cue): string {
  * "Noto Sans Malayalam, Anek Malayalam, Manjari, sans-serif".
  */
 export function generateAss(doc: SubtitleDocument, options: AssOptions = {}): string {
+  assertCueCount(doc.cues.length);
+  if(!doc.cues.length) throw new Error("No subtitle cues found");
+  if (options.font && (/[\r\n,{}\\<>\x00-\x1f]/u.test(options.font) || options.font.length>128)) throw new Error("Invalid ASS font family");
+  if (options.title && /[\r\n\u0000]/u.test(options.title)) throw new Error("Invalid ASS title");
+  const metadata=doc.format==="ass" || !!doc.vttBlocks?.length || (doc.vttHeader!==undefined && doc.vttHeader!=="WEBVTT") ||
+    doc.cues.some(c=>c.settings||c.style||c.identifier||c.name||c.ass?.rawText);
+  if(metadata && !options.allowLossy) throw new Error("Vertical styling would replace source metadata; use --allow-lossy after review");
   const profile = options.profile ?? VERTICAL_1080;
+  for(const [key,v] of Object.entries(profile)) {
+    if(key==="name") continue;
+    assertProfileValue(v as number,key,["playResX","playResY","fontSize"].includes(key)?1:0,8192);
+  }
+  if(profile.marginL+profile.marginR>=profile.playResX || profile.marginV>=profile.playResY) throw new Error("Invalid vertical margins");
   const reflow = options.reflowProfile ?? REEL_PROFILE;
   const style = defaultAssStyle({
     Fontname: options.font ?? "Noto Sans Malayalam",
@@ -103,7 +120,8 @@ export function generateAss(doc: SubtitleDocument, options: AssOptions = {}): st
   });
 
   const cues: Cue[] = doc.cues.map((cue) => {
-    const reflowed = { ...cue, text: breakLines(cue.text, reflow).join("\n") };
+    const [startMs,endMs]=assTiming(cue.startMs,cue.endMs,options.allowLossy);
+    const reflowed = { ...cue, startMs,endMs,text: breakLines(cue.text, reflow).join("\n") };
     return {
       ...reflowed,
       style: "Default",

@@ -1,141 +1,87 @@
-import { PARTICLES, graphemeCount, graphemeSlice, stripPunctuation } from "./grapheme.js";
+import { PARTICLES, graphemeCount, stripPunctuation, startsWithOrphanSign } from "./grapheme.js";
+import { MAX_TOKENS, assertTextBounds, assertProfileValue } from "./limits.js";
+export interface ReflowOptions { maxGraphemesPerLine: number; maxLines: number; }
 
-export interface ReflowOptions {
-  maxGraphemesPerLine: number;
-  maxLines: number;
-}
-
-interface Token {
-  text: string;
-  /** Visible graphemes including a following space when joined. */
-  width: number;
-}
-
-/**
- * Tokenise into words. English words in mixed Manglish text stay
- * intact; a single word longer than a whole line is split only at
- * grapheme-cluster boundaries (never inside a conjunct/chillu/ZWJ
- * sequence), as a last resort.
- */
-function tokenize(text: string, maxPerLine: number): Token[] {
-  const words = text.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
-  const tokens: Token[] = [];
-  for (const word of words) {
-    const width = graphemeCount(word);
-    if (width <= maxPerLine) {
-      tokens.push({ text: word, width });
-    } else {
-      for (let i = 0; i < width; i += maxPerLine) {
-        const chunk = graphemeSlice(word, i, i + maxPerLine);
-        tokens.push({ text: chunk, width: graphemeCount(chunk) });
-      }
-    }
-  }
-  return tokens;
-}
-
-function breakBonus(lastWordOfLine: string, firstWordOfNext: string): number {
+function breakBonus(last: string, first: string): number {
   let bonus = 0;
-  if (/[.,;:!?…—–]["”’)]?$/.test(lastWordOfLine)) bonus += 6; // clause boundary
-  if (PARTICLES.has(stripPunctuation(lastWordOfLine))) bonus += 3; // phrase-final particle
-  if (PARTICLES.has(stripPunctuation(firstWordOfNext))) bonus -= 4; // don't strand a particle
+  if (/[.,;:!?…—–]["”’)]?$/.test(last)) bonus += 6;
+  if (PARTICLES.has(stripPunctuation(last))) bonus += 3;
+  if (PARTICLES.has(stripPunctuation(first))) bonus -= 4;
   return bonus;
 }
-
-/**
- * Break text into balanced lines of at most `maxGraphemesPerLine`
- * graphemes, preferring at most `maxLines` lines.
- *
- * Dynamic programming over word tokens: cost penalises overflow
- * heavily, then line-length imbalance against the ideal balanced
- * width, and rewards breaks at punctuation / Malayalam particles.
- * Deterministic: ties resolve to the earliest break.
- */
-export function breakLines(text: string, options: ReflowOptions): string[] {
-  const { maxGraphemesPerLine: maxPerLine, maxLines } = options;
-  const tokens = tokenize(text, maxPerLine);
-  if (tokens.length === 0) return [];
-
-  const totalWidth = tokens.reduce((sum, t) => sum + t.width, 0) + tokens.length - 1;
-  const lineCount = Math.max(1, Math.min(maxLines, Math.ceil(totalWidth / maxPerLine) || 1));
-  // If the text cannot fit in maxLines at all, use as many lines as needed;
-  // cue splitting (fix mode) is responsible for enforcing the line cap.
-  const lines = totalWidth > maxPerLine * maxLines
-    ? Math.ceil(totalWidth / maxPerLine)
-    : lineCount;
-  const ideal = totalWidth / lines;
-
-  const n = tokens.length;
-  // width(i,j): graphemes of tokens[i..j) joined with spaces.
+export function assertReflowOptions(o: ReflowOptions): void {
+  assertProfileValue(o.maxGraphemesPerLine, "max-line", 1, 200);
+  assertProfileValue(o.maxLines, "max-lines", 1, 20);
+}
+/** Only break at existing ordinary spaces; never insert a space inside a word.
+ * Existing speaker/markup formatting is kept untouched, or rejected if it does not fit.
+ * Impossible layouts fail explicitly; no silent overflow. */
+export function breakLines(text: string, o: ReflowOptions): string[] {
+  assertReflowOptions(o); assertTextBounds(text);
+  if (!text.trim()) return [];
+  if (text.split(/[ \t\n]+/u).some(startsWithOrphanSign)) throw new Error("Orphaned signs require manual source correction");
+  const before = text.split("\n");
+  // Treat existing line breaks (speaker and manually timed lines), markup, and unusual
+  // whitespace conservatively. Keep exact text intact if it already fits.
+  if (before.length <= o.maxLines && before.every(l => graphemeCount(l) <= o.maxGraphemesPerLine)) return before;
+  if (/(?:^|\n)\s*[-–—]\s|<|>|\{|\}|\\/u.test(text)) throw new Error("Styled or speaker-separated cue needs manual reflow");
+  if (/[^ \n]\s{2,}|[^\S \n]|^\s|\s$/u.test(text)) throw new Error("Nonstandard spacing requires manual reflow");
+  const words = text.split(/[ \n]/u).filter(Boolean);
+  if (words.length > MAX_TOKENS) throw new Error("Cue exceeds token limit");
+  if (words.some(startsWithOrphanSign)) throw new Error("Orphaned signs require manual source correction");
+  const widths = words.map(graphemeCount);
+  if (widths.some(w => w > o.maxGraphemesPerLine)) throw new Error("A word exceeds the line limit; refusing to split it");
+  if (words.length === 0) return [];
+  const n = words.length;
   const prefix = [0];
-  for (const t of tokens) prefix.push(prefix[prefix.length - 1] + t.width);
-  const width = (i: number, j: number) => prefix[j] - prefix[i] + (j - i - 1);
-
-  const INF = Number.POSITIVE_INFINITY;
-  // dp[l][j] = min cost to lay out first j tokens in l lines.
-  const dp: number[][] = Array.from({ length: lines + 1 }, () => Array(n + 1).fill(INF));
-  const parent: number[][] = Array.from({ length: lines + 1 }, () => Array(n + 1).fill(-1));
-  dp[0][0] = 0;
-  for (let l = 1; l <= lines; l++) {
-    for (let j = l; j <= n; j++) {
-      for (let i = l - 1; i < j; i++) {
-        if (dp[l - 1][i] === INF) continue;
-        const w = width(i, j);
-        const overflow = Math.max(0, w - maxPerLine);
-        let cost = dp[l - 1][i] + overflow * overflow * 100 + (w - ideal) ** 2;
-        if (j < n) cost -= breakBonus(tokens[j - 1].text, tokens[j].text) * 4;
-        if (cost < dp[l][j] - 1e-9) {
-          dp[l][j] = cost;
-          parent[l][j] = i;
-        }
+  for (const w of widths) prefix.push(prefix.at(-1)! + w);
+  const width = (i: number, j: number) => prefix[j] - prefix[i] + j - i - 1;
+  // Greedy longest feasible prefixes yield the minimum possible line count
+  // for positive-width word tokens. Balance that count only: avoid repeated DP.
+  let count=1, current=0;
+  for (const w of widths) {
+    if(current && current+1+w>o.maxGraphemesPerLine){count++;current=w;}
+    else current+=(current?1:0)+w;
+  }
+  if(count>o.maxLines) throw new Error("Text cannot fit requested caption line limits without changing wording or timing");
+  {
+    const ideal = (prefix[n] + n - count) / count;
+    const dp: number[][] = Array.from({length:count+1},()=>Array(n+1).fill(Infinity));
+    const parents: number[][] = Array.from({length:count+1},()=>Array(n+1).fill(-1));
+    dp[0][0] = 0;
+    for (let l = 1; l <= count; l++) for (let j = l; j <= n; j++) {
+      for (let i = j-1; i >= l-1; i--) {
+        const w = width(i,j);
+        if (w > o.maxGraphemesPerLine) break;
+        if (!Number.isFinite(dp[l-1][i])) continue;
+        const cost = dp[l-1][i] + (w-ideal)**2 - (j<n ? breakBonus(words[j-1],words[j])*4 : 0);
+        if(cost<dp[l][j]) { dp[l][j]=cost; parents[l][j]=i; }
       }
     }
+    if (!Number.isFinite(dp[count][n])) throw new Error("No feasible line layout");
+    const result:string[]=[]; let j=n;
+    for(let l=count;l>=1;l--) {const i=parents[l][j]; result.unshift(words.slice(i,j).join(" ")); j=i;}
+    return result;
   }
-
-  const result: string[] = [];
-  let j = n;
-  for (let l = lines; l >= 1; l--) {
-    const i = parent[l][j];
-    if (i < 0) break;
-    result.unshift(tokens.slice(i, j).map((t) => t.text).join(" "));
-    j = i;
-  }
-  return result.length ? result : [text.trim()];
 }
-
-export function reflowText(text: string, options: ReflowOptions): string {
-  return breakLines(text, options).join("\n");
-}
-
-/**
- * Split text into `parts` chunks at word boundaries, balanced by
- * grapheme count. Used to split an over-long cue across its timing.
- */
-export function splitTextBalanced(text: string, parts: number): string[] {
-  const words = text.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
-  if (parts <= 1 || words.length <= 1) return [words.join(" ")];
-  const total = words.reduce((s, w) => s + graphemeCount(w), 0);
-  const target = total / parts;
-  const chunks: string[] = [];
-  let current: string[] = [];
-  let currentWidth = 0;
-  for (let i = 0; i < words.length; i++) {
-    const w = graphemeCount(words[i]);
-    const remainingWords = words.length - i;
-    const remainingChunks = parts - chunks.length;
-    if (
-      current.length > 0 &&
-      chunks.length < parts - 1 &&
-      currentWidth + w > target &&
-      remainingWords >= remainingChunks
-    ) {
-      chunks.push(current.join(" "));
-      current = [];
-      currentWidth = 0;
-    }
-    current.push(words[i]);
-    currentWidth += w;
+export function reflowText(text:string,o:ReflowOptions):string{return breakLines(text,o).join("\n");}
+/** Source-preserving compatibility utility: splits only on single ordinary spaces. */
+export function splitTextBalanced(text:string,parts:number):string[]{
+  assertTextBounds(text); assertProfileValue(parts,"parts",1,20);
+  if (/[\n\t\r]| {2,}|^ | $/u.test(text)) throw new Error("Unsupported spacing for balanced split");
+  const words=text.split(" "); if (words.length>MAX_TOKENS) throw new Error("Cue exceeds token limit");
+  const chunks:string[]=[];
+  const n=Math.min(parts,words.length);
+  const weights=words.map(graphemeCount);
+  const total=weights.reduce((a,b)=>a+b,0);
+  let offset=0,assigned=0;
+  for(let p=1;p<=n;p++){
+    const last=words.length-(n-p);
+    let end=offset+1, sum=assigned+weights[offset];
+    const target=total*p/n;
+    while(end<last && (p===n || Math.abs(sum+weights[end]-target)<=Math.abs(sum-target))) sum+=weights[end++];
+    chunks.push(words.slice(offset,end).join(" "));
+    offset=end;assigned=sum;
   }
-  if (current.length) chunks.push(current.join(" "));
   return chunks;
 }

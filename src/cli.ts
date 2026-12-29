@@ -1,149 +1,131 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync } from "node:fs";
-import { extname } from "node:path";
-import { parseSubtitles, writeSubtitles } from "./formats.js";
-import { checkDocument, formatReport } from "./qc.js";
-import { fixDocument } from "./fix.js";
-import { generateAss, VERTICAL_1080, VERTICAL_720 } from "./assgen.js";
-import { BROADCAST_PROFILE, REEL_PROFILE, type Profile, type SubtitleFormat } from "./types.js";
-
-const HELP = `malayalam-caption-kit — offline Malayalam subtitle QC, reflow and vertical ASS
-
+import {constants,openSync,closeSync,fstatSync,readSync,writeFileSync,mkdtempSync,linkSync,rmSync} from "node:fs";
+import {extname,dirname,join,resolve} from "node:path";
+import {parseSubtitles,writeSubtitles} from "./formats.js";
+import {checkDocument,formatReport} from "./qc.js";
+import {fixDocument} from "./fix.js";
+import {generateAss,VERTICAL_1080,VERTICAL_720} from "./assgen.js";
+import {BROADCAST_PROFILE,REEL_PROFILE,type Profile,type SubtitleFormat} from "./types.js";
+import {MAX_DOCUMENT_BYTES,assertProfileValue} from "./limits.js";
+const VERSION="2.0.0";
+const HELP=`malayalam-caption-kit — offline Malayalam subtitle QC, conservative reflow and vertical ASS
 Usage:
-  mck check <file.srt|.vtt|.ass> [--format text|json|markdown] [profile flags]
-  mck fix <in> <out> [--no-split] [--no-merge] [profile flags]
-  mck convert <in> <out.srt|.vtt|.ass>
-  mck ass <in> <out.ass> [--profile 1080x1920|720x1280] [--karaoke] [--font "Noto Sans Malayalam"]
-  mck stats <file>
-
-Profile flags:
-  --profile reel|broadcast     (default reel: 2 lines, 30 graphemes/line)
-  --max-line <n>  --max-lines <n>  --max-cps <n>  --min-gap <ms>  --min-duration <ms>
-
-check exits 1 when errors are found. Use - for stdin/stdout where sensible.
+  mck check <input.srt|.vtt|.ass> [--format text|json|markdown] [profile flags]
+  mck fix <in> <new-out> [profile flags] [--allow-lossy]
+  mck convert <in> <new-out.srt|.vtt|.ass> [--allow-lossy]
+  mck ass <in> <new-out.ass> [--profile 1080x1920|720x1280] [--karaoke] [--font NAME] [--allow-lossy]
+  mck stats <file> [profile flags]
+  mck --version
+Profile flags: --profile reel|broadcast, --max-line N, --max-lines N, --max-cps N,
+               --min-gap MS, --min-duration MS
+No existing output is overwritten. Use - for stdin or stdout (fix keeps input format;
+convert requires an output extension). Exit 0 success, 1 QC errors, 2 invalid input/failure.
 `;
-
-function flag(args: string[], name: string): string | undefined {
-  const i = args.indexOf(`--${name}`);
-  return i >= 0 ? args[i + 1] : undefined;
-}
-
-function profileFrom(args: string[]): Profile {
-  const base = flag(args, "profile") === "broadcast" ? BROADCAST_PROFILE : REEL_PROFILE;
-  const num = (name: string, fallback: number) => {
-    const v = flag(args, name);
-    return v === undefined ? fallback : Number(v);
-  };
-  return {
-    ...base,
-    maxGraphemesPerLine: num("max-line", base.maxGraphemesPerLine),
-    maxLines: num("max-lines", base.maxLines),
-    errorGraphemesPerSecond: num("max-cps", base.errorGraphemesPerSecond),
-    minGapMs: num("min-gap", base.minGapMs),
-    minCueMs: num("min-duration", base.minCueMs),
-  };
-}
-
-function readInput(path: string): string {
-  return path === "-" ? readFileSync(0, "utf8") : readFileSync(path, "utf8");
-}
-
-function writeOutput(path: string, content: string): void {
-  if (path === "-") process.stdout.write(content);
-  else writeFileSync(path, content);
-}
-
-function formatOf(path: string): SubtitleFormat {
-  const ext = extname(path).toLowerCase();
-  if (ext === ".vtt") return "vtt";
-  if (ext === ".ass" || ext === ".ssa") return "ass";
-  return "srt";
-}
-
-function main(argv: string[]): number {
-  const [command, ...args] = argv;
-  const positional = args.filter((a) => !a.startsWith("--") && a !== flag(args, "format") && a !== flag(args, "profile") && a !== flag(args, "font"));
-  // Simpler positional extraction: drop known flag values.
-  const flagNames = new Set(["format", "profile", "font", "max-line", "max-lines", "max-cps", "min-gap", "min-duration"]);
-  const files: string[] = [];
-  for (let i = 0; i < args.length; i++) {
-    if (args[i].startsWith("--")) {
-      if (flagNames.has(args[i].slice(2))) i++;
-    } else files.push(args[i]);
+const profileFlags=["profile","max-line","max-lines","max-cps","min-gap","min-duration"];
+const values=new Set([...profileFlags,"format","font"]);
+const flagSets:Record<string,Set<string>>={
+  check:new Set([...profileFlags,"format"]),stats:new Set(profileFlags),
+  fix:new Set([...profileFlags,"allow-lossy","no-split","no-merge"]),
+  convert:new Set(["allow-lossy"]),ass:new Set([...profileFlags,"karaoke","font","allow-lossy"])
+};
+function parseArgs(command:string,args:string[]){
+  const options=new Map<string,string|boolean>();const files:string[]=[];
+  let positional=false;
+  for(let i=0;i<args.length;i++){
+    const a=args[i];
+    if(a==="--"&&!positional){positional=true;continue;}
+    if(!positional&&a.startsWith("--")){
+      const f=a.slice(2);if(!flagSets[command]?.has(f)||options.has(f))throw new Error("Unknown or duplicate option: "+a);
+      if(values.has(f)){
+        const next=args[++i];if(!next||next.startsWith("--"))throw new Error("Missing value for "+a);
+        options.set(f,next);
+      }else options.set(f,true);
+    }else files.push(a);
   }
-  void positional;
-
-  switch (command) {
-    case "check": {
-      if (!files[0]) throw new Error("check needs an input file");
-      const doc = parseSubtitles(readInput(files[0]), files[0]);
-      const report = checkDocument(doc, profileFrom(args));
-      const format = (flag(args, "format") ?? "text") as "text" | "json" | "markdown";
-      console.log(formatReport(report, format));
-      return report.summary.error > 0 ? 1 : 0;
-    }
-    case "fix": {
-      if (!files[0] || !files[1]) throw new Error("fix needs <in> <out>");
-      const doc = parseSubtitles(readInput(files[0]), files[0]);
-      const { document, changes } = fixDocument(doc, {
-        profile: profileFrom(args),
-        splitLongCues: !args.includes("--no-split"),
-        mergeShortCues: !args.includes("--no-merge"),
-      });
-      writeOutput(files[1], writeSubtitles(document, formatOf(files[1])));
-      for (const change of changes) console.error(change);
-      console.error(`${changes.length} change(s); wording unchanged.`);
-      return 0;
-    }
-    case "convert": {
-      if (!files[0] || !files[1]) throw new Error("convert needs <in> <out>");
-      const doc = parseSubtitles(readInput(files[0]), files[0]);
-      writeOutput(files[1], writeSubtitles(doc, formatOf(files[1])));
-      return 0;
-    }
-    case "ass": {
-      if (!files[0] || !files[1]) throw new Error("ass needs <in> <out.ass>");
-      const doc = parseSubtitles(readInput(files[0]), files[0]);
-      const vertical = flag(args, "profile") === "720x1280" ? VERTICAL_720 : VERTICAL_1080;
-      writeOutput(
-        files[1],
-        generateAss(doc, {
-          profile: vertical,
-          karaoke: args.includes("--karaoke"),
-          font: flag(args, "font"),
-          reflowProfile: profileFrom(args),
-        }),
-      );
-      return 0;
-    }
-    case "stats": {
-      if (!files[0]) throw new Error("stats needs an input file");
-      const doc = parseSubtitles(readInput(files[0]), files[0]);
-      const report = checkDocument(doc, profileFrom(args));
-      const span = doc.cues.length
-        ? (doc.cues[doc.cues.length - 1].endMs - doc.cues[0].startMs) / 1000
-        : 0;
-      console.log(
-        `${doc.cues.length} cues · ${span.toFixed(1)}s span · ` +
-          `${report.summary.error} errors · ${report.summary.warning} warnings · ${report.summary.info} info`,
-      );
-      return 0;
-    }
-    case "--help":
-    case "-h":
-    case "help":
-    case undefined:
-      console.log(HELP);
-      return 0;
-    default:
-      console.error(`Unknown command: ${command}\n\n${HELP}`);
-      return 2;
+  const required=command==="check"||command==="stats"?1:2;
+  if(files.length!==required)throw new Error("Wrong number of input/output arguments");
+  return {files,options};
+}
+function profileFrom(opts:Map<string,string|boolean>,vertical=false):Profile{
+  const key=opts.get("profile")??(vertical?"1080x1920":"reel");
+  if(vertical?key!=="1080x1920"&&key!=="720x1280":key!=="reel"&&key!=="broadcast")throw new Error("Invalid profile");
+  const base=key==="broadcast"?BROADCAST_PROFILE:REEL_PROFILE;
+  function num(name:string,fallback:number,min:number,max:number,integer=true){
+    const raw=opts.get(name);if(raw===undefined)return fallback;
+    if(typeof raw!=="string"||!/^\d+(?:\.\d+)?$/u.test(raw))throw new Error("Invalid --"+name);
+    const n=Number(raw);assertProfileValue(n,name,min,max,integer);return n;
   }
+  const cps=num("max-cps",base.errorGraphemesPerSecond,0.1,200,false);
+  return {...base,maxGraphemesPerLine:num("max-line",base.maxGraphemesPerLine,1,200),
+    maxLines:num("max-lines",base.maxLines,1,20),warnGraphemesPerSecond:Math.min(base.warnGraphemesPerSecond,cps),
+    errorGraphemesPerSecond:cps,minGapMs:num("min-gap",base.minGapMs,0,60_000),
+    minCueMs:num("min-duration",base.minCueMs,1,base.maxCueMs)};
 }
-
-try {
-  process.exitCode = main(process.argv.slice(2));
-} catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exitCode = 2;
+function readInput(path:string):string{
+  const fd=path==="-"?0:openSync(path,constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));const chunks:Buffer[]=[];let total=0;
+  try{
+    if(path!=="-"){const st=fstatSync(fd);if(!st.isFile())throw new Error("Input must be a regular file");if(st.size>MAX_DOCUMENT_BYTES)throw new Error("Input exceeds 8 MiB");}
+    while(total<=MAX_DOCUMENT_BYTES){
+      const buffer=Buffer.alloc(Math.min(65536,MAX_DOCUMENT_BYTES+1-total));const n=readSync(fd,buffer,0,buffer.length,null);
+      if(!n)break;total+=n;if(total>MAX_DOCUMENT_BYTES)throw new Error("Input exceeds 8 MiB");
+      chunks.push(buffer.subarray(0,n));
+    }
+    return new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks));
+  }finally{if(path!=="-")closeSync(fd);}
 }
+function writeOutput(path:string,content:string):void{
+  if(Buffer.byteLength(content,"utf8")>MAX_DOCUMENT_BYTES)throw new Error("Output exceeds 8 MiB");
+  if(path==="-"){process.stdout.write(content);return;}
+  // Publish only complete files, exclusively. link() is atomic and fails if
+  // the output already exists (including a symlink or original input).
+  const target=resolve(path);const temp=mkdtempSync(join(dirname(target),".mck-"));
+  try{const file=join(temp,"result");writeFileSync(file,content,{flag:"wx",mode:0o600});linkSync(file,target);}
+  finally{rmSync(temp,{recursive:true,force:true});}
+}
+function formatOf(path:string):SubtitleFormat{
+  const ext=extname(path).toLowerCase();
+  if(ext===".vtt")return "vtt";
+  if(ext===".ass")return "ass";
+  if(ext===".srt")return "srt";
+  throw new Error("Unsupported output extension");
+}
+function main(argv:string[]):number{
+  const [command,...args]=argv;
+  if(command===undefined||command==="--help"||command==="-h"||command==="help"){console.log(HELP);return 0;}
+  if(command==="--version"){if(args.length)throw new Error("Unexpected arguments");console.log(VERSION);return 0;}
+  if(!flagSets[command])throw new Error("Unknown command: "+command);
+  const {files,options}=parseArgs(command,args);
+  const lossy=options.has("allow-lossy");
+  const doc=parseSubtitles(readInput(files[0]),files[0],lossy);
+  if(command==="check"||command==="stats"){
+    const report=checkDocument(doc,profileFrom(options));
+    const fmt=options.get("format")??"text";
+    if(fmt!=="text"&&fmt!=="json"&&fmt!=="markdown")throw new Error("Invalid report format");
+    if(command==="stats")console.log(`${report.cueCount} cues · ${report.summary.error} errors · ${report.summary.warning} warnings · ${report.summary.info} info`);
+    else console.log(formatReport(report,fmt));
+    return report.summary.error?1:0;
+  }
+  if(command==="fix"){
+    const p=profileFrom(options);
+    const result=fixDocument(doc,{profile:p});
+    const report=checkDocument(result.document,p);
+    if(report.summary.error){console.error(formatReport(report,"text"));return 1;}
+    const outFormat=files[1]==="-"?doc.format:formatOf(files[1]);
+    if(outFormat!==doc.format)throw new Error("Use convert rather than fix for format changes");
+    writeOutput(files[1],writeSubtitles(result.document,outFormat,lossy));
+    for(const change of result.changes)console.error(change);
+    console.error(`${result.changes.length} change(s); cue timings unchanged.`);
+    return 0;
+  }
+  if(command==="convert"){
+    writeOutput(files[1],writeSubtitles(doc,formatOf(files[1]),lossy));return 0;
+  }
+  if(files[1]!=="-"&&formatOf(files[1])!=="ass")throw new Error("ASS output requires .ass extension");
+  const p=profileFrom(options,true);
+  if(checkDocument(doc,p).summary.error)throw new Error("Caption QC errors need correction before vertical export");
+  writeOutput(files[1],generateAss(doc,{profile:options.get("profile")==="720x1280"?VERTICAL_720:VERTICAL_1080,
+    karaoke:options.has("karaoke"),font:options.get("font") as string|undefined,reflowProfile:p,allowLossy:lossy}));
+  return 0;
+}
+try{process.exitCode=main(process.argv.slice(2));}
+catch(e){console.error(e instanceof Error?e.message:String(e));process.exitCode=2;}

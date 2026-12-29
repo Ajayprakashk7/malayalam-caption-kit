@@ -62,11 +62,12 @@ test("ASS round-trip preserves styles, script info, override tags", () => {
 });
 
 test("convert between all formats", () => {
-  const vtt = convert(SRT, "vtt", "a.srt");
+  assert.throws(() => convert(SRT, "vtt", "a.srt"), /metadata/);
+  const vtt = convert(SRT, "vtt", "a.srt",true);
   assert.match(vtt, /^WEBVTT/);
   const ass = convert(vtt, "ass", "a.vtt");
   assert.match(ass, /\[V4\+ Styles\]/);
-  const srt = convert(ass, "srt", "a.ass");
+  const srt = convert(ass, "srt", "a.ass",true);
   assert.match(srt, /നമസ്കാരം/);
 });
 
@@ -107,11 +108,9 @@ test("line breaking keeps English words intact in Manglish", () => {
   for (const word of ["camera", "zoom", "background", "blur"]) assert.ok(joined.includes(word));
 });
 
-test("single over-long word splits only at grapheme boundaries", () => {
+test("single over-long word fails rather than changing wording", () => {
   const word = "ക്ഷ".repeat(40);
-  const lines = breakLines(word, { maxGraphemesPerLine: 10, maxLines: 2 });
-  assert.equal(lines.join(""), word);
-  for (const line of lines) assert.equal(startsWithOrphanSign(line), false);
+  assert.throws(()=>breakLines(word,{maxGraphemesPerLine:10,maxLines:2}),/refusing to split/);
 });
 
 test("splitTextBalanced balances graphemes", () => {
@@ -147,46 +146,34 @@ test("QC: clean document passes", () => {
   assert.equal(report.summary.error, 0);
 });
 
-test("fix: reflow, overlap repair, merge, wording unchanged, deterministic", () => {
+test("fix: conservative reflow retains every cue, word, timing and speaker line", () => {
   const input = doc([
-    { startMs: 0, endMs: 3200, text: "നമസ്കാരം, ഇന്ന് നമ്മൾ കേരളത്തിലെ ഒരു ചെറിയ ഗ്രാമത്തിലേക്കാണ് പോകുന്നത്." },
-    { startMs: 3100, endMs: 6000, text: "അവർ പറഞ്ഞു, മഴ പെയ്താലും ഞാൻ പോകില്ല എന്ന്." },
-    { startMs: 6200, endMs: 6600, text: "ശരി." },
-    { startMs: 6700, endMs: 9000, text: "പിന്നെ എല്ലാവരും വീട്ടിലേക്ക് മടങ്ങി." },
-    { startMs: 9200, endMs: 9500, text: "   " },
+    {startMs:0,endMs:3200,text:"നമസ്കാരം, ഇന്ന് നമ്മൾ കേരളത്തിലെ ഒരു ചെറിയ ഗ്രാമത്തിലേക്കാണ് പോകുന്നത്."},
+    {startMs:3100,endMs:6000,text:"അവർ പറഞ്ഞു, മഴ പെയ്താലും ഞാൻ പോകില്ല എന്ന്."},
+    {startMs:6200,endMs:6600,text:"ശരി."},
+    {startMs:6700,endMs:9000,text:"- മഴ.\n- വേണ്ട."},
   ]);
-  const a = fixDocument(input);
-  const b = fixDocument(input);
-  assert.deepEqual(a, b); // deterministic
-  const words = (d) => d.cues.map((c) => c.text.replace(/\n/g, " ")).join(" ");
-  assert.equal(words(a.document), words({ cues: input.cues.slice(0, 4) }));
-  for (let i = 0; i < a.document.cues.length - 1; i++) {
-    assert.ok(a.document.cues[i + 1].startMs - a.document.cues[i].endMs >= REEL_PROFILE.minGapMs);
-  }
-  assert.ok(a.changes.length >= 3);
-  assert.equal(checkDocument(a.document).summary.error, 0);
+  const a=fixDocument(input), b=fixDocument(input);
+  assert.deepEqual(a,b);
+  assert.deepEqual(a.document.cues.map(c=>[c.startMs,c.endMs]),input.cues.map(c=>[c.startMs,c.endMs]));
+  assert.equal(a.document.cues.at(-1).text,input.cues.at(-1).text);
+  assert.deepEqual(a.document.cues.map(c=>c.text.replace(/\n/g," ")),input.cues.map(c=>c.text.replace(/\n/g," ")));
+  assert.ok(checkDocument(a.document).issues.some(i=>i.rule==="overlap"));
 });
-
-test("fix: split long cue shares timing proportionally", () => {
-  const text = Array(30).fill("മലയാളം").join(" "); // 30 words × 4 graphemes
-  const { document, changes } = fixDocument(doc([{ startMs: 0, endMs: 12000, text }]));
-  assert.ok(document.cues.length >= 2);
-  assert.equal(document.cues[0].startMs, 0);
-  assert.equal(document.cues.at(-1).endMs, 12000);
-  for (const cue of document.cues) {
-    for (const line of cue.text.split("\n")) assert.ok(graphemeCount(line) <= 30);
-  }
-  assert.ok(changes.some((c) => c.includes("split")));
+test("fix: rejects impossible cue and opt-in implicit retiming",()=>{
+  const text="മലയാളം ".repeat(40).trim();
+  assert.throws(()=>fixDocument(doc([{startMs:0,endMs:30,text}])),/cannot fit/i);
+  assert.throws(()=>fixDocument(doc([{startMs:0,endMs:100,text:"മഴ"}]),{splitLongCues:true}),/retiming/);
 });
 
 test("ASS generation: vertical profiles, safe area, font", () => {
   const d = parseSubtitles(SRT, "a.srt");
-  const ass1080 = generateAss(d);
+  const ass1080 = generateAss(d,{allowLossy:true});
   assert.match(ass1080, /PlayResX: 1080/);
   assert.match(ass1080, /PlayResY: 1920/);
   assert.match(ass1080, /Noto Sans Malayalam,64/);
   assert.match(ass1080, /,72,72,340,1/); // margins incl. safe-area MarginV
-  const ass720 = generateAss(d, { profile: { name: "720x1280", playResX: 720, playResY: 1280, fontSize: 44, outline: 4, shadow: 2, marginL: 48, marginR: 48, marginV: 228 } });
+  const ass720 = generateAss(d, { allowLossy:true, profile: { name: "720x1280", playResX: 720, playResY: 1280, fontSize: 44, outline: 4, shadow: 2, marginL: 48, marginR: 48, marginV: 228 } });
   assert.match(ass720, /PlayResX: 720/);
   assert.match(ass720, /,48,48,228,1/);
 });

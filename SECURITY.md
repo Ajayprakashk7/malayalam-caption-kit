@@ -1,10 +1,7 @@
 # Security policy
 
-malayalam-caption-kit runs fully offline, has zero runtime
-dependencies, and never sends subtitle content anywhere.
+The runtime is offline and uses no external APIs or credentials. Build dependencies are separately declared and locked.
 
-If you find a vulnerability (for example, a crafted subtitle file
-that causes unbounded memory use or writes outside the requested
-output path), please report it privately via GitHub Security
-Advisories on this repository rather than a public issue. We aim
-to acknowledge within 7 days.
+Use trusted subtitle paths and a trusted working directory. Input is bounded to 8 MiB/10,000 cues/8,192 UTF-16 code units per parsed cue; reflow work is bounded by token and profile limits. Inputs that exceed supported format/size/syntax fail rather than being silently repaired. CLI output is exclusive and complete via a temporary file and atomic hard link. Shell redirection is outside this safeguard. This is not a sandbox, durability guarantee, renderer security audit or proof of native-language reading quality.
+
+Please report actual security defects privately via GitHub vulnerability reporting if enabled. Include a minimal synthetic reproduction, version and expected/actual result; do not attach private subtitles.

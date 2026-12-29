@@ -46,6 +46,8 @@ export interface SubtitleDocument {
   eventFormat?: string[];
   /** VTT header blocks (NOTE/STYLE/REGION), preserved verbatim. */
   vttBlocks?: string[];
+  /** Exact WebVTT header lines (including optional timestamp mapping). */
+  vttHeader?: string;
 }
 
 export interface Profile {

@@ -1,24 +1,17 @@
 # Changelog
 
-## 1.0.0 — 2026-12-30
+## 2.0.0
 
-First complete release.
+Breaking safety release:
+- Removed implicit timing repair, merging, automatic cue splitting and splitting oversized words. Existing legitimate timing and wording are never rewritten; impossible reflow is reported.
+- Strict bounded CLI options, timestamp syntax, encoding, cue limits and reflow limits.
+- Output is complete and exclusive; existing input/output, hardlinks and symlinks are never overwritten.
+- Conversions require explicit acceptance of supported losses. Preserve WebVTT header metadata; refuse lost ASS comments/unsupported sections by default; no invalid zero-duration ASS conversion.
+- Positive exact-sum estimated karaoke tags preserve line breaks. Reject unsafe literal ASS escape/markup text and invalid font fields.
+- Correct orphan checks, avoid markup-triggered mixed-script false positives, preserve prior legitimate coverage plus adversarial regression tests.
+- Locked build dependencies, pinned CI actions, Linux/macOS Node 20/22/24 matrix.
+- Honest install-from-source instructions, renderer limitations, and manually prepared clean source example.
 
-- SRT, WebVTT, and ASS/SSA parsers/writers with round-trip fidelity
-  (timings, settings, identifiers, voice tags, styles, override tags)
-  and conversion between all formats.
-- Grapheme-cluster-safe text handling via `Intl.Segmenter`: conjuncts,
-  chillu, and ZWJ sequences are never split.
-- Malayalam-aware line breaking: balanced lines, breaks preferred at
-  punctuation and particles, English words kept intact in Manglish.
-- QC rules with severities and fixes: reading speed (graphemes/sec,
-  Malayalam thresholds), line length, line count, cue duration,
-  overlaps, gaps, empty cues, broken Unicode, orphaned signs,
-  mixed-script notes. Text/JSON/Markdown reports.
-- Deterministic fix mode with change log: reflow, proportional cue
-  splitting, short-cue merging, overlap/gap repair. Wording untouched.
-- Vertical ASS generation: 1080×1920 and 720×1280 profiles,
-  safe-area margins, Noto Sans Malayalam default, optional
-  word-by-word karaoke timing.
-- CLI (`mck check|fix|convert|ass|stats`) and library API.
-- Worked Malayalam example with before/after, QC report, and ASS.
+## 1.0.0
+
+Initial Malayalam subtitle QC, reflow and vertical ASS prototype. No registry publication implied.
