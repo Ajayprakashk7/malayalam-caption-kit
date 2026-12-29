@@ -1,0 +1,57 @@
+{
+  "name": "malayalam-caption-kit",
+  "version": "1.0.0",
+  "description": "Offline subtitle QC, grapheme-safe reflow and vertical-caption ASS generation for Malayalam (SRT/WebVTT/ASS). Zero runtime dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Ajay Prakash",
+  "homepage": "https://github.com/Ajayprakashk7/malayalam-caption-kit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ajayprakashk7/malayalam-caption-kit.git"
+  },
+  "keywords": [
+    "malayalam",
+    "subtitles",
+    "captions",
+    "srt",
+    "webvtt",
+    "ass",
+    "grapheme",
+    "reels",
+    "shorts",
+    "accessibility"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "malayalam-caption-kit": "./dist/cli.js",
+    "mck": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "check": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  }
+}

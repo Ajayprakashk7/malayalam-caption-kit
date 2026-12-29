@@ -1,0 +1,19 @@
+[Script Info]
+Title: Malayalam vertical captions
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Noto Sans Malayalam,44,&H00FFFFFF,&H00606060,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,4,2,2,48,48,228,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:03.20,Default,,0,0,0,,{\k52}നമസ്കാരം, {\k21}ഇന്ന് {\k31}നമ്മൾ {\k52}കേരളത്തിലെ {\k21}ഒരു {\k31}ചെറിയ {\k62}ഗ്രാമത്തിലേക്കാണ് {\k50}പോകുന്നത്.
+Dialogue: 0,0:00:03.30,0:00:06.16,Default,,0,0,0,,{\k22}അവിടെ {\k52}ക്ഷേത്രത്തിനടുത്തുള്ള {\k22}പഴയ {\k22}വീട്ടിൽ {\k15}ഒരു {\k12}സ്ത്രീ {\k22}ഒറ്റയ്ക്ക് {\k44}താമസിക്കുന്നു, {\k29}അവരുടെ {\k29}കഥയാണ് {\k18}ഇത്.
+Dialogue: 0,0:00:06.25,0:00:09.31,Default,,0,0,0,,{\k21}അവർ {\k29}പറഞ്ഞു, {\k21}"മഴ {\k21}പെയ്താലും {\k14}ഞാൻ {\k12}ഈ {\k14}വീട് {\k14}വിട്ട് {\k29}പോകില്ല" {\k21}എന്ന്. {\k14}അത് {\k29}കേട്ടപ്പോൾ {\k29}എല്ലാവരും {\k39}നിശ്ശബ്ദരായി.
+Dialogue: 0,0:00:09.40,0:00:12.50,Default,,0,0,0,,{\k24}പിന്നെ {\k72}camera {\k48}അവരുടെ {\k48}മുഖത്തേക്ക് {\k48}zoom {\k36}ചെയ്തു. {\k34}ശരി.
+Dialogue: 0,0:00:12.60,0:00:16.00,Default,,0,0,0,,{\k50}ചില്ലക്ഷരങ്ങളും {\k50}കൂട്ടക്ഷരങ്ങളും {\k25}തെറ്റായി {\k33}പിരിഞ്ഞാൽ {\k33}വായിക്കാൻ {\k50}ബുദ്ധിമുട്ടാകും, {\k41}അതുകൊണ്ടാണ് {\k12}ഈ {\k46}ഉപകരണം.

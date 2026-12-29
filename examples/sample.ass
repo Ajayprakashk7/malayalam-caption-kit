@@ -1,0 +1,19 @@
+[Script Info]
+Title: Malayalam vertical captions
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Noto Sans Malayalam,64,&H00FFFFFF,&H00606060,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,5,2,2,72,72,340,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:03.20,Default,,0,0,0,,നമസ്കാരം, ഇന്ന് നമ്മൾ കേരളത്തിലെ\Nഒരു ചെറിയ ഗ്രാമത്തിലേക്കാണ് പോകുന്നത്.
+Dialogue: 0,0:00:03.30,0:00:06.16,Default,,0,0,0,,അവിടെ ക്ഷേത്രത്തിനടുത്തുള്ള പഴയ വീട്ടിൽ ഒരു സ്ത്രീ\Nഒറ്റയ്ക്ക് താമസിക്കുന്നു, അവരുടെ കഥയാണ് ഇത്.
+Dialogue: 0,0:00:06.25,0:00:09.31,Default,,0,0,0,,അവർ പറഞ്ഞു, "മഴ പെയ്താലും ഞാൻ ഈ വീട് വിട്ട്\Nപോകില്ല" എന്ന്. അത് കേട്ടപ്പോൾ എല്ലാവരും നിശ്ശബ്ദരായി.
+Dialogue: 0,0:00:09.40,0:00:12.50,Default,,0,0,0,,പിന്നെ camera അവരുടെ\Nമുഖത്തേക്ക് zoom ചെയ്തു. ശരി.
+Dialogue: 0,0:00:12.60,0:00:16.00,Default,,0,0,0,,ചില്ലക്ഷരങ്ങളും കൂട്ടക്ഷരങ്ങളും തെറ്റായി പിരിഞ്ഞാൽ\Nവായിക്കാൻ ബുദ്ധിമുട്ടാകും, അതുകൊണ്ടാണ് ഈ ഉപകരണം.

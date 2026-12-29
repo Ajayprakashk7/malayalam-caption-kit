@@ -1,0 +1,141 @@
+# malayalam-caption-kit
+
+Offline subtitle QC, grapheme-safe reflow, and vertical-caption ASS
+generation for **Malayalam** creators. CLI + library, TypeScript,
+zero runtime dependencies, Node ≥ 20.
+
+## The problem
+
+Generic caption tools measure and cut text by characters or bytes.
+Malayalam doesn't work that way: what you read as one letter —
+**ക്ഷ**, **സ്ത്രീ**, **ൻ**, a vowel sign attached to its base — is
+several Unicode code points. Cut in the wrong place and captions
+show torn conjuncts, orphaned vowel signs (`ിത്` at a line start),
+and chillu letters separated from their word. Add long Malayalam
+words, a 9:16 frame, and Latin reading-speed rules, and auto-captions
+become unreadable even when the words are right.
+
+This kit treats text the way a Malayalam reader sees it: in
+**grapheme clusters** (`Intl.Segmenter`, UAX #29). Lines are balanced
+for vertical video, breaks prefer punctuation and Malayalam particles
+(ആണ്, എന്ന്, പക്ഷേ…), English words in mixed Manglish text stay
+intact, and reading speed is judged in graphemes per second with
+Malayalam-tuned thresholds — not Latin characters per second.
+
+## Before / after
+
+Before (one 38-grapheme line, overlapping next cue, 400 ms flash cue):
+
+```srt
+1
+00:00:00,000 --> 00:00:03,200
+നമസ്കാരം, ഇന്ന് നമ്മൾ കേരളത്തിലെ ഒരു ചെറിയ ഗ്രാമത്തിലേക്കാണ് പോകുന്നത്.
+```
+
+After `mck fix` (balanced two lines, wording untouched):
+
+```srt
+1
+00:00:00,000 --> 00:00:03,200
+നമസ്കാരം, ഇന്ന് നമ്മൾ കേരളത്തിലെ
+ഒരു ചെറിയ ഗ്രാമത്തിലേക്കാണ് പോകുന്നത്.
+```
+
+Full worked example in [`examples/`](examples/): messy
+`sample.srt`, the QC report it produces, `sample-fixed.srt`,
+`sample.vtt`, and burned-in `sample.ass` / `sample-karaoke.ass`.
+
+## Install
+
+```bash
+npm install -g malayalam-caption-kit   # provides `mck`
+# or use as a library
+npm install malayalam-caption-kit
+```
+
+## CLI
+
+```bash
+mck check captions.srt                      # QC report (exit 1 on errors)
+mck check captions.srt --format markdown    # or json
+mck fix captions.srt captions.fixed.srt     # reflow/split/merge/repair + change log
+mck convert captions.srt captions.vtt       # SRT ⇄ WebVTT ⇄ ASS
+mck ass captions.srt captions.ass           # 1080×1920 burned-in ASS
+mck ass captions.srt captions.ass --profile 720x1280 --karaoke
+mck stats captions.srt
+```
+
+Profile flags: `--profile reel|broadcast`, `--max-line`,
+`--max-lines`, `--max-cps`, `--min-gap`, `--min-duration`.
+
+The default **Reel profile**: 2 lines, 30 graphemes/line, reading
+speed warn > 14 / error > 20 graphemes/sec, cues 0.8–7 s, minimum
+84 ms gap (two frames at 24 fps).
+
+## What QC checks
+
+| Rule | Severity | Catches |
+|---|---|---|
+| `empty-cue` | error | blank cues |
+| `broken-unicode` | error | U+FFFD replacement characters |
+| `orphaned-sign` | error | line starting with a vowel sign/virama/ZWJ — a split cluster |
+| `invalid-timing` / `overlap` | error | impossible or overlapping timings |
+| `reading-speed` | warning/error | graphemes/sec above Malayalam thresholds |
+| `line-too-long` / `too-many-lines` | warning | lines that won't fit a vertical frame |
+| `cue-too-short` / `cue-too-long` | warning | flash cues and stale cues |
+| `gap-too-small` | warning | changes viewers can't perceive |
+| `mixed-script` | info | Malayalam + Latin (Manglish) consistency check |
+
+Every issue names the cue number and a concrete fix. Reports in
+text, JSON, or Markdown.
+
+## Fix mode
+
+Deterministic, wording never altered — only line breaks, cue
+boundaries, and timings:
+
+- reflows every cue grapheme-safely, balanced across lines;
+- splits over-long cues at word boundaries, sharing the original
+  timing proportionally to grapheme count;
+- merges too-short adjacent cues that fit together;
+- repairs overlaps and too-small gaps with configurable minimums;
+- prints a change log of everything it did.
+
+## Vertical ASS
+
+`mck ass` emits burned-in captions for Reels/Shorts: 1080×1920 or
+720×1280, bottom safe-area margins that clear platform UI, bold
+white text with outline/shadow, and an optional word-by-word
+karaoke (`\k`) sweep estimated from cue timing.
+
+**Font matters:** render with a Malayalam font that has full
+conjunct shaping — **Noto Sans Malayalam** (default) or
+**Anek Malayalam** — installed on the rendering machine
+(`--font "Anek Malayalam"`). A font without Malayalam shaping shows
+broken conjuncts no matter how correct the subtitle file is.
+
+## Library
+
+```ts
+import { parseSubtitles, checkDocument, fixDocument, generateAss } from "malayalam-caption-kit";
+
+const doc = parseSubtitles(srtText, "captions.srt");
+const report = checkDocument(doc);            // issues with cue numbers + fixes
+const { document, changes } = fixDocument(doc);
+const ass = generateAss(document, { karaoke: true });
+```
+
+Parsers/writers round-trip SRT, WebVTT (identifiers, voice tags,
+settings, NOTE/STYLE blocks), and ASS/SSA (script info, styles,
+event fields, override tags). Conversion between all three included.
+
+## Contributing
+
+Good first issues are labelled in the repo. The easiest contribution
+is a new QC rule: one small check in `src/qc.ts` plus a fixture test
+— see [CONTRIBUTING.md](CONTRIBUTING.md). Malayalam examples from
+real creator workflows are especially welcome.
+
+## License
+
+MIT
