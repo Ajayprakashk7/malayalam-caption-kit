@@ -1497,7 +1497,7 @@
       "font": "Dyuthi",
       "weight": "normal",
       "genre": "mythic/action",
-      "effect": "Warm bronze face with shallow engraved shadow and restrained grain",
+      "effect": "Weathered bronze face with shallow engraved shadow and restrained grain",
       "command": "mck title title.txt ember.png --title-style ember --profile 1080x1920",
       "art_revision": "2.2-display-quality",
       "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."

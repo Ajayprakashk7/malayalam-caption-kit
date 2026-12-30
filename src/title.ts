@@ -7,7 +7,7 @@ import {tmpdir} from "node:os";
 import {bundledFontsDirectory} from "./typography.js";
 import {graphemeCount,startsWithOrphanSign} from "./grapheme.js";
 export const TITLE_STYLES={
-  ember:{font:"Dyuthi",effect:"Warm bronze face with shallow engraved shadow and restrained grain",genre:"mythic, action"},
+  ember:{font:"Dyuthi",effect:"Weathered bronze face with shallow engraved shadow and restrained grain",genre:"mythic, action"},
   noir:{font:"Anek Malayalam",effect:"Luminous steel blue with a fine contour and restrained texture",genre:"thriller, suspense"},
   heritage:{font:"Rachana",effect:"Warm ivory and brass with a restrained dimensional contour",genre:"history, period storytelling"},
   electric:{font:"Anek Malayalam",effect:"Luminous sunset coral-to-rose face with a fine dark edge",genre:"action, youth"},
