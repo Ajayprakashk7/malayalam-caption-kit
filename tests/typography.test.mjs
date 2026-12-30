@@ -7,9 +7,9 @@ import {fileURLToPath} from 'node:url';
 import {generateAss,parseSubtitles,typographyNames,typographyStyle,typographyProfile,VERTICAL_720,bundledFontsDirectory} from '../dist/index.js';
 const root=fileURLToPath(new URL('..',import.meta.url));
 const doc=parseSubtitles('1\n00:00:00,000 --> 00:00:05,000\nകേരളത്തിന്റെ കഥകൾ\nകാലം മറന്നിട്ടില്ല.\n','sample.srt');
-test('five presets use genuine distinct families and preserve cue content and time',()=>{
-  assert.equal(typographyNames().length,5);
-  assert.equal(new Set(typographyNames().map(n=>typographyStyle(n).font)).size,4);
+test('eight presets use genuine distinct families and preserve cue content and time',()=>{
+  assert.equal(typographyNames().length,8);
+  assert.equal(new Set(typographyNames().map(n=>typographyStyle(n).font)).size,7);
   for(const name of typographyNames()){
     const s=typographyStyle(name);
     const p=typographyProfile(name,VERTICAL_720);

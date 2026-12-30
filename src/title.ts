@@ -12,6 +12,10 @@ export const TITLE_STYLES={
   electric:{font:"Anek Malayalam",effect:"vivid sunset-to-magenta gradient, dimensional shadow",genre:"action, youth"},
   graphic:{font:"Baloo Chettan 2",effect:"bold coral-red graphic title",genre:"feel-good, comedy"},
   ink:{font:"Chilanka",effect:"soft paper-white gradient, fine outline",genre:"personal, romance, drama"},
+  monsoon:{font:"Gayathri",effect:"sea-glass teal, restrained depth",genre:"nature, travel, documentary"},
+  press:{font:"Meera",effect:"flat newsprint ivory with soft shadow",genre:"editorial, news, nonfiction"},
+  archive:{font:"AnjaliOldLipi",effect:"weathered sepia, fine outline",genre:"archival, biography, period"},
+  brush:{font:"Karumbi",effect:"handwritten vermilion with fine grain",genre:"letters, personal, playful"},
 } as const;
 export type TitleStyle=keyof typeof TITLE_STYLES;
 export function renderTitle(text:string,style:string,width=720,height=1280):{png:Buffer;fontSize:number;style:TitleStyle}{

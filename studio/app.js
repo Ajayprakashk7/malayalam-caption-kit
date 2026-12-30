@@ -139,7 +139,7 @@ function addCard(match){
   const font=catalog.fonts.find(f=>f.family===family);
   const card=node("article","card");card.dataset.kind=kind;const head=node("div","card-top"),label=node("h3","",kind==="font"?r.family:titleName(r.id));
   head.append(label,node("span","tag",kind));card.append(head);
-  if(kind==="title"&&["ember","noir","heritage","electric","ink","graphic"].includes(r.id)){
+  if(kind==="title"&&["ember","noir","heritage","electric","ink","graphic","monsoon","press","archive","brush"].includes(r.id)){
     const reference=node("div","title-thumb");
     reference.dataset.title=r.id;reference.setAttribute("role","img");
     reference.setAttribute("aria-label",titleName(r.id)+" native-rendered example using sample text");

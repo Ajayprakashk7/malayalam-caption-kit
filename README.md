@@ -186,7 +186,7 @@ mck shape captions.srt --typography cinema --profile 720x1280 --reflow
 mck ass captions.srt captions.ass --typography cinema --profile 720x1280 --fit
 ```
 
-- `compare` checks all five presets against the same planned reflow.
+- `compare` checks all eight presets against the same planned reflow.
 - `--verify-fit` refuses ASS output if the exact planned lines exceed the
   measured horizontal width or contain missing/substituted glyphs.
 - `--fit` optionally tries up to six font sizes, never below 75% of the
@@ -346,3 +346,5 @@ The GitHub Pages gallery uses the same versioned catalog, original licensed font
 ### Use Malayalam Caption Kit with AI agents
 
 The optional [local MCP adapter](mcp/README.md) exposes the same licensed font catalog, measured typography recommendation, subtitle QC, PNG/ASS and production-pack tools over standard stdio MCP. The separate SDK dependency lock keeps the core CLI dependency-free. See client configuration examples, supported outputs, and explicit remote-connector limits. No live external AI integration is claimed until tested in that host.
+
+The expanded collection includes 12 font families, eight caption presets and ten original title treatments. Monsoon, Press, Archive and Brush use the newly qualified SMC families. Brush is display lettering, not recommended for long spoken captions. The reference sheet was generated with the native renderer via `scripts/render-title-specimens.py` (optional Pillow).

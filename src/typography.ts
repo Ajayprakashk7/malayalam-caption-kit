@@ -10,6 +10,9 @@ const PRESETS = {
   modern: {font:"Anek Malayalam",weight:"bold",scale:1.0625,outline:1,shadow:0.5,primary:"&H00FFFFFF",secondary:"&H00606060"},
   editorial: {font:"Manjari",weight:"normal",scale:1,outline:1,shadow:0.5,primary:"&H00FFFFFF",secondary:"&H00606060"},
   "high-contrast": {font:"Noto Sans Malayalam",weight:"bold",scale:1.125,outline:1.5,shadow:1,primary:"&H00FFFFFF",secondary:"&H00606060"},
+  "documentary": {font:"Gayathri",weight:"bold",scale:1,outline:1,shadow:.5,primary:"&H00F1FFF5",secondary:"&H00606060"},
+  "classic-text": {font:"Meera",weight:"normal",scale:1,outline:1,shadow:.5,primary:"&H00FFFFFF",secondary:"&H00606060"},
+  "traditional": {font:"AnjaliOldLipi",weight:"normal",scale:1,outline:1,shadow:.5,primary:"&H00E9F4FF",secondary:"&H00606060"},
 } as const;
 export type TypographyName = keyof typeof PRESETS;
 export function typographyNames(): TypographyName[]{return Object.keys(PRESETS) as TypographyName[];}

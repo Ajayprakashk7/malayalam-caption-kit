@@ -28,7 +28,7 @@ Usage:
   mck studio [port]                          # offline visual studio, loopback only
   mck recommend <input> <title|caption> <mood> [profile]
   mck pack <title.txt> <captions.srt|.vtt> <new.zip> <title-style> <caption-style> [profile]
-  mck title <text.txt> <new-title.png> [--title-style ember|noir|heritage|electric|graphic|ink]
+  mck title <text.txt> <new-title.png> [--title-style ember|noir|heritage|electric|graphic|ink|monsoon|press|archive|brush]
                                        [--profile 720x1280|1080x1920]
   mck compare <input.srt|.vtt> [--profile 720x1280|1080x1920] [--format text|json]
   mck fonts-dir                              # bundled OFL fonts for renderers

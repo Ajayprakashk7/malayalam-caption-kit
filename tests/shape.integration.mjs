@@ -77,7 +77,7 @@ test('all bundled typography presets measure Malayalam without global installati
   const r=spawnSync(process.execPath,[cli,'compare',source,'--profile','720x1280','--format','json'],{encoding:'utf8'});
   assert.equal(r.status,0,r.stderr);
   const j=JSON.parse(r.stdout);
-  assert.equal(j.length,5);
+  assert.equal(j.length,8);
   assert.ok(j.every(x=>x.fontSource==='bundled'&&!x.missingGlyphs&&!x.fallbackLines));
   assert.ok(j.every(x=>x.lines.every(l=>l.fits)));
 });

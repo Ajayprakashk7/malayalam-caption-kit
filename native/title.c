@@ -15,7 +15,11 @@ static const Style styles[]={
  {"heritage","Rachana",PANGO_WEIGHT_BOLD,{1,.99,.85},{.95,.83,.62},{.68,.46,.22},3,0,2},
  {"electric","Anek Malayalam",PANGO_WEIGHT_BOLD,{1,.84,.55},{.96,.27,.23},{.48,.06,.25},7,0,3},
  {"graphic","Baloo Chettan 2",PANGO_WEIGHT_BOLD,{1,.45,.39},{.99,.29,.22},{.93,.21,.18},1,0,2},
- {"ink","Chilanka",PANGO_WEIGHT_NORMAL,{1,.98,.93},{.97,.88,.78},{.76,.65,.55},1,0,1}
+ {"ink","Chilanka",PANGO_WEIGHT_NORMAL,{1,.98,.93},{.97,.88,.78},{.76,.65,.55},1,0,1},
+ {"monsoon","Gayathri",PANGO_WEIGHT_BOLD,{.91,1,.93},{.43,.78,.69},{.12,.39,.38},3,0,1},
+ {"press","Meera",PANGO_WEIGHT_NORMAL,{.97,.96,.91},{.97,.96,.91},{.97,.96,.91},0,0,0},
+ {"archive","AnjaliOldLipi",PANGO_WEIGHT_NORMAL,{.97,.89,.68},{.83,.67,.43},{.63,.42,.22},2,1,1},
+ {"brush","Karumbi",PANGO_WEIGHT_NORMAL,{1,.55,.40},{.93,.29,.17},{.71,.13,.10},1,1,1}
 };
 static int family_ok(PangoLayout *layout,const char *family){
     PangoLayoutIter *iter=pango_layout_get_iter(layout);
@@ -82,7 +86,7 @@ int main(int argc,char **argv){
     fill_path(cr,path,3*k,(s->depth+4)*k,0,0,0,.48);
     for(int i=s->depth;i>=1;i--)fill_path(cr,path,i*.65*k,i*k,s->bottom[0]*.40,s->bottom[1]*.40,s->bottom[2]*.40,1);
     cairo_append_path(cr,path);cairo_set_line_join(cr,CAIRO_LINE_JOIN_ROUND);
-    cairo_set_source_rgba(cr,.015,.02,.025,.95);cairo_set_line_width(cr,s->outline*2*k);cairo_stroke_preserve(cr);
+    cairo_set_source_rgba(cr,.015,.02,.025,.95);if(s->outline>0){cairo_set_line_width(cr,s->outline*2*k);cairo_stroke_preserve(cr);}
     gradient=cairo_pattern_create_linear(0,y+ink.y,0,y+ink.y+ink.height);
     cairo_pattern_add_color_stop_rgb(gradient,0,s->top[0],s->top[1],s->top[2]);
     cairo_pattern_add_color_stop_rgb(gradient,.43,s->mid[0],s->mid[1],s->mid[2]);

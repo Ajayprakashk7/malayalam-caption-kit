@@ -42,7 +42,7 @@ test('1080 profile and invalid text/style/unsupported glyphs',()=>{
   }
   assert.throws(()=>renderTitle('കേരളം','__proto__'));
 });
-test('all six 1080p styles are decodable with nonempty alpha inside frame',()=>{
+test('all ten 1080p styles are decodable with nonempty alpha inside frame',()=>{
   for(const style of Object.keys(TITLE_STYLES)){
     const out=join(dir,style+'-1080.png');
     writeFileSync(out,renderTitle('നിഴലിന്റെ\nദേശങ്ങൾ',style,1080,1920).png);
