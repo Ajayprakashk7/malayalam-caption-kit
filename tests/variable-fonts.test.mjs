@@ -6,7 +6,7 @@ import {BUNDLED_FONTS} from '../dist/index.js';
 const catalog=JSON.parse(readFileSync(new URL('../catalog.json',import.meta.url),'utf8'));
 const read=p=>readFileSync(new URL('../'+p,import.meta.url));
 const hash=b=>createHash('sha256').update(b).digest('hex');
-for(const family of ['Malini','Nupuram','Nupuram Calligraphy'])test(family+' variable binary matches catalog and has native-shaped corpus evidence',()=>{
+for(const family of ['Malini','Nupuram','Nupuram Calligraphy','Cocolata'])test(family+' variable binary matches catalog and has native-shaped corpus evidence',()=>{
  const f=catalog.fonts.find(x=>x.family===family);
  assert.ok(BUNDLED_FONTS.includes(family));assert.equal(f.license,'OFL-1.1');
  assert.equal(hash(read(f.license_file)),f.license_sha256);assert.match(read(f.license_file).toString(),/SIL Open Font License/);
@@ -34,4 +34,13 @@ test('COLRv1 browser-only files retain licenses and never appear in regular nati
   assert.equal(f.capabilities.native_color_preservation,false);
   assert.equal(f.capabilities.browser_color_preview,'verified-chromium');
  }
+});
+test('Cocolata uses the exact official ZIP TTF and unmodified OFL notice',()=>{
+ const f=catalog.fonts.find(x=>x.family==='Cocolata');
+ assert.equal(f.upstream_archive_sha256,'3987c9326ea6a6e4314aa53e9cf77f7ad39f8b2c6b95313c0afa933b0b0b44b2');
+ assert.equal(f.files[0].archive_entry,'fonts/Cocolata-variable.ttf');
+ assert.equal(f.files[0].sha256,'f8ae9f28d3adceb5513ec5e0e176bb832d8d4d6bb0e20d70b68def1fe82d85d9');
+ assert.equal(f.license_archive_entry,'OFL.txt');assert.equal(f.version,'0.108');
+ assert.deepEqual(f.axes,[{tag:'wght',min:100,default:400,max:900}]);
+ assert.equal(f.capabilities.browser_variable_preview,'verified-chromium');
 });

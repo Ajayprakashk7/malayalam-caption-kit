@@ -291,7 +291,7 @@ and existing output paths. Build the optional native helpers first
 | archive | AnjaliOldLipi | archival / biography / period |
 | brush | Karumbi | personal / playful display |
 
-The reusable [machine-readable catalog](catalog.json) contains 18 native font families, two separately licensed browser-only
+The reusable [machine-readable catalog](catalog.json) contains 19 native font families, two separately licensed browser-only
 color font records, 22 selectable caption/title styles, source URLs, licenses,
 file hashes, recommended genres, supported profiles and exact commands.
 An AI agent can fetch or read the JSON, choose a style suitable for a
@@ -358,7 +358,7 @@ The GitHub Pages gallery uses the same versioned catalog, original licensed font
 
 The optional [local MCP adapter](mcp/README.md) exposes the same licensed font catalog, measured typography recommendation, subtitle QC, PNG/ASS and production-pack tools over standard stdio MCP. The separate SDK dependency lock keeps the core CLI dependency-free. See client configuration examples, supported outputs, and explicit remote-connector limits. No live external AI integration is claimed until tested in that host. The reusable [Malayalam Type Studio skill](skills/malayalam-type-studio/SKILL.md) gives agents a measured production workflow and synthetic verification example. The [portable editor handoff](docs/editor-handoff.md) supports documented manual SRT/PNG imports in CapCut where available and other editors; not a native editor plugin.
 
-The expanded collection includes 18 native font families, eight caption presets and fourteen original title treatments. The separately licensed Nupuram Color and Nupuram Arrows Color WOFF2 fonts are preview-only in the browser Axis Lab; native Pango/Cairo title output cannot preserve their color paints. Native caption measurement supports normal/bold, not arbitrary axis combinations. Kinetic, Etched, and Risograph use fixed verified variation settings in their native title presets. Browser control ranges are cataloged from real font metadata. No global font installation is required. Monsoon, Press, Archive and Brush use the newly qualified SMC families. Brush is display lettering, not recommended for long spoken captions. The original ten-style reference sheet was generated with the native renderer via `scripts/render-title-specimens.py` (optional Pillow).
+The expanded collection includes 19 native font families, eight caption presets and fourteen original title treatments. The separately licensed Nupuram Color and Nupuram Arrows Color WOFF2 fonts are preview-only in the browser Axis Lab; native Pango/Cairo title output cannot preserve their color paints. Native caption measurement supports normal/bold, not arbitrary axis combinations. Kinetic, Etched, and Risograph use fixed verified variation settings in their native title presets. Browser control ranges are cataloged from real font metadata. No global font installation is required. Monsoon, Press, Archive and Brush use the newly qualified SMC families. Brush is display lettering, not recommended for long spoken captions. The original ten-style reference sheet was generated with the native renderer via `scripts/render-title-specimens.py` (optional Pillow).
 
 ### Bilingual title lockups
 

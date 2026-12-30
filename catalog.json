@@ -665,6 +665,68 @@
         ],
         "scope": "Bounded Malayalam corpus at supported native weights; not universal Unicode coverage or visual quality certification"
       }
+    },
+    {
+      "family": "Cocolata",
+      "files": [
+        {
+          "path": "fonts/Cocolata-variable.ttf",
+          "sha256": "f8ae9f28d3adceb5513ec5e0e176bb832d8d4d6bb0e20d70b68def1fe82d85d9",
+          "upstream_url": "https://smc.org.in/downloads/fonts/cocolata/Cocolata.zip",
+          "archive_entry": "fonts/Cocolata-variable.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Cocolata-OFL.txt",
+      "license_sha256": "d6254bb45ca8f5150f154e58e50d67fc3353e1f8d17d6d366c7d8374b33342a4",
+      "license_source": "https://smc.org.in/downloads/fonts/cocolata/Cocolata.zip",
+      "license_archive_entry": "OFL.txt",
+      "source": "https://smc.org.in/fonts/cocolata/",
+      "author_source": "https://gitlab.com/smc/fonts/Cocolata",
+      "version": "0.108",
+      "upstream_archive_sha256": "3987c9326ea6a6e4314aa53e9cf77f7ad39f8b2c6b95313c0afa933b0b0b44b2",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "casual handwriting, playful narrative and friendly display",
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 100,
+          "default": 400,
+          "max": 900
+        }
+      ],
+      "capabilities": {
+        "browser_variable_preview": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "normal",
+          "bold"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 488,
+            "max_width_px_at_48": 731
+          },
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 505,
+            "max_width_px_at_48": 754
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at normal and bold; not universal Unicode coverage or visual quality certification"
+      }
     }
   ],
   "caption_styles": [

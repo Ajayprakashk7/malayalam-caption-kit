@@ -156,7 +156,7 @@ test('RIT qualified families cover the full bounded corpus in actual native weig
  const doc=parseSubtitles(cue(corpus.join('\n')),'rit-corpus.srt');
  for(const profile of [VERTICAL_720,VERTICAL_1080]){
   const reports=[];
-  for(const [family,weight] of [['RIT Karuna','bold'],['RIT Panmana','normal'],['RIT TN Joy','normal'],['RIT TN Joy','bold']]){
+  for(const [family,weight] of [['RIT Karuna','bold'],['RIT Panmana','normal'],['RIT TN Joy','normal'],['RIT TN Joy','bold'],['Cocolata','normal'],['Cocolata','bold']]){
    const report=checkShapedWidth(doc,profile,family,weight);
    assert.equal(report.fontIntegrity,'verified-bundled');assert.equal(report.lines.length,46);
    assert.equal(report.missingGlyphs,0,family);assert.equal(report.fallbackLines,0,family);
@@ -164,5 +164,6 @@ test('RIT qualified families cover the full bounded corpus in actual native weig
    reports.push(report);console.log(family,weight,profile.name,Math.max(...report.lines.map(l=>l.widthPx)));
   }
   assert.ok(reports[2].lines.some((l,i)=>l.widthPx!==reports[3].lines[i].widthPx),'TN Joy normal/bold must resolve distinct face metrics');
+  assert.ok(reports[4].lines.some((l,i)=>l.widthPx!==reports[5].lines[i].widthPx),'Cocolata variable normal and bold widths must differ');
  }
 });
