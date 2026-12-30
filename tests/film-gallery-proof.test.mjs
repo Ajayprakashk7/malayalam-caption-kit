@@ -13,7 +13,7 @@ test('Studio serves exact native title PNGs and evidence provenance, not general
  const {server,origin}=await startStudio();
  try{
   const manifest=await(await fetch(origin+'/film-title-references.json')).json();assert.deepEqual(manifest.records.map(r=>r.id).sort(),expected);
-  const catalog=loadCatalog();assert.equal(catalog.title_styles.length,14);assert.deepEqual(new Set(catalog.title_styles.map(r=>r.id)),new Set(Object.keys(TITLE_STYLES)));
+  const catalog=loadCatalog();assert.ok(catalog.title_styles.length>=25);assert.deepEqual(new Set(catalog.title_styles.map(r=>r.id)),new Set(Object.keys(TITLE_STYLES)));
   for(const record of manifest.records){
    const r=await fetch(origin+'/title-references/'+record.file);assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/png');
    const bytes=Buffer.from(await r.arrayBuffer());assert.equal(createHash('sha256').update(bytes).digest('hex'),record.sha256);

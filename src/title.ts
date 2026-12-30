@@ -21,6 +21,17 @@ export const TITLE_STYLES={
   etched:{font:"Nupuram Calligraphy",effect:"engraved crosshatch and carved contour",genre:"craft, myth, artefact",variation:"wght=700"},
   risograph:{font:"Malini",effect:"bounded paper strip, navy ink, coral register and dot screen",genre:"comedy, graphic print, music",variation:"wght=800,wdth=110,opsz=48"},
   lumen:{font:"Noto Serif Malayalam",effect:"restrained monochrome serif with short editorial registration rules",genre:"quiet, intimate, monochrome"},
+  "rit-ala":{font:"RIT Ala",effect:"lyric plum ink with fine soft emboss",genre:"personal, lyrical, romance"},
+  "rit-keram":{font:"RIT Keram",effect:"engraved forest-story contour treatment",genre:"folk, adventure, craft"},
+  "rit-lasya":{font:"RIT Lasya",effect:"two-colour offset graphic registration",genre:"dance, expressive, youth"},
+  "rit-indira":{font:"RIT Indira",effect:"printed paper strip with graphic halftone",genre:"editorial, satire, nostalgia"},
+  "rit-thaara":{font:"RIT Thaara",effect:"quiet silver calligraphy with registration rules",genre:"period, literary, contemplative"},
+  "rit-lekha":{font:"RIT Lekha",effect:"flat newspaper editorial ivory, subtle shadow",genre:"documentary, nonfiction, literary"},
+  "rit-ezhuthu":{font:"RIT Ezhuthu",effect:"handwritten deep-indigo ink, soft edge",genre:"personal diary, memoir, romance"},
+  "rit-kutty":{font:"RIT Kutty",effect:"weathered vermilion thick ink, tactile grain",genre:"letters, drama, memoir"},
+  "rit-sundar":{font:"RIT Sundar",effect:"jade gradient, carved dimensional edge",genre:"nature, adventure, epic"},
+  "rit-uroob":{font:"RIT Uroob",effect:"cool industrial extruded block lettering",genre:"industrial, suspense, crime"},
+  "rit-keraleeyam":{font:"RIT Keraleeyam",effect:"warm vintage letterpress with ink grain",genre:"period, journalism, heritage"},
 } as const;
 export type TitleStyle=keyof typeof TITLE_STYLES;
 export class TitleFitError extends Error{

@@ -23,7 +23,18 @@ static const Style styles[]={
  {"kinetic","Nupuram",PANGO_WEIGHT_BOLD,{.97,.99,.91},{.97,.99,.91},{.97,.99,.91},0,0,0,"wght=850,wdth=85,slnt=-10,SOFT=0",1},
  {"etched","Nupuram Calligraphy",PANGO_WEIGHT_BOLD,{.94,.91,.80},{.94,.91,.80},{.94,.91,.80},0,0,0,"wght=700",2},
  {"risograph","Malini",PANGO_WEIGHT_BOLD,{.95,.92,.65},{.95,.92,.65},{.95,.92,.65},0,0,0,"wght=800,wdth=110,opsz=48",3},
- {"lumen","Noto Serif Malayalam",PANGO_WEIGHT_BOLD,{.97,.97,.94},{.97,.97,.94},{.97,.97,.94},0,0,0,NULL,4}
+ {"lumen","Noto Serif Malayalam",PANGO_WEIGHT_BOLD,{.97,.97,.94},{.97,.97,.94},{.97,.97,.94},0,0,0,NULL,4},
+ {"rit-ala","RIT Ala",PANGO_WEIGHT_NORMAL,{0.99,0.95,0.95},{0.85,0.68,0.81},{0.55,0.31,0.52},1,0,1,NULL,0},
+ {"rit-keram","RIT Keram",PANGO_WEIGHT_BOLD,{0.99,0.98,0.91},{0.94,0.86,0.65},{0.34,0.42,0.24},0,0,0,NULL,2},
+ {"rit-lasya","RIT Lasya",PANGO_WEIGHT_NORMAL,{0.97,0.99,0.91},{0.97,0.99,0.91},{0.97,0.99,0.91},0,0,0,NULL,1},
+ {"rit-indira","RIT Indira",PANGO_WEIGHT_BOLD,{0.95,0.92,0.65},{0.95,0.92,0.65},{0.95,0.92,0.65},0,0,0,NULL,3},
+ {"rit-thaara","RIT Thaara",PANGO_WEIGHT_NORMAL,{0.97,0.97,0.94},{0.97,0.97,0.94},{0.97,0.97,0.94},0,0,0,NULL,4},
+ {"rit-lekha","RIT Lekha",PANGO_WEIGHT_NORMAL,{0.97,0.96,0.91},{0.97,0.96,0.91},{0.97,0.96,0.91},0,0,0,NULL,0},
+ {"rit-ezhuthu","RIT Ezhuthu",PANGO_WEIGHT_NORMAL,{0.76,0.84,0.98},{0.64,0.74,0.93},{0.37,0.44,0.73},0,0,1,NULL,0},
+ {"rit-kutty","RIT Kutty",PANGO_WEIGHT_BOLD,{1,0.75,0.5},{0.95,0.37,0.18},{0.68,0.18,0.1},2,1,1,NULL,0},
+ {"rit-sundar","RIT Sundar",PANGO_WEIGHT_BOLD,{0.87,1,0.86},{0.38,0.77,0.55},{0.1,0.4,0.29},5,0,2,NULL,0},
+ {"rit-uroob","RIT Uroob",PANGO_WEIGHT_BOLD,{0.95,0.98,1},{0.61,0.71,0.8},{0.32,0.39,0.47},9,0,2,NULL,0},
+ {"rit-keraleeyam","RIT Keraleeyam",PANGO_WEIGHT_BOLD,{1,0.94,0.76},{0.93,0.67,0.33},{0.73,0.36,0.16},2,1,1,NULL,0}
 };
 static int family_ok(PangoLayout *layout,const char *family){
     PangoLayoutIter *iter=pango_layout_get_iter(layout);

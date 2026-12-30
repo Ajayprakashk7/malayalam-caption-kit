@@ -20,3 +20,10 @@ These fonts retain their original authorship. Pango and Fontconfig binaries
 are not bundled. No Subtitle Edit source was copied.
 
 Additional original Rachana Institute of Typography fonts are distributed with the complete OFL-1.1 notices from official tagged archives. See [the font provenance table](fonts/README.md#rachana-institute-of-typography-expansion).
+
+The [expanded RIT collection](fonts/README.md#expanded-rit-type-collection-official-tagged-releases)
+preserves original released font data and complete upstream license notices,
+including authorship of the six 2024–2025 competition fonts. The title
+treatments are original Cairo styling applied to these licensed Unicode
+fonts, not reproduced film title lettering. The two related font revisions
+are separately identified rather than counted as unrelated type designs.
