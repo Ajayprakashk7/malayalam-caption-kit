@@ -23,16 +23,14 @@ Breaking safety release:
 
 Initial Malayalam subtitle QC, reflow and vertical ASS prototype. No registry publication implied.
 
-## Unreleased
-- Optional Pango font-aware horizontal preflight for plain SRT/VTT:
-  shaped ink and logical width, missing glyphs and font-fallback checks.
-- Original native adapter with licensed upstream attribution and real
-  integration tests; the core remains zero runtime dependencies.
-- Corrected documentation about conservative fix mode.
-- Five typography presets, four unchanged licensed Malayalam font families, comparison and bounded optional fit gate.
-- Six original display-title effects and transparent PNG exports, eight OFL font families, and machine-readable catalog for agents.
-- Unified offline Studio with searchable catalog API, real previews/exports, measured recommendations and verified editor ZIP packs.
+## Unreleased — 2.1.0 candidate
 
-- Expand the catalog to 15 native families, two separate browser-only COLRv1 fonts, eight caption presets and ten original title treatments with versioned provenance.
-- Add real native two-family comparison, browser estimate mode, variable-axis specimen lab, and a static GitHub Pages catalog.
-- Add optional stdio MCP adapter with actual render/fit/asset receipt tests, bounded native workers and operation-owned temporary output cleanup.
+- Malayalam Type Studio is the public-facing name; existing repository/CLI names are unchanged. All core tools and bundled licensed font assets remain free and open.
+- 19 native font families, one separately labeled Nupuram Dots beta display variant, two browser-only COLRv1 fonts, eight caption presets and 14 original native cinematic title treatments. Original license notices and hashes accompany bundled files.
+- Bilingual title lockups with measured role hierarchy, alpha bounds and vertical profiles, browser Axis Lab, native comparison and optional fitting. Named film title presets Kinetic, Etched and Risograph use fixed verified variation values; arbitrary native axis overrides remain unsupported.
+- Portable editor handoff: exact editable UTF-8 SRT timings and wording, transparent PNG, verified font provenance, placement/style recipes and optional separate ASS. Manual CapCut import is documented where available; no CapCut-native project, marketplace plugin or certified editor styling is claimed.
+- Local, explicitly protected Studio with searchable catalog and actual measured render/export; static website shows verified reference assets and synthetic download, not a remote rendering service.
+- Optional provider-neutral local MCP server, one-shot JSON bridge, stateless typography recipes, documented host templates, portable desktop plugin candidate and canonical Malayalam Type Studio skill. No remote endpoint, credentials, model calls or global host installation.
+- Hardened native asset integrity, cancellation cleanup and bounded output checks. Exact text and timing retained; no silent unsupported transformations.
+- Contributor changes: preserve [PR #10](https://github.com/Ajayprakashk7/malayalam-caption-kit/pull/10) by @SexyAhri for one-pass WebVTT reference QC plus a maintainer report-safety follow-up, and [PR #11](https://github.com/Ajayprakashk7/malayalam-caption-kit/pull/11) by @Yheo-Nr1 for scoped orphan-sign detection. Retain the adjacent speaker boundary regression from PR #5. Broader punctuation/entity coverage is documented, not declared universal.
+- Independent bounded font checks identify legacy Dyuthi substitution on a rare vocalic-RR specimen; measurement and title rendering correctly refuse that specimen. The catalog does not certify universal Unicode, native-reader quality or editor-specific font substitution.
