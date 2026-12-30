@@ -98,3 +98,18 @@ test("portable editor handoff yields verified ZIP over actual MCP",{skip:!native
   const source="1\n00:00:00,001 --> 00:00:03,999\nകേരളം";const r=await call(c,"mck_build_editor_pack",{title:{kind:"legacy",text:"കേരളം",style:"heritage"},captions:source,captionStyle:"classic",includeArchive:true});assert.equal(r.isError??false,false);const z=Buffer.from(r.content.find(x=>x.type==="resource").resource.blob,"base64");assert.equal(sha(z),r.structuredContent.sha256);assert.equal(z.readUInt32LE(0),0x04034b50);assert.equal(r.structuredContent.manifest.cueCount,1);assert.ok(r.structuredContent.manifest.files.some(x=>x.path==="captions.srt"));
   const bad=await call(c,"mck_build_editor_pack",{title:{kind:"legacy",text:"കേരളം",style:"heritage"},captions:source,captionStyle:"classic",includeAss:true});assert.equal(bad.isError,true);
 }));
+
+test('plain MCP gates reject uppercase numeric and alphanumeric named references, preserving literal ampersands',()=>context(async c=>{
+ for(const entity of ['&#X41;','&#x41;','&frac12;','&sup2;']){
+  const text=`കേരളം ${entity}`;
+  for(const fmt of ['srt','vtt']){
+   const subtitles=fmt==='srt'?`1\n00:00:00,001 --> 00:00:04,007\n${text}`:`WEBVTT\n\n00:00:00.001 --> 00:00:04.007\n${text}`;
+   assert.equal((await call(c,'mck_check_captions',{subtitles,format:fmt})).isError,true,`${fmt}: ${entity}`);
+   assert.equal((await call(c,'mck_build_editor_pack',{title:{kind:'legacy',text:'കേരളം',style:'heritage'},captions:subtitles,format:fmt,captionStyle:'classic'})).isError,true,`${fmt}: ${entity}`);
+  }
+  assert.equal((await call(c,'mck_compare_fonts',{text,families:['Rachana']})).isError,true,entity);
+ }
+ const valid='1\n00:00:00,001 --> 00:00:04,007\nകേരളം & കഥ';
+ assert.equal((await call(c,'mck_check_captions',{subtitles:valid})).structuredContent.summary.error,0);
+ assert.equal((await call(c,'mck_check_captions',{subtitles:valid+'\u0000'})).isError,true);
+}));

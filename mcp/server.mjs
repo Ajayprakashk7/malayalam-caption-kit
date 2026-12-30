@@ -32,7 +32,7 @@ function output(data){
 }
 function plainDoc(text,fmt){
   let doc;try{doc=parseSubtitles(text,"source."+fmt);}catch{throw Error("Invalid plain subtitle format or timing. Check SRT/WebVTT syntax; no raw input echoed.");}
-  if(doc.vttBlocks?.length||doc.cues.some(c=>c.style||c.settings||c.ass?.rawText||/[<>]|&(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);|[\x00-\x09\x0b-\x1f\x7f\u2028\u2029]|\\[Nnh]/u.test(c.text)))throw Error("MCP accepts only plain subtitle text, without markup, entities, timed-cue styling or literal ASS escape sequences.");
+  if(doc.vttBlocks?.length||doc.cues.some(c=>c.style||c.settings||c.ass?.rawText||/[<>]|&(?:[A-Za-z][A-Za-z0-9]*|#\d+|#[xX][0-9a-fA-F]+);|[\x00-\x09\x0b-\x1f\x7f\u2028\u2029]|\\[Nnh]/u.test(c.text)))throw Error("MCP accepts only plain subtitle text, without markup, entities, timed-cue styling or literal ASS escape sequences.");
   if(doc.cues.length>100)throw Error("Up to 100 cues per MCP request; split longer documents into sections or use CLI.");
   return doc;
 }

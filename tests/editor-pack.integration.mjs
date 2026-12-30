@@ -104,3 +104,14 @@ test('unmeasured or missing caption glyphs and impossible exact source width nev
   assert.throws(()=>editorPack({...opts,captions:'1\n00:00:00,000 --> 00:00:15,000\n'+long}),/do not fit/);
   assert.throws(()=>editorPack({...opts,captions:'1\n00:00:00,000 --> 00:00:04,000\nകേരളം \u{10ffff}'}),/Missing or substituted/);
 });
+test('literal ampersand remains measurable and round-trips exact source text and milliseconds in SRT and VTT packs',()=>{
+ const text='കേരളം & കഥ';
+ for(const format of ['srt','vtt']){
+  const captions=format==='srt'?`1\n00:00:00,001 --> 00:00:04,007\n${text}`:`WEBVTT\n\n00:00:00.001 --> 00:00:04.007\n${text}`;
+  const r=editorPack({...opts,captions,format});const map=entries(r.zip);
+  assert.equal(map.get(`source/captions.${format}`).toString(),captions);
+  assert.deepEqual(parseSubtitles(map.get('captions.srt').toString(),'captions.srt').cues.map(c=>[c.startMs,c.endMs,c.text]),[[1,4007,text]]);
+  assert.equal(r.manifest.evidence.nativeSrtHorizontalPreflight.fallbackLines,0);
+  assert.equal(r.manifest.evidence.nativeSrtHorizontalPreflight.missingGlyphs,0);
+ }
+});

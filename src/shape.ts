@@ -32,7 +32,7 @@ export function checkShapedWidth(doc:SubtitleDocument, profile:VerticalProfile, 
   let bytes=0;
   for(const cue of doc.cues){
     assertTextBounds(cue.text);
-    if(/[<>]|&(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);/u.test(cue.text))
+    if(/[<>]|&(?:[A-Za-z][A-Za-z0-9]*|#\d+|#[xX][0-9a-fA-F]+);/u.test(cue.text))
       throw new Error("Shape check requires plain caption text without markup/entities");
     for(const [i,text] of cue.text.split("\n").entries()){
       if(!text.trim()) continue;

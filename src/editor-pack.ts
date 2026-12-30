@@ -51,7 +51,7 @@ function plainEditorCaptions(source:string,format:"srt"|"vtt"):SubtitleDocument{
     const rawTiming=lines.shift();
     if(!rawTiming||!/^\S+\s+-->\s+\S+$/u.test(rawTiming))throw Error("Ambiguous cue settings or timing");
     if(lines.join("\n")!==c.text||!lines.length||lines.some(l=>!l.trim()||l.trim()!==l)||
-      /[<>{}\\]|&(?:[A-Za-z]+|#\d+|#x[0-9a-fA-F]+);/u.test(c.text))throw Error("Source cue includes ambiguous whitespace, markup or escapes");
+      /[<>{}\\]|&(?:[A-Za-z][A-Za-z0-9]*|#\d+|#[xX][0-9a-fA-F]+);/u.test(c.text))throw Error("Source cue includes ambiguous whitespace, markup or escapes");
     if(lines.length>REEL_PROFILE.maxLines)throw Error("Source has too many caption lines; split manually before export");
   }
   if(checkDocument(parsed,REEL_PROFILE).summary.error)throw Error("Resolve subtitle QC errors before export");

@@ -189,7 +189,7 @@ export interface SpecimenComparison {
  */
 export function compareSpecimen(text:string, options:SpecimenOptions = {}):SpecimenComparison {
   if (typeof text !== "string" || /[\uD800-\uDFFF]/u.test(text) || Buffer.byteLength(text)>8192 || !text.trim() ||
-      text.split("\n").length>12 || /[\x00-\x09\x0b-\x1f\x7f\u2028\u2029<>]|&(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);/u.test(text))
+      text.split("\n").length>12 || /[\x00-\x09\x0b-\x1f\x7f\u2028\u2029<>]|&(?:[A-Za-z][A-Za-z0-9]*|#\d+|#[xX][0-9a-fA-F]+);/u.test(text))
     throw new Error("Expected plain specimen text, up to twelve lines and 8 KiB");
   if(!options||typeof options!=="object"||Array.isArray(options)||
      Object.keys(options).some(k=>!["family","license","weight","use","query","profile","fontSizePx"].includes(k)))
