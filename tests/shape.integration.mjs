@@ -11,7 +11,7 @@ const dir=mkdtempSync(join(tmpdir(),'mck-shape-'));
 const source=join(dir,'input.srt');
 function run(text,args=[]){
   writeFileSync(source,text);
-  const result=spawnSync(process.execPath,[cli,'shape',source,'--font',font,'--profile','720x1280','--format','json',...args],{encoding:'utf8'});
+  const result=spawnSync(process.execPath,[cli,'shape',source,'--font',font,'--profile','720x1280','--format','json','--weight','normal',...args],{encoding:'utf8'});
   assert.equal(readFileSync(source,'utf8'),text);
   return result;
 }
@@ -52,6 +52,14 @@ test('nonexistent font never gives an all-clear',()=>{
   const r=spawnSync(process.execPath,[cli,'shape',source,'--font','Missing Font Example 8c9f2c','--format','json'],{encoding:'utf8'});
   assert.equal(r.status,1,r.stderr);
   assert.equal(JSON.parse(r.stdout).fallbackLines,1);
+});
+test('default bold models the generated ASS style and invalid weights fail',()=>{
+  writeFileSync(source,cue('മലയാളം'));
+  const args=[cli,'shape',source,'--font',font,'--format','json'];
+  const bold=spawnSync(process.execPath,args,{encoding:'utf8'});
+  assert.equal(bold.status,0,bold.stderr);
+  assert.equal(JSON.parse(bold.stdout).weight,'bold');
+  assert.equal(spawnSync(process.execPath,[...args,'--weight','invalid'],{encoding:'utf8'}).status,2);
 });
 test('unknown glyph or fallback is flagged',()=>{
   const r=run(cue('മലയാളം \u{10ffff}'));

@@ -17,7 +17,7 @@ Usage:
   mck ass <in> <new-out.ass> [--profile 1080x1920|720x1280] [--karaoke] [--font NAME]
                              [--font-size N] [--margin-x N] [--margin-bottom N] [--allow-lossy]
   mck shape <input.srt|.vtt> --font NAME [--profile 1080x1920|720x1280]
-                             [--font-size N] [--margin-x N] [--format text|json]
+                             [--font-size N] [--margin-x N] [--weight normal|bold] [--format text|json]
   mck stats <file> [profile flags]
   mck --version
 Profile flags: --profile reel|broadcast, --max-line N, --max-lines N, --max-cps N,
@@ -27,10 +27,10 @@ convert requires an output extension). Exit 0 success, 1 QC errors, 2 invalid in
 `;
 const profileFlags=["profile","max-line","max-lines","max-cps","min-gap","min-duration"];
 const verticalFlags=["font-size","margin-x","margin-bottom"];
-const values=new Set([...profileFlags,...verticalFlags,"format","font"]);
+const values=new Set([...profileFlags,...verticalFlags,"format","font","weight"]);
 const flagSets:Record<string,Set<string>>={
   check:new Set([...profileFlags,"format"]),stats:new Set(profileFlags),
-  shape:new Set(["profile","font","font-size","margin-x","format"]),
+  shape:new Set(["profile","font","font-size","margin-x","weight","format"]),
   fix:new Set([...profileFlags,"allow-lossy","no-split","no-merge"]),
   convert:new Set(["allow-lossy"]),ass:new Set([...profileFlags,...verticalFlags,"karaoke","font","allow-lossy"])
 };
@@ -117,11 +117,13 @@ function main(argv:string[]):number{
   if(command==="shape"){
     if(!options.has("font")) throw new Error("Shape check requires --font NAME");
     profileFrom(options,true);
-    const report=checkShapedWidth(doc,verticalProfileFrom(options),String(options.get("font")));
+    const weight=options.get("weight")??"bold";
+    if(weight!=="normal"&&weight!=="bold")throw new Error("Invalid --weight");
+    const report=checkShapedWidth(doc,verticalProfileFrom(options),String(options.get("font")),weight);
     const fmt=options.get("format")??"text";
     if(fmt==="json") console.log(JSON.stringify(report,null,2));
     else if(fmt==="text"){
-      console.log(`Pango font preflight: ${report.font}, ${report.fontSizePx}px; usable width ${report.usableWidthPx}px`);
+      console.log(`Pango font preflight: ${report.font} ${report.weight}, ${report.fontSizePx}px; usable width ${report.usableWidthPx}px`);
       for(const l of report.lines) if(!l.fits) console.log(`Cue ${l.cue}, line ${l.line}: ${l.widthPx}px / ${report.usableWidthPx}px${l.fallback?" (font fallback)":""}${l.unknownGlyphs?" (missing glyphs: "+l.unknownGlyphs+")":""}`);
       console.log(`${report.lines.length} lines · ${report.overflow} overflow · ${report.missingGlyphs} missing-glyph lines · ${report.fallbackLines} fallback lines`);
       console.log("Horizontal shaping preflight only; check the final ASS/video in its actual renderer.");

@@ -140,6 +140,8 @@ npm run build:shape
 node dist/cli.js shape examples/sample-fixed.srt --profile 720x1280 --font "Noto Sans Malayalam"
 ```
 
+By default the preflight measures bold, matching the generated ASS style.
+Select `--weight normal` for regular-weight subtitles.
 Use the exact locally installed font family (for example, `Malayalam Sangam MN`
 on macOS). The optional native checker needs Pango 1.44+ and currently targets
 macOS/Linux; ordinary CLI/library commands retain zero runtime dependencies.
@@ -148,7 +150,7 @@ preflight, not a final ASS/video render: font weight, kerning, final margins,
 line wrapping, safe-area UI, and renderer differences still require visual QC.
 It refuses styled ASS/VTT and markup; use plain text with the intended profile.
 
-With the Mac's Malayalam Sangam MN at 32 px, two synthetic 30-grapheme
+With the Mac's Malayalam Sangam MN at 32 px, normal weight, two synthetic 30-grapheme
 lines of W and i measured 870 px and 210 px respectively against a 612 px
 allowance. Neither had an excessive grapheme count; the first overflows.
 A Malayalam-only synthetic comparison of 12 simple ക clusters and 12

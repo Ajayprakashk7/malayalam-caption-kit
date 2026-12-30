@@ -10,7 +10,7 @@
 #include <errno.h>
 
 int main(int argc, char **argv) {
-    if (argc != 3 || !argv[1][0]) return 2;
+    if (argc != 4 || !argv[1][0] || (strcmp(argv[3], "normal") && strcmp(argv[3], "bold"))) return 2;
     char *end = NULL;
     errno = 0;
     long size = strtol(argv[2], &end, 10);
@@ -21,6 +21,7 @@ int main(int argc, char **argv) {
     PangoFontDescription *desc = pango_font_description_new();
     pango_font_description_set_family(desc, argv[1]);
     pango_font_description_set_absolute_size(desc, (double)size * PANGO_SCALE);
+    pango_font_description_set_weight(desc, !strcmp(argv[3], "bold") ? PANGO_WEIGHT_BOLD : PANGO_WEIGHT_NORMAL);
     PangoLayout *layout = pango_layout_new(context);
     pango_layout_set_font_description(layout, desc);
     pango_layout_set_single_paragraph_mode(layout, TRUE);
