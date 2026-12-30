@@ -1,4 +1,6 @@
-# malayalam-caption-kit
+# Malayalam Type Studio
+
+*Open-source typography and caption tools for Malayalam creators. Repository and CLI package: `malayalam-caption-kit`.*
 
 ![malayalam-caption-kit — Malayalam captions that break where readers break, with a 9:16 safe-area reference frame](docs/images/malayalam-caption-render-reference.png)
 
@@ -9,7 +11,7 @@ Offline subtitle QC, grapheme-safe reflow, and vertical-caption ASS
 generation for **Malayalam** creators. CLI + library, TypeScript,
 zero runtime dependencies, Node ≥ 20.
 
-[Browse the live typography library](https://ajayprakashk7.github.io/malayalam-caption-kit/) · [Try the variable-font Axis Lab](https://ajayprakashk7.github.io/malayalam-caption-kit/#variation) · [Connect an MCP client locally](mcp/README.md). Native production features are in this review branch until merged.
+[Browse the live typography library](https://ajayprakashk7.github.io/malayalam-caption-kit/) · [Try the variable-font Axis Lab](https://ajayprakashk7.github.io/malayalam-caption-kit/#variation) · [Connect an MCP client locally](mcp/README.md). Native production features in this development preview require the documented dependencies; see release notes for stable availability.
 
 ## The problem
 
@@ -342,7 +344,7 @@ event fields, override tags). Conversion between all three included.
 Start with a [good first issue](https://github.com/Ajayprakashk7/malayalam-caption-kit/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). The easiest contribution
 is a new QC rule: one small check in `src/qc.ts` plus a fixture test
 — see [CONTRIBUTING.md](CONTRIBUTING.md). Malayalam examples from
-real creator workflows are especially welcome.
+real creator workflows are especially welcome. Start with [markup-only cues](https://github.com/Ajayprakashk7/malayalam-caption-kit/issues/7), [WebVTT entity measurement](https://github.com/Ajayprakashk7/malayalam-caption-kit/issues/8), or [orphan-sign detection](https://github.com/Ajayprakashk7/malayalam-caption-kit/issues/9). Use fictional or consented caption fixtures and avoid sharing private footage or subtitles.
 
 ## License
 
