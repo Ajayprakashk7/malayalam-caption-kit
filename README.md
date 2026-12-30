@@ -1,6 +1,6 @@
 # malayalam-caption-kit
 
-![malayalam-caption-kit — Malayalam captions that break where readers break, with a 9:16 safe-area reference frame](assets/readme-banner.png)
+![malayalam-caption-kit — Malayalam captions that break where readers break, with a 9:16 safe-area reference frame](docs/images/malayalam-caption-render-reference.png)
 
 [![CI](https://github.com/Ajayprakashk7/malayalam-caption-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Ajayprakashk7/malayalam-caption-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -48,7 +48,7 @@ After `mck fix` (balanced two lines, wording untouched):
 
 Reference frame (720×1280, caption inside the vertical safe area):
 
-<img src="assets/reference-frame.png" alt="720x1280 reference frame with two-line Malayalam caption inside the safe area" width="270">
+<img src="docs/images/malayalam-caption-render-reference.png" alt="720x1280 reference frame with two-line Malayalam caption inside the safe area" width="270">
 
 Full worked example in [`examples/`](examples/): messy
 `sample.srt`, the QC report it produces, `sample-fixed.srt`,
