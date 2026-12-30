@@ -41,7 +41,7 @@ for(const f of catalog.browser_only_fonts??[]){
 if(catalog.browser_only_fonts?.length)copy('browser-fonts/SHA256SUMS.txt');
 for(const file of ['catalog.json','LICENSE','THIRD-PARTY.md','fonts/SHA256SUMS.txt','fonts/README.md','fonts/coverage-corpus.txt'])copy(file);
 copy('mcp/tool-contract.json','mcp-tool-contract.json');
-copy('studio/app.js','app.js');copy('studio/style.css','style.css');
+copy('studio/app.js','app.js');copy('studio/feedback.js','feedback.js');copy('studio/style.css','style.css');
 copy('docs/images/cinematic-title-reference.png','preview.png');
 const lockupRefs=JSON.parse(readFileSync(resolve(root,'studio/lockup-references/manifest.json'),'utf8'));
 const allowedLockupRefs=new Set(['monsoon.png','heritage.png','noir.png']);

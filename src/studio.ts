@@ -74,6 +74,7 @@ export async function startStudio(port=0){
   const assets=new Map<string,{file:string;type:string}>();
   for(const [url,file,type] of [["/","studio/index.html","text/html; charset=utf-8"],
     ["/app.js","studio/app.js","text/javascript; charset=utf-8"],
+    ["/feedback.js","studio/feedback.js","text/javascript; charset=utf-8"],
     ["/style.css","studio/style.css","text/css; charset=utf-8"],
     ["/preview.png","docs/images/cinematic-title-reference.png","image/png"]]){
     assets.set(url,{file,type});

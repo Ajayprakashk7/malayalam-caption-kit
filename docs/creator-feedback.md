@@ -16,3 +16,7 @@ Ask what they tried, where they stopped, time to useful output, what was missing
 4. Re-test the original creator task with consent. Track time to first useful result, avoidable steps, failure rate, and repeat usage only from feedback explicitly provided by testers. No hidden tracking or automatic uploads.
 
 Three pilot responses are learning signals, not statistically valid adoption or a promise of universal editor compatibility.
+
+## Optional local diagnostic summary
+
+The footer's optional diagnostic panel is **off by default**. If enabled, the browser counts only a fixed allowlist of views, explicit search submissions (not the query), filters, and operation attempts/outcomes. Counts remain in page memory, saturate at 999, and are cleared on disable or reload. It records no text, files, error strings, timing of individual events, device IDs, cookies or browsing activity. Downloading the JSON is a local action, and sharing it is entirely separate and manual. Attempts without recorded outcomes are not proof that someone abandoned a task. Public gallery estimates and local renderer operations are different surfaces, labeled in the report. Review voluntarily submitted reports weekly; do not infer active users or adoption from them.

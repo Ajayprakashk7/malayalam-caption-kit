@@ -1,6 +1,15 @@
 const el=id=>document.getElementById(id);
 const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const hosted=location.hostname!=="127.0.0.1"&&location.hostname!=="localhost"||document.documentElement.dataset.hosted==="true";
+const diagnostics=MCKFeedback.create(({enabled,actions})=>{
+  el("feedback-state").textContent=enabled?`On · ${actions} counted events · shared only if you download and send it`:"Off · no collection";
+  el("feedback-download").disabled=!enabled;el("feedback-clear").disabled=!enabled;
+});
+el("feedback-opt-in").checked=false;
+el("feedback-opt-in").addEventListener("change",e=>diagnostics.setEnabled(e.target.checked));
+el("feedback-clear").addEventListener("click",()=>diagnostics.clear());
+el("feedback-download").addEventListener("click",()=>{const report=diagnostics.report();if(report)downloadText("type-studio-feedback-summary.json",JSON.stringify({...report,surface:hosted?"public-gallery":"local-studio",engineVersion:"2.1.0"},null,2)+"\n");});
+
 let catalog,token,kind="font",searchSeq=0,titleBlob,captionBlob,packBlob,titleRev=0,captionRev=0,packRev=0;
 const aliases=new Map();
 const spriteTitleIds=new Set(["ember","noir","heritage","electric","ink","graphic","monsoon","press","archive","brush"]);
@@ -126,6 +135,7 @@ function resetPack(){
 }
 function routeView(){return location.hash==="#editor"?"editor":location.hash==="#compare"?"compare":location.hash==="#variation"?"variation":"library";}
 function showView(view){
+  diagnostics.event("view_"+view);
   el("collection-intro").hidden=view!=="library";
   el("library-view").hidden=view!=="library";
   el("editor-view").hidden=view!=="editor";
@@ -165,6 +175,7 @@ function featureFont(step){
   else poster.textContent="Preview unavailable";
 }
 function showEditor(mode){
+  diagnostics.event("mode_"+mode);
   activeMode=mode;
   if(mode==="handoff"&&!handoffReady){handoffReady=true;setupEditorHandoff();}
   if(mode==="lockup"&&!lockupReady){lockupReady=true;setupLockup();}
@@ -333,8 +344,9 @@ function showBrowserComparison(payload){
 }
 async function runComparison(){
   if(compareBusy)return;
+  const done=diagnostics.attempt("compare");
   let payload;
-  try{payload=comparePayload();}catch(e){invalidateCompare(e.message);return;}
+  try{payload=comparePayload();}catch(e){done("error");invalidateCompare(e.message);return;}
   const revision=++compareRev,button=el("compare-run");
   compareBusy=true;button.disabled=true;
   for(const side of compareSides)compareField(side,"evidence").replaceChildren(node("p","",hosted?"Estimating width…":"Measuring locally…"));
@@ -345,7 +357,8 @@ async function runComparison(){
       const response=await post("./api/compare",payload),result=await response.json();
       if(revision===compareRev)showNativeComparison(payload,result);
     }
-  }catch(e){if(revision===compareRev){for(const side of compareSides)compareField(side,"evidence").replaceChildren(node("p","","Measurement unavailable."));notice("compare-status",e.message);}}
+    done(revision===compareRev?"success":"discarded");
+  }catch(e){done("error");if(revision===compareRev){for(const side of compareSides)compareField(side,"evidence").replaceChildren(node("p","","Measurement unavailable."));notice("compare-status",e.message);}}
   finally{compareBusy=false;button.disabled=false;}
 }
 function setupCompare(){
@@ -363,6 +376,7 @@ function setupCompare(){
   el("compare-run").addEventListener("click",runComparison);
 }
 function setGalleryKind(value){
+  diagnostics.event("filter_"+(value||"all"));
   kind=value;
   el("heritage-reading-guide").hidden=kind!=="title"&&kind!=="";
   for(const b of el("tabs").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.kind===kind));
@@ -403,20 +417,24 @@ async function post(path,payload){
   return response;
 }
 async function renderTitle(){
+  const done=diagnostics.attempt("title");
   const rev=++titleRev,button=el("render");button.disabled=true;el("title-result").hidden=true;el("empty-stage").hidden=false;notice("title-status","Rendering locally…");
   try{const r=await post("/api/title",{text:el("title-text").value,style:el("title-style").value,profile:el("title-profile").value});
-    const blob=await r.blob();if(rev!==titleRev)return;
+    const blob=await r.blob();if(rev!==titleRev){done("discarded");return;}
     if(titleBlob)URL.revokeObjectURL(titleBlob);titleBlob=URL.createObjectURL(blob);
     el("title-image").src=titleBlob;el("title-download").href=titleBlob;updateStage();notice("title-status","Actual PNG generated. Review before using in video.");
-  }catch(e){if(rev===titleRev)notice("title-status",e.message);}finally{button.disabled=false;}
+    done("success");
+  }catch(e){done("error");if(rev===titleRev)notice("title-status",e.message);}finally{button.disabled=false;}
 }
 async function caption(mode){
+  const done=diagnostics.attempt(mode==="check"?"caption_check":"caption_export");
   const rev=++captionRev;
   for(const id of ["caption-check","caption-export"])el(id).disabled=true;el("caption-report").hidden=true;el("caption-download").hidden=true;notice("caption-status","Checking locally…");
   try{const r=await post("/api/captions",{mode,text:el("caption-text").value,style:el("caption-style").value,format:el("caption-format").value,profile:el("caption-profile").value});
-    if(mode==="check"){const report=await r.json();if(rev!==captionRev)return;notice("caption-status",`${report.cueCount} cues · ${report.summary.error} errors · ${report.summary.warning} warnings`);el("caption-report").textContent=JSON.stringify(report,null,2);el("caption-report").hidden=false;}
-    else{const blob=await r.blob();if(rev!==captionRev)return;if(captionBlob)URL.revokeObjectURL(captionBlob);captionBlob=URL.createObjectURL(blob);el("caption-download").href=captionBlob;el("caption-download").hidden=false;notice("caption-status","Measured ASS export ready. Check final renderer output.");}
-  }catch(e){if(rev===captionRev)notice("caption-status",e.message);}finally{for(const id of ["caption-check","caption-export"])el(id).disabled=false;}
+    if(mode==="check"){const report=await r.json();if(rev!==captionRev){done("discarded");return;}notice("caption-status",`${report.cueCount} cues · ${report.summary.error} errors · ${report.summary.warning} warnings`);el("caption-report").textContent=JSON.stringify(report,null,2);el("caption-report").hidden=false;}
+    else{const blob=await r.blob();if(rev!==captionRev){done("discarded");return;}if(captionBlob)URL.revokeObjectURL(captionBlob);captionBlob=URL.createObjectURL(blob);el("caption-download").href=captionBlob;el("caption-download").hidden=false;notice("caption-status","Measured ASS export ready. Check final renderer output.");}
+    done("success");
+  }catch(e){done("error");if(rev===captionRev)notice("caption-status",e.message);}finally{for(const id of ["caption-check","caption-export"])el(id).disabled=false;}
 }
 async function recommend(kind){
   const rev=kind==="title"?++titleRev:++captionRev;
@@ -433,14 +451,16 @@ async function recommend(kind){
   }catch(e){el(resultId).textContent=e.message;el(resultId).hidden=false;}finally{button.disabled=false;}
 }
 async function exportPack(){
+  const done=diagnostics.attempt("production_pack");
   const rev=++packRev,b=el("pack");b.disabled=true;el("pack-download").hidden=true;
-  if(el("title-profile").value!==el("caption-profile").value){notice("pack-status","Choose the same frame for title and caption.");b.disabled=false;return;}
+  if(el("title-profile").value!==el("caption-profile").value){notice("pack-status","Choose the same frame for title and caption.");b.disabled=false;done("error");return;}
   notice("pack-status","Building and verifying pack locally…");
   try{const r=await post("/api/pack",{titleText:el("title-text").value,captions:el("caption-text").value,
       titleStyle:el("title-style").value,captionStyle:el("caption-style").value,format:el("caption-format").value,profile:el("title-profile").value});
-    const blob=await r.blob();if(rev!==packRev)return;if(packBlob)URL.revokeObjectURL(packBlob);packBlob=URL.createObjectURL(blob);
+    const blob=await r.blob();if(rev!==packRev){done("discarded");return;}if(packBlob)URL.revokeObjectURL(packBlob);packBlob=URL.createObjectURL(blob);
     el("pack-download").href=packBlob;el("pack-download").hidden=false;notice("pack-status","Verified ZIP ready. Review final video before publishing.");
-  }catch(e){if(rev===packRev)notice("pack-status",e.message);}finally{b.disabled=false;}
+    done("success");
+  }catch(e){done("error");if(rev===packRev)notice("pack-status",e.message);}finally{b.disabled=false;}
 }
 (async()=>{
   try{if(hosted)catalog=await json("./catalog.json");else [catalog,{token}]=await Promise.all([json("./api/catalog"),json("./api/session")]);
@@ -469,7 +489,7 @@ async function exportPack(){
     for(const b of el("tabs").querySelectorAll("button"))b.addEventListener("click",()=>{setGalleryKind(b.dataset.kind);search();});
     el("hero-titles").addEventListener("click",()=>{el("query").value="";el("quick-query").value="";setGalleryKind("title");search();jumpToGallery();});
     el("quick-query").disabled=false;el("quick-submit").disabled=false;
-    el("quick-search").addEventListener("submit",e=>{e.preventDefault();el("query").value=el("quick-query").value;setGalleryKind("");search();jumpToGallery();});
+    el("quick-search").addEventListener("submit",e=>{e.preventDefault();diagnostics.event("search_submitted");el("query").value=el("quick-query").value;setGalleryKind("");search();jumpToGallery();});
     el("render").addEventListener("click",renderTitle);el("recommend-title").addEventListener("click",()=>recommend("title"));el("recommend-caption").addEventListener("click",()=>recommend("caption"));el("pack").addEventListener("click",exportPack);el("caption-check").addEventListener("click",()=>caption("check"));el("caption-export").addEventListener("click",()=>caption("export"));
   }catch(e){notice("result-count",e.message);}
 })();
@@ -609,13 +629,14 @@ function invalidateLockup(){
 }
 async function renderLockup(){
   if(hosted)return;
+  const done=diagnostics.attempt("lockup");
   const rev=++lockupRevision,button=el("lockup-render");button.disabled=true;
   if(lockupUrl){URL.revokeObjectURL(lockupUrl);lockupUrl=null;}
   lockupReceipt=null;el("lockup-download").removeAttribute("href");lockupReference();notice("lockup-status","Rendering locally and checking actual painted pixels…");
   try{
     const response=await post("/api/lockup",lockupArgs());
     const blob=await response.blob(),receipt=JSON.parse(response.headers.get("X-MCK-Lockup-Receipt")||"null");
-    if(rev!==lockupRevision)return;
+    if(rev!==lockupRevision){done("discarded");return;}
     if(blob.type!=="image/png"||!receipt||!Array.isArray(receipt.roles))throw Error("Invalid lockup renderer response");
     lockupReceipt=receipt;lockupUrl=URL.createObjectURL(blob);
     el("lockup-image").src=lockupUrl;el("lockup-image").alt="Actual transparent bilingual lockup rendered from your input";el("lockup-image").hidden=false;
@@ -624,7 +645,8 @@ async function renderLockup(){
     el("lockup-download").href=lockupUrl;el("lockup-downloads").hidden=false;
     displayLockupReceipt(receipt,false);notice("lockup-status","Native PNG and measured receipt ready. Review actual video contrast before use.");
     if(window.matchMedia("(max-width:760px)").matches)jumpToLockupPreview();
-  }catch(e){if(rev===lockupRevision)notice("lockup-status",e.message);}finally{button.disabled=false;}
+    done("success");
+  }catch(e){done("error");if(rev===lockupRevision)notice("lockup-status",e.message);}finally{button.disabled=false;}
 }
 function jumpToLockupPreview(){const label=el("lockup-proof-label");label.focus({preventScroll:true});label.scrollIntoView({block:"start",behavior:"instant"});}
 function setupLockup(){
@@ -727,6 +749,7 @@ function downloadHandoffBlob(blob,filename){
 }
 async function buildHandoff(){
   if(hosted)return;
+  const done=diagnostics.attempt("editor_pack");
   const rev=++handoffRev,button=el("handoff-build");button.disabled=true;
   if(handoffUrl){URL.revokeObjectURL(handoffUrl);handoffUrl=null;}
   el("handoff-download-wrap").hidden=true;el("handoff-download").removeAttribute("href");el("handoff-receipt").replaceChildren();
@@ -735,19 +758,22 @@ async function buildHandoff(){
     const args=handoffArgs(),response=await post("/api/editor-pack",args),receipt=JSON.parse(response.headers.get("X-MCK-Editor-Pack-Receipt")||"null");
     if(!receiptValid(receipt,"portable-editor-handoff")||receipt.profile!==args.profile||response.headers.get("Content-Type")!=="application/zip"||response.headers.get("X-MCK-SHA256")!==receipt.sha256)throw Error("Invalid editor pack receipt.");
     const blob=await verifiedHandoffBlob(response,receipt);
-    if(rev!==handoffRev)return;
+    if(rev!==handoffRev){done("discarded");return;}
     handoffUrl=URL.createObjectURL(blob);el("handoff-download").href=handoffUrl;receiptRows("handoff-receipt",receipt);el("handoff-download-wrap").hidden=false;
     notice("handoff-status","ZIP verified in this browser. Download it and import files manually.");
     if(window.matchMedia("(max-width:760px)").matches)el("handoff-download").focus({preventScroll:false});
-  }catch(e){if(rev===handoffRev)notice("handoff-status",e.message);}finally{button.disabled=false;}
+    done("success");
+  }catch(e){done("error");if(rev===handoffRev)notice("handoff-status",e.message);}finally{button.disabled=false;}
 }
 async function downloadHandoffSample(){
   if(!handoffSample)return;
+  const done=diagnostics.attempt("sample_download");
   const button=el("handoff-sample-download");button.disabled=true;notice("handoff-sample-status","Checking the published sample checksum…");
   try{
     const response=await fetch("./editor-sample/editor-handoff.zip");if(!response.ok)throw Error("Sample ZIP unavailable.");
     const blob=await verifiedHandoffBlob(response,handoffSample);downloadHandoffBlob(blob,"editor-handoff-synthetic-sample.zip");notice("handoff-sample-status","Fixed synthetic example verified and downloaded.");
-  }catch(e){notice("handoff-sample-status",e.message);}finally{button.disabled=false;}
+    done("success");
+  }catch(e){done("error");notice("handoff-sample-status",e.message);}finally{button.disabled=false;}
 }
 function setupEditorHandoff(){
   for(const [id,records] of [["handoff-title-style",catalog.title_styles],["handoff-caption-style",catalog.caption_styles]]){
