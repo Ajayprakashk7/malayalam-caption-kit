@@ -1,0 +1,499 @@
+{
+  "schema_version": 1,
+  "server": "malayalam-caption-kit-mcp",
+  "adapterVersion": "0.1.0",
+  "transport": "stdio",
+  "tools": [
+    {
+      "name": "mck_build_production_pack",
+      "title": "Build a verified editor asset pack",
+      "description": "Generate a real title PNG and measured ASS in one ZIP including exact font binaries, licenses and manifest. Default returns receipt only; set includeArchive=true for an embedded binary ZIP resource if the MCP client supports it. No arbitrary destination path.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "titleText": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "subtitles": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "format": {
+            "default": "srt",
+            "type": "string",
+            "enum": [
+              "srt",
+              "vtt"
+            ]
+          },
+          "titleStyle": {
+            "type": "string",
+            "enum": [
+              "ember",
+              "noir",
+              "heritage",
+              "electric",
+              "graphic",
+              "ink",
+              "monsoon",
+              "press",
+              "archive",
+              "brush"
+            ]
+          },
+          "captionStyle": {
+            "type": "string",
+            "enum": [
+              "classic",
+              "cinema",
+              "modern",
+              "editorial",
+              "high-contrast",
+              "documentary",
+              "classic-text",
+              "traditional"
+            ]
+          },
+          "profile": {
+            "default": "720x1280",
+            "type": "string",
+            "enum": [
+              "720x1280",
+              "1080x1920"
+            ]
+          },
+          "includeArchive": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "titleText",
+          "subtitles",
+          "titleStyle",
+          "captionStyle"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mck_capabilities",
+      "title": "Available local capabilities",
+      "description": "Check the catalog version, supported frame sizes, and whether optional native helpers are present. Presence is not a render test.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mck_check_captions",
+      "title": "Check subtitle timing and text",
+      "description": "Check plain SRT or WebVTT for cue timing, overlap, grapheme reading rate, line length and QC problems. This is text QC, not shaped width or video review.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subtitles": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "format": {
+            "default": "srt",
+            "type": "string",
+            "enum": [
+              "srt",
+              "vtt"
+            ]
+          }
+        },
+        "required": [
+          "subtitles"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mck_compare_fonts",
+      "title": "Measure Malayalam text across fonts",
+      "description": "Compare actual Pango-shaped widths, available width, missing glyphs and substitution for 1–6 bundled families. A passing horizontal check does not certify final video readability.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "families": {
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "weight": {
+            "default": "normal",
+            "type": "string",
+            "enum": [
+              "normal",
+              "bold"
+            ]
+          },
+          "profile": {
+            "default": "720x1280",
+            "type": "string",
+            "enum": [
+              "720x1280",
+              "1080x1920"
+            ]
+          },
+          "fontSizePx": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 256
+          }
+        },
+        "required": [
+          "text",
+          "families"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mck_export_captions",
+      "title": "Generate measured ASS captions",
+      "description": "Run text QC and actual native horizontal fit; conservatively reduce size only when necessary, reject missing/substituted glyphs. Return complete ASS text and a checksum, not an aesthetic or final render approval.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subtitles": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "format": {
+            "default": "srt",
+            "type": "string",
+            "enum": [
+              "srt",
+              "vtt"
+            ]
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "classic",
+              "cinema",
+              "modern",
+              "editorial",
+              "high-contrast",
+              "documentary",
+              "classic-text",
+              "traditional"
+            ]
+          },
+          "profile": {
+            "default": "720x1280",
+            "type": "string",
+            "enum": [
+              "720x1280",
+              "1080x1920"
+            ]
+          }
+        },
+        "required": [
+          "subtitles",
+          "style"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mck_font_details",
+      "title": "Font source and license",
+      "description": "Look up one bundled Unicode Malayalam family (exact family from catalog); returns original asset SHA-256, source, license file, available weights, and any measured coverage in the catalog.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "family"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mck_query_database",
+      "title": "Query normalized typography database",
+      "description": "Apply structured AND filters by exact family, declared license, weight, intended use, genre and free text. Each row includes provenance and bounded prior-corpus evidence; prior evidence is not a measurement of new text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "font",
+              "caption",
+              "title"
+            ]
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "weight": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "bold"
+            ]
+          },
+          "use": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "genre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "query": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "limit": {
+            "default": 12,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mck_recommend_typography",
+      "title": "Recommend a measured typography treatment",
+      "description": "Recommend title/caption styles using actual native render or measured fit followed by mood keyword matching, not a creative quality score. For captions, supply plain subtitle content and format.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "title",
+              "caption"
+            ]
+          },
+          "mood": {
+            "default": "",
+            "type": "string",
+            "maxLength": 100
+          },
+          "profile": {
+            "default": "720x1280",
+            "type": "string",
+            "enum": [
+              "720x1280",
+              "1080x1920"
+            ]
+          },
+          "format": {
+            "default": "srt",
+            "type": "string",
+            "enum": [
+              "srt",
+              "vtt"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "kind"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mck_render_title",
+      "title": "Render a genuine transparent title PNG",
+      "description": "Render one to three short Unicode Malayalam lines in a native Pango/Cairo cinematic title style. Returns actual PNG image content, SHA-256 and frame dimensions. It does not write files to user paths.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "ember",
+              "noir",
+              "heritage",
+              "electric",
+              "graphic",
+              "ink",
+              "monsoon",
+              "press",
+              "archive",
+              "brush"
+            ]
+          },
+          "profile": {
+            "default": "720x1280",
+            "type": "string",
+            "enum": [
+              "720x1280",
+              "1080x1920"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "style"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mck_search_catalog",
+      "title": "Search licensed fonts and styles",
+      "description": "Search the canonical catalog by genre, font family, effect or use. Result includes exact font provenance or style commands. Page with offset and limit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "font",
+              "caption",
+              "title"
+            ]
+          },
+          "limit": {
+            "default": 12,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

@@ -346,6 +346,27 @@
       "weight": "bold",
       "description": "Larger with stronger outline",
       "command": "mck ass captions.srt captions.ass --typography high-contrast --profile 720x1280 --fit"
+    },
+    {
+      "id": "documentary",
+      "font": "Gayathri",
+      "weight": "bold",
+      "description": "Documentary and travel clear bold type",
+      "command": "mck ass captions.srt new.ass --typography documentary --profile 720x1280 --fit"
+    },
+    {
+      "id": "classic-text",
+      "font": "Meera",
+      "weight": "normal",
+      "description": "Traditional legible continuous text",
+      "command": "mck ass captions.srt new.ass --typography classic-text --profile 720x1280 --fit"
+    },
+    {
+      "id": "traditional",
+      "font": "AnjaliOldLipi",
+      "weight": "normal",
+      "description": "Traditional Malayalam subtitle typography",
+      "command": "mck ass captions.srt new.ass --typography traditional --profile 720x1280 --fit"
     }
   ],
   "title_styles": [
@@ -396,6 +417,38 @@
       "genre": "feel-good/comedy",
       "effect": "bold coral-red graphic title",
       "command": "mck title title.txt graphic.png --title-style graphic --profile 1080x1920"
+    },
+    {
+      "id": "monsoon",
+      "font": "Gayathri",
+      "weight": "bold",
+      "genre": "nature/travel/documentary",
+      "effect": "Sea-glass teal and restrained dimensional depth",
+      "command": "mck title title.txt new.png --title-style monsoon --profile 720x1280"
+    },
+    {
+      "id": "press",
+      "font": "Meera",
+      "weight": "normal",
+      "genre": "editorial/news/nonfiction",
+      "effect": "Flat newsprint ivory with soft shadow",
+      "command": "mck title title.txt new.png --title-style press --profile 720x1280"
+    },
+    {
+      "id": "archive",
+      "font": "AnjaliOldLipi",
+      "weight": "normal",
+      "genre": "archival/biography/period",
+      "effect": "Weathered sepia and a fine outline",
+      "command": "mck title title.txt new.png --title-style archive --profile 720x1280"
+    },
+    {
+      "id": "brush",
+      "font": "Karumbi",
+      "weight": "normal",
+      "genre": "letters/personal/playful",
+      "effect": "Handwritten vermilion with subtle grain",
+      "command": "mck title title.txt new.png --title-style brush --profile 720x1280"
     }
   ],
   "workflow": {
