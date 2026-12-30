@@ -191,9 +191,14 @@ test("overlay operation cancellation cleans private render directory and leaves 
   }finally{await c.close();rmSync(root,{recursive:true,force:true});}
 });
 
-test("previous 15 MCP schema objects are byte-identical while Glyph Clinic is additive",()=>{
+test("previous 15 MCP schemas keep exact contract except the eleven intentional additive RIT title enum choices",()=>{
   const previous=JSON.parse(readFileSync(new URL("./tool-contract.json",import.meta.url),"utf8")).tools.filter(t=>t.name!=="mck_inspect_glyphs");
   assert.equal(previous.length,15);
+  const added=["rit-ala","rit-keram","rit-lasya","rit-indira","rit-thaara","rit-lekha","rit-ezhuthu","rit-kutty","rit-sundar","rit-uroob","rit-keraleeyam"];
+  const byName=name=>previous.find(t=>t.name===name).inputSchema.properties;
+  const enums=[byName("mck_render_title").style.enum,byName("mck_build_production_pack").titleStyle.enum,byName("mck_build_editor_pack").title.oneOf.find(o=>o.properties.kind.const==="legacy").properties.style.enum];
+  for(const values of enums){assert.equal(values.length,25);assert.deepEqual(values.slice(-added.length),added);values.splice(-added.length);}
+  // Restore only the exact allowed enum additions, then validate every old field and schema byte-for-byte.
   assert.equal(sha(Buffer.from(JSON.stringify(previous))),"1599878954ded575404835c18022d5ac44b18931d7a166276f391d548707e8d6");
 });
 test("Glyph Clinic actual native cluster evidence over stdio, default privacy and full-input alternatives",{skip:!native},()=>context(async c=>{

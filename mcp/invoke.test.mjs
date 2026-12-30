@@ -79,7 +79,7 @@ test("one-shot cancellation leaves only unrelated temp sentinel",{skip:!native||
 
 test("fixed film instances through one-shot capability, recipe and native title PNG",{skip:!native},()=>{
   const caps=call("mck_capabilities").result;
-  assert.equal(caps.titleStyles,14);assert.equal(caps.nativeCustomization.arbitraryAxisOverrides,false);
+  assert.equal(caps.titleStyles,25);assert.equal(caps.nativeCustomization.arbitraryAxisOverrides,false);
   assert.deepEqual(caps.nativeCustomization.fixedTitleStyles.map(s=>s.style).sort(),["etched","kinetic","risograph"]);
   const font=call("mck_font_details",{family:"Malini"}).result;
   assert.ok(font.nativeFixedTitleStyles.some(s=>s.style==="risograph"));
