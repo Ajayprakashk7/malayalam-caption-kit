@@ -88,6 +88,10 @@ test("orphan sign detection", () => {
   assert.equal(startsWithOrphanSign("ിത് തെറ്റാണ്"), true); // vowel sign start
   assert.equal(startsWithOrphanSign("്യ"), true); // virama start
   assert.equal(startsWithOrphanSign("ഇത് ശരിയാണ്"), false);
+  assert.equal(startsWithOrphanSign("“ിത്”"), true);
+  assert.equal(startsWithOrphanSign("(ിത്)"), true);
+  assert.equal(startsWithOrphanSign("“ഇത്”"), false);
+  assert.equal(startsWithOrphanSign("(ഇത്)"), false);
 });
 
 test("line breaking balances and respects limits", () => {
