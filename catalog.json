@@ -676,6 +676,45 @@
       "genre": "letters/personal/playful",
       "effect": "Handwritten vermilion with subtle grain",
       "command": "mck title title.txt new.png --title-style brush --profile 720x1280"
+    },
+    {
+      "id": "kinetic",
+      "font": "Nupuram",
+      "weight": "bold",
+      "genre": "sports/motion/pursuit",
+      "effect": "Condensed slanted heavy type with dual full-glyph registration edges",
+      "command": "mck title title.txt new.png --title-style kinetic --profile 720x1280",
+      "motion_note": "Optional reveal by sliding the intact offset layers together; PNG is static.",
+      "native_variation": "wght=850,wdth=85,slnt=-10,SOFT=0"
+    },
+    {
+      "id": "etched",
+      "font": "Nupuram Calligraphy",
+      "weight": "bold",
+      "genre": "craft/myth/artefact",
+      "effect": "Fine engraved crosshatch and raised contour, fully clipped to the original glyphs",
+      "command": "mck title title.txt new.png --title-style etched --profile 720x1280",
+      "motion_note": "Optional reveal with a light sweep after compositing; PNG is static.",
+      "native_variation": "wght=700"
+    },
+    {
+      "id": "risograph",
+      "font": "Malini",
+      "weight": "bold",
+      "genre": "comedy/graphic print/music",
+      "effect": "Bounded paper strip with navy full-glyph ink, coral registration and controlled dot screen",
+      "command": "mck title title.txt new.png --title-style risograph --profile 720x1280",
+      "motion_note": "Optional paper-strip then ink reveal in an editor; PNG is static.",
+      "native_variation": "wght=800,wdth=110,opsz=48"
+    },
+    {
+      "id": "lumen",
+      "font": "Noto Serif Malayalam",
+      "weight": "bold",
+      "genre": "quiet/intimate/monochrome",
+      "effect": "Restrained monochrome serif and short asymmetric editorial rules",
+      "command": "mck title title.txt new.png --title-style lumen --profile 720x1280",
+      "motion_note": "Optional reveal from rule to text; PNG is static."
     }
   ],
   "workflow": {

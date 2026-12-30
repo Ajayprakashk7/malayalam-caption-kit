@@ -10,7 +10,7 @@ const profile=frameProfile('720x1280');
 test('recommendation reports verified fit and explicit mood match',()=>{
   const r=recommendTypography(title,'title','history',profile);
   assert.equal(r.results[0].style,'heritage');assert.ok(r.results[0].viable);
-  assert.equal(r.results.length,10);
+  assert.equal(r.results.length,14);
   assert.ok(recommendTypography(captions,'caption','editorial',profile).results[0].viable);
   assert.ok(recommendTypography('ി','title','history',profile).results.every(x=>!x.viable));
 });

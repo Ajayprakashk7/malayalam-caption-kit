@@ -55,6 +55,11 @@
     "native/title-lockup.c",
     "docs/images/cinematic-title-reference.png",
     "docs/title-lockup.md",
+    "docs/film-title-treatments.md",
+    "docs/images/film-title-kinetic.png",
+    "docs/images/film-title-etched.png",
+    "docs/images/film-title-risograph.png",
+    "docs/images/film-title-lumen.png",
     "studio"
   ],
   "scripts": {

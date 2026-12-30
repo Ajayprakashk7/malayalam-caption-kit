@@ -32,7 +32,7 @@ Usage:
   mck pack <title.txt> <captions.srt|.vtt> <new.zip> <title-style> <caption-style> [profile]
   mck editor-pack <title.txt|lockup.json> <captions.srt|.vtt> <new.zip> <title-style|lockup> <caption-style> [profile]
                   [--include-ass] [--title-start-ms N --title-end-ms N]
-  mck title <text.txt> <new-title.png> [--title-style ember|noir|heritage|electric|graphic|ink|monsoon|press|archive|brush]
+  mck title <text.txt> <new-title.png> [--title-style ember|noir|heritage|electric|graphic|ink|monsoon|press|archive|brush|kinetic|etched|risograph|lumen]
                                        [--profile 720x1280|1080x1920]
   mck lockup <lockup.json> <new-title.png> [720x1280|1080x1920]
   mck compare <input.srt|.vtt> [--profile 720x1280|1080x1920] [--format text|json]
