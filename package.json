@@ -43,13 +43,18 @@
     "docs/images/malayalam-caption-render-reference.png",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "native/measure.c",
+    "scripts/build-shape.mjs",
+    "THIRD-PARTY.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepack": "npm run build",
     "test": "npm run build && node --test tests/*.test.mjs",
-    "check": "tsc -p tsconfig.json --noEmit"
+    "check": "tsc -p tsconfig.json --noEmit",
+    "build:shape": "node scripts/build-shape.mjs",
+    "test:shape": "npm run build && node --test tests/shape.integration.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.5",

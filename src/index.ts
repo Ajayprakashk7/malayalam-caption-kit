@@ -6,3 +6,4 @@ export * from "./reflow.js";
 export * from "./qc.js";
 export * from "./fix.js";
 export * from "./assgen.js";
+export * from "./shape.js";

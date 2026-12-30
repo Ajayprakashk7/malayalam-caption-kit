@@ -22,3 +22,10 @@ Breaking safety release:
 ## 1.0.0
 
 Initial Malayalam subtitle QC, reflow and vertical ASS prototype. No registry publication implied.
+
+## Unreleased
+- Optional Pango font-aware horizontal preflight for plain SRT/VTT:
+  shaped ink and logical width, missing glyphs and font-fallback checks.
+- Original native adapter with licensed upstream attribution and real
+  integration tests; the core remains zero runtime dependencies.
+- Corrected documentation about conservative fix mode.

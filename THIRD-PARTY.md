@@ -1,0 +1,18 @@
+# Upstream acknowledgments
+
+This project remains MIT-licensed. The optional font preflight uses the
+system's **Pango** text layout and shaping library (LGPL-2.1-or-later)
+through its public C API. Pango is dynamically linked, not bundled,
+and remains under its own license. The small adapter in
+`native/measure.c` is original MIT-licensed code.
+
+- [Pango project and license](https://gitlab.gnome.org/GNOME/pango)
+- [Pango pixel extents API](https://docs.gtk.org/Pango/method.Layout.get_pixel_extents.html)
+- [Subtitle Edit pixel-width feature](https://github.com/SubtitleEdit/subtitleedit/blob/main/docs/features/list-errors.md)
+  ([original feature discussion](https://github.com/SubtitleEdit/subtitleedit/issues/4059)):
+  product inspiration only; no Subtitle Edit source copied.
+- Unicode UAX #29 and the host JavaScript runtime's Intl.Segmenter
+  continue to provide grapheme segmentation.
+
+Fonts are user-installed and retain their own licenses. The project
+does not redistribute fonts, Pango binaries, or content from competitors.

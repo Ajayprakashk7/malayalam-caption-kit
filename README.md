@@ -63,7 +63,7 @@ git clone https://github.com/Ajayprakashk7/malayalam-caption-kit.git
 cd malayalam-caption-kit
 npm install && npm run build
 node dist/cli.js check examples/sample.srt   # QC report; exit 1 on errors
-node dist/cli.js fix examples/sample.srt /tmp/sample-fixed.srt
+node dist/cli.js fix examples/sample-fixed.srt /tmp/sample-reflowed.srt
 ```
 
 Sample output (from [`examples/qc-report.md`](examples/qc-report.md), real run
@@ -89,6 +89,7 @@ mck convert captions.srt captions.vtt       # SRT ⇄ WebVTT ⇄ ASS
 mck ass captions.srt captions.ass           # 1080×1920 burned-in ASS
 mck ass captions.srt captions.ass --profile 720x1280 --karaoke
 mck stats captions.srt
+mck shape captions.srt --profile 720x1280 --font "Noto Sans Malayalam"
 ```
 
 Profile flags: `--profile reel|broadcast`, `--max-line`,
@@ -117,15 +118,43 @@ text, JSON, or Markdown.
 
 ## Fix mode
 
-Deterministic, wording never altered — only line breaks, cue
-boundaries, and timings:
+Conservative and deterministic: reflows whitespace at word boundaries and preserves cue timings. It refuses to write output while QC errors remain; manually resolve overlaps or invalid timings against the source audio. It never overwrites the input.
 
-- reflows every cue grapheme-safely, balanced across lines;
-- splits over-long cues at word boundaries, sharing the original
-  timing proportionally to grapheme count;
-- merges too-short adjacent cues that fit together;
-- repairs overlaps and too-small gaps with configurable minimums;
-- prints a change log of everything it did.
+## Font-aware horizontal preflight (optional)
+
+A grapheme count cannot predict how wide the shaped glyphs will be.
+Inspired by [Subtitle Edit's pixel-width check](https://github.com/SubtitleEdit/subtitleedit/issues/4059),
+this optional command integrates the open-source **Pango** engine using
+its documented pixel-extents API. It measures logical and ink extents,
+including Malayalam shaping, and flags overflow, missing glyphs and
+font substitution instead of giving a false all-clear.
+
+On macOS with Homebrew, install Pango and a compiler if absent; on Debian/Ubuntu
+install `libpango1.0-dev`, `pkg-config`, a C compiler and your chosen font.
+Build inside a clone:
+
+```bash
+npm ci
+npm run build
+npm run build:shape
+node dist/cli.js shape examples/sample-fixed.srt --profile 720x1280 --font "Noto Sans Malayalam"
+```
+
+Use the exact locally installed font family (for example, `Malayalam Sangam MN`
+on macOS). The optional native checker needs Pango 1.44+ and currently targets
+macOS/Linux; ordinary CLI/library commands retain zero runtime dependencies.
+It does not install software or modify subtitles. Output is a horizontal
+preflight, not a final ASS/video render: font weight, kerning, final margins,
+line wrapping, safe-area UI, and renderer differences still require visual QC.
+It refuses styled ASS/VTT and markup; use plain text with the intended profile.
+
+With the Mac's Malayalam Sangam MN at 32 px, two synthetic 30-grapheme
+lines of W and i measured 870 px and 210 px respectively against a 612 px
+allowance. Neither had an excessive grapheme count; the first overflows.
+A Malayalam-only synthetic comparison of 12 simple ക clusters and 12
+സ്ത്രീ conjunct clusters measured 326 px and 937 px respectively;
+only the simple-cluster line fitted the same width.
+See [upstream acknowledgments](THIRD-PARTY.md) for licenses and attribution.
 
 ## Vertical ASS
 

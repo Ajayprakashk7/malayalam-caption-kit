@@ -6,6 +6,7 @@ import {checkDocument,formatReport} from "./qc.js";
 import {fixDocument} from "./fix.js";
 import {generateAss,VERTICAL_1080,VERTICAL_720} from "./assgen.js";
 import {BROADCAST_PROFILE,REEL_PROFILE,type Profile,type SubtitleFormat} from "./types.js";
+import {checkShapedWidth} from "./shape.js";
 import {MAX_DOCUMENT_BYTES,assertProfileValue} from "./limits.js";
 const VERSION="2.0.1";
 const HELP=`malayalam-caption-kit — offline Malayalam subtitle QC, conservative reflow and vertical ASS
@@ -15,6 +16,8 @@ Usage:
   mck convert <in> <new-out.srt|.vtt|.ass> [--allow-lossy]
   mck ass <in> <new-out.ass> [--profile 1080x1920|720x1280] [--karaoke] [--font NAME]
                              [--font-size N] [--margin-x N] [--margin-bottom N] [--allow-lossy]
+  mck shape <input.srt|.vtt> --font NAME [--profile 1080x1920|720x1280]
+                             [--font-size N] [--margin-x N] [--format text|json]
   mck stats <file> [profile flags]
   mck --version
 Profile flags: --profile reel|broadcast, --max-line N, --max-lines N, --max-cps N,
@@ -27,6 +30,7 @@ const verticalFlags=["font-size","margin-x","margin-bottom"];
 const values=new Set([...profileFlags,...verticalFlags,"format","font"]);
 const flagSets:Record<string,Set<string>>={
   check:new Set([...profileFlags,"format"]),stats:new Set(profileFlags),
+  shape:new Set(["profile","font","font-size","margin-x","format"]),
   fix:new Set([...profileFlags,"allow-lossy","no-split","no-merge"]),
   convert:new Set(["allow-lossy"]),ass:new Set([...profileFlags,...verticalFlags,"karaoke","font","allow-lossy"])
 };
@@ -44,7 +48,7 @@ function parseArgs(command:string,args:string[]){
       }else options.set(f,true);
     }else files.push(a);
   }
-  const required=command==="check"||command==="stats"?1:2;
+  const required=command==="check"||command==="stats"||command==="shape"?1:2;
   if(files.length!==required)throw new Error("Wrong number of input/output arguments");
   return {files,options};
 }
@@ -110,6 +114,20 @@ function main(argv:string[]):number{
   const {files,options}=parseArgs(command,args);
   const lossy=options.has("allow-lossy");
   const doc=parseSubtitles(readInput(files[0]),files[0],lossy);
+  if(command==="shape"){
+    if(!options.has("font")) throw new Error("Shape check requires --font NAME");
+    profileFrom(options,true);
+    const report=checkShapedWidth(doc,verticalProfileFrom(options),String(options.get("font")));
+    const fmt=options.get("format")??"text";
+    if(fmt==="json") console.log(JSON.stringify(report,null,2));
+    else if(fmt==="text"){
+      console.log(`Pango font preflight: ${report.font}, ${report.fontSizePx}px; usable width ${report.usableWidthPx}px`);
+      for(const l of report.lines) if(!l.fits) console.log(`Cue ${l.cue}, line ${l.line}: ${l.widthPx}px / ${report.usableWidthPx}px${l.fallback?" (font fallback)":""}${l.unknownGlyphs?" (missing glyphs: "+l.unknownGlyphs+")":""}`);
+      console.log(`${report.lines.length} lines · ${report.overflow} overflow · ${report.missingGlyphs} missing-glyph lines · ${report.fallbackLines} fallback lines`);
+      console.log("Horizontal shaping preflight only; check the final ASS/video in its actual renderer.");
+    } else throw new Error("Shape report format must be text or json");
+    return report.overflow||report.missingGlyphs||report.fallbackLines?1:0;
+  }
   if(command==="check"||command==="stats"){
     const report=checkDocument(doc,profileFrom(options));
     const fmt=options.get("format")??"text";
