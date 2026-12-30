@@ -338,3 +338,7 @@ real creator workflows are especially welcome.
 ## License
 
 MIT
+
+### Public typography gallery
+
+The GitHub Pages gallery uses the same versioned catalog, original licensed font files and native-rendered reference art as the offline studio. It is a static browser collection: search, font specimens, downloads and production command preparation work without a backend; exact Pango/Cairo title rendering, shape-fit checks and production ZIP creation require the local CLI/studio. Build the public gallery into a new directory with `node scripts/build-pages.mjs <new-output-directory>`.

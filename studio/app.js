@@ -1,10 +1,46 @@
 const el=id=>document.getElementById(id);
 const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const hosted=location.hostname!=="127.0.0.1"&&location.hostname!=="localhost"||document.documentElement.dataset.hosted==="true";
 let catalog,token,kind="",searchSeq=0,titleBlob,captionBlob,packBlob,titleRev=0,captionRev=0,packRev=0;
 const aliases=new Map();
 const safeLink=(href,text)=>{const a=node("a","",text);a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a;};
 function notice(id,text){el(id).textContent=text;}
 async function json(url){const r=await fetch(url);if(!r.ok)throw Error("Unable to load library");return r.json();}
+function searchStatic(q,k){
+  if(q.length>200)throw Error("Search is limited to 200 characters.");
+  const words=q.normalize("NFC").toLocaleLowerCase().trim().split(/\s+/u).filter(Boolean);
+  return [...catalog.fonts.map(record=>({kind:"font",record})),...catalog.caption_styles.map(record=>({kind:"caption",record})),...catalog.title_styles.map(record=>({kind:"title",record}))]
+    .filter(item=>(!k||item.kind===k)&&words.every(word=>JSON.stringify(item.record).normalize("NFC").toLocaleLowerCase().includes(word)));
+}
+function downloadText(filename,value){
+  const url=URL.createObjectURL(new Blob([value],{type:"text/plain;charset=utf-8"}));
+  const link=document.createElement("a");link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function hostedCommands(){
+  if(!hosted)return;
+  const format=el("caption-format").value;
+  const title=el("title-style").value,caption=el("caption-style").value;
+  const tp=el("title-profile").value,cp=el("caption-profile").value;
+  const input="captions."+format;
+  el("title-command").textContent="mck title title.txt title.png --title-style "+title+" --profile "+tp;
+  el("caption-command").textContent="mck ass "+input+" captions.ass --typography "+caption+" --profile "+cp+" --fit";
+  el("pack-command").textContent=tp===cp?"mck pack title.txt "+input+" typography-pack.zip "+title+" "+caption+" "+tp:"Choose the same frame in both editors.";
+}
+function setupHosted(){
+  if(!hosted)return;
+  el("environment-label").textContent="Public gallery";
+  el("host-notice").hidden=false;el("empty-stage").querySelector("p").textContent="Native-rendered example. Download your text and use the local production command to render your own.";
+  for(const id of ["native-title-actions","native-caption-actions","pack"])el(id).hidden=true;
+  for(const id of ["host-title","host-caption","host-pack"])el(id).hidden=false;
+  el("save-title-input").addEventListener("click",()=>downloadText("title.txt",el("title-text").value));
+  el("save-caption-input").addEventListener("click",()=>downloadText("captions."+el("caption-format").value,el("caption-text").value));
+  for(const [button,command] of [["copy-title-command","title-command"],["copy-caption-command","caption-command"],["copy-pack-command","pack-command"]])el(button).addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText(el(command).textContent);notice(button,"Copied");}catch{notice(button,"Copy unavailable");}
+  });
+  document.querySelectorAll('a[href="./api/catalog"]').forEach(a=>a.href="./catalog.json");
+  const jsonLink=document.querySelector('a[href^="./api/find"], .ai a');if(jsonLink){jsonLink.href="./catalog.json";jsonLink.textContent="Open catalog JSON";}
+  hostedCommands();
+}
 function titleName(s){return s.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());}
 function setTheme(dark){
   document.documentElement.dataset.theme=dark?'dark':'light';
@@ -42,13 +78,14 @@ let activeMode="title",featuredIndex=1;
 function updateStage(){
   const title=activeMode==="title",caption=activeMode==="caption";
   el("stage-title").textContent=title?"Title preview":caption?"Caption specimen":"Production summary";
-  el("stage-meta").textContent=title?"Native PNG renderer":caption?"Typeface preview":"Verified archive export";
+  el("stage-meta").textContent=title?(hosted?"Rendered example":"Native PNG renderer"):caption?"Typeface preview":"Verified archive export";
   el("caption-stage").hidden=!caption;el("pack-stage").hidden=activeMode!=="pack";
   el("empty-stage").hidden=!title||!!titleBlob;
   el("title-result").hidden=!title||!titleBlob;
   const ts=el("title-style").value,cs=el("caption-style").value;
   el("stage-poster").dataset.title=ts;
   el("stage-poster").setAttribute("aria-label",titleName(ts)+" native-rendered title example");
+  hostedCommands();
   const style=catalog?.caption_styles.find(x=>x.id===cs),sample=el("caption-stage-text");
   const cue=el("caption-text").value.split(/\r?\n/).find(line=>/[\u0d00-\u0d7f]/u.test(line));
   sample.textContent=cue||"കേരളത്തിന്റെ കഥകൾ";
@@ -80,7 +117,7 @@ async function loadFonts(){
     for(const weight of ["normal","bold"]){
       if(!font.weights.includes(weight))continue;
       const f=font.files.find(x=>x.path.includes(weight==="bold"?"-Bold":"-Regular"))??font.files[0];
-      try{const face=new FontFace(name,`url("/${f.path}")`,{weight:weight==="bold"?"700":"400"});await face.load();document.fonts.add(face);}
+      try{const face=new FontFace(name,`url("./${f.path}")`,{weight:weight==="bold"?"700":"400"});await face.load();document.fonts.add(face);}
       catch{aliases.delete(font.family);break;}
     }
   }
@@ -104,15 +141,15 @@ function addCard(match){
   body.append(node("span","meta",kind==="font"?r.license:family+" · "+r.weight),
     node("p","",kind==="font"?r.use:kind==="title"?r.genre+" · "+r.effect:r.description));
   const actions=node("div","actions");
-  if(kind==="font"){const src=new URL(r.source);if(src.protocol==="https:")actions.append(safeLink(src.href,"Source ↗"));actions.append(safeLink("/"+r.license_file,"License ↗"));for(const f of r.files){const a=safeLink("/"+f.path,"Font ↓");a.download=f.path.split("/").pop();actions.append(a);}}
+  if(kind==="font"){const src=new URL(r.source);if(src.protocol==="https:")actions.append(safeLink(src.href,"Source ↗"));actions.append(safeLink("./"+r.license_file,"License ↗"));for(const f of r.files){const a=safeLink("./"+f.path,"Font ↓");a.download=f.path.split("/").pop();actions.append(a);}}
   else{const choose=node("button","outline","Use "+kind);choose.addEventListener("click",()=>selectStyle(kind,r.id));actions.append(choose);
-    const copy=node("button","outline","Copy CLI");copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(r.command);copy.textContent="Copied";}catch{copy.textContent="Copy unavailable";}});actions.append(copy);if(font)actions.append(safeLink("/"+font.license_file,"License ↗"));}
+    const copy=node("button","outline","Copy CLI");copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(r.command);copy.textContent="Copied";}catch{copy.textContent="Copy unavailable";}});actions.append(copy);if(font)actions.append(safeLink("./"+font.license_file,"License ↗"));}
   body.append(actions);card.append(body);el("cards").append(card);
 }
 async function search(){
   const current=++searchSeq;
   try{const q=new URLSearchParams({q:el("query").value});if(kind)q.set("kind",kind);
-    const results=await json("/api/find?"+q);
+    const results=hosted?searchStatic(el("query").value,kind):await json("./api/find?"+q);
     if(current!==searchSeq)return;el("cards").replaceChildren();el("result-count").textContent=results.length+(results.length===1?" result":" results");
     for(const r of results)addCard(r);
     if(!results.length)el("cards").append(node("p","","No matching fonts or styles. Try a different term."));
@@ -164,10 +201,10 @@ async function exportPack(){
   }catch(e){if(rev===packRev)notice("pack-status",e.message);}finally{b.disabled=false;}
 }
 (async()=>{
-  try{[catalog,{token}]=await Promise.all([json("/api/catalog"),json("/api/session")]);
+  try{if(hosted)catalog=await json("./catalog.json");else [catalog,{token}]=await Promise.all([json("./api/catalog"),json("./api/session")]);
     for(const [id,n] of [["font-count",catalog.fonts.length],["caption-count",catalog.caption_styles.length],["title-count",catalog.title_styles.length]])el(id).textContent=n;
     for(const [id,records] of [["title-style",catalog.title_styles],["caption-style",catalog.caption_styles]])for(const r of records){const o=node("option","",titleName(r.id)+" · "+r.font);o.value=r.id;el(id).append(o);}
-    await loadFonts();await search();featureFont(0);updateStage();
+    await loadFonts();await search();featureFont(0);updateStage();setupHosted();
     el("prev-font").addEventListener("click",()=>featureFont(-1));el("next-font").addEventListener("click",()=>featureFont(1));
     setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
     showView(location.hash==="#editor"?"editor":"library");

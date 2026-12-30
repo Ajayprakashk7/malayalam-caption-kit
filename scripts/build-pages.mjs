@@ -1,0 +1,38 @@
+import {createHash} from 'node:crypto';
+import {cpSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('..',import.meta.url));
+const output=process.argv[2];
+if(!output)throw Error('Usage: node scripts/build-pages.mjs <new-output-directory>');
+const dest=resolve(output);
+if(existsSync(dest))throw Error('Output directory must not already exist');
+mkdirSync(dest,{recursive:true});
+const catalog=JSON.parse(readFileSync(resolve(root,'catalog.json'),'utf8'));
+const copy=(src,target=src)=>{
+  const out=resolve(dest,target);
+  if(!out.startsWith(dest+'/'))throw Error('Invalid destination');
+  mkdirSync(dirname(out),{recursive:true});cpSync(resolve(root,src),out,{dereference:false});
+};
+for(const f of catalog.fonts){
+  for(const asset of f.files){
+    if(!/^fonts\/[A-Za-z0-9_-]+\.ttf$/u.test(asset.path))throw Error('Invalid font asset');
+    const actual=createHash('sha256').update(readFileSync(resolve(root,asset.path))).digest('hex');
+    if(actual!==asset.sha256)throw Error('Font integrity failed: '+asset.path);
+    copy(asset.path);
+  }
+  if(!/^fonts\/licenses\/[A-Za-z0-9_-]+\.txt$/u.test(f.license_file))throw Error('Invalid license asset');
+  copy(f.license_file);
+}
+for(const file of ['catalog.json','LICENSE','THIRD-PARTY.md','fonts/SHA256SUMS.txt'])copy(file);
+copy('studio/app.js','app.js');copy('studio/style.css','style.css');
+copy('docs/images/cinematic-title-reference.png','preview.png');
+const html=readFileSync(resolve(root,'studio/index.html'),'utf8')
+  .replace('<html lang="en">','<html lang="en" data-hosted="true">')
+  .replaceAll('./api/catalog','./catalog.json')
+  .replaceAll('./api/find?q=history&amp;kind=title','./catalog.json')
+  .replace('<span id="environment-label">Offline</span>','<span id="environment-label">Public gallery</span>')
+  .replace('<meta name="viewport" content="width=device-width,initial-scale=1">','<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A free, open-source Malayalam typography collection with licensed fonts, cinematic title examples and subtitle production tools."><meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'; style-src \'self\'; font-src \'self\'; img-src \'self\' blob:; connect-src \'self\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">');
+writeFileSync(resolve(dest,'index.html'),html);
+writeFileSync(resolve(dest,'.nojekyll'),'');
+console.log('Static Pages build:',dest);
