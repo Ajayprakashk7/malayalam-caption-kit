@@ -13,6 +13,8 @@ zero runtime dependencies, Node ≥ 20.
 
 [Browse the live typography library](https://ajayprakashk7.github.io/malayalam-caption-kit/) · [Try the variable-font Axis Lab](https://ajayprakashk7.github.io/malayalam-caption-kit/#variation) · [Connect an MCP client locally](mcp/README.md). Native production features in this development preview require the documented dependencies; see release notes for stable availability.
 
+[Download stable v2.0.1 package and SHA256SUMS](https://github.com/Ajayprakashk7/malayalam-caption-kit/releases/tag/v2.0.1) · [Find a contribution task](https://github.com/Ajayprakashk7/malayalam-caption-kit/contribute)
+
 ## The problem
 
 Generic caption tools measure and cut text by characters or bytes.
