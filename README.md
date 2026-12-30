@@ -16,6 +16,8 @@ zero runtime dependencies, Node ≥ 20.
 
 [**Open the live typography library**](https://ajayprakashk7.github.io/malayalam-caption-kit/) · [Variable-font Axis Lab](https://ajayprakashk7.github.io/malayalam-caption-kit/#variation) · [Verified development PR #6](https://github.com/Ajayprakashk7/malayalam-caption-kit/pull/6)
 
+[Download stable v2.0.1 package and SHA256SUMS](https://github.com/Ajayprakashk7/malayalam-caption-kit/releases/tag/v2.0.1) · [Find a contribution task](https://github.com/Ajayprakashk7/malayalam-caption-kit/contribute)
+
 The current stable command-line release includes Malayalam subtitle QC,
 grapheme-safe reflow and ASS export. The expanded, continuously tested
 **development preview** adds:
