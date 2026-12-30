@@ -30,10 +30,10 @@ static const Style styles[]={
  {"rit-indira","RIT Indira",PANGO_WEIGHT_BOLD,{0.95,0.92,0.65},{0.95,0.92,0.65},{0.95,0.92,0.65},0,0,0,NULL,3},
  {"rit-thaara","RIT Thaara",PANGO_WEIGHT_NORMAL,{0.97,0.97,0.94},{0.97,0.97,0.94},{0.97,0.97,0.94},0,0,0,NULL,4},
  {"rit-lekha","RIT Lekha",PANGO_WEIGHT_NORMAL,{0.97,0.96,0.91},{0.97,0.96,0.91},{0.97,0.96,0.91},0,0,0,NULL,0},
- {"rit-ezhuthu","RIT Ezhuthu",PANGO_WEIGHT_NORMAL,{0.76,0.84,0.98},{0.64,0.74,0.93},{0.37,0.44,0.73},0,0,1,NULL,0},
+ {"rit-ezhuthu","RIT Ezhuthu",PANGO_WEIGHT_NORMAL,{0.94,0.96,1},{0.76,0.84,0.98},{0.59,0.68,0.91},0,0,1,NULL,0},
  {"rit-kutty","RIT Kutty",PANGO_WEIGHT_BOLD,{1,0.75,0.5},{0.95,0.37,0.18},{0.68,0.18,0.1},2,1,1,NULL,0},
- {"rit-sundar","RIT Sundar",PANGO_WEIGHT_BOLD,{0.87,1,0.86},{0.38,0.77,0.55},{0.1,0.4,0.29},5,0,2,NULL,0},
- {"rit-uroob","RIT Uroob",PANGO_WEIGHT_BOLD,{0.95,0.98,1},{0.61,0.71,0.8},{0.32,0.39,0.47},9,0,2,NULL,0},
+ {"rit-sundar","RIT Sundar",PANGO_WEIGHT_BOLD,{0.94,1,0.92},{0.61,0.91,0.70},{0.35,0.67,0.48},5,0,2,NULL,0},
+ {"rit-uroob","RIT Uroob",PANGO_WEIGHT_BOLD,{0.98,0.99,1},{0.8,0.89,0.96},{0.62,0.75,0.88},9,0,2,NULL,0},
  {"rit-keraleeyam","RIT Keraleeyam",PANGO_WEIGHT_BOLD,{1,0.94,0.76},{0.93,0.67,0.33},{0.73,0.36,0.16},2,1,1,NULL,0}
 };
 static int family_ok(PangoLayout *layout,const char *family){
