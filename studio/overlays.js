@@ -5,9 +5,10 @@ const hosted=document.documentElement.dataset.hosted==="true"||location.hostname
 const set=(id,t)=>{$(id).textContent=t;};
 const decoder=new TextDecoder("utf-8",{fatal:true});
 const sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
-let token="",revision=0,active=null,urls=[];
+let token="",revision=0,active=null,urls=[],detailRevision=0,detailPicture=null,selectedPicture=null;
 function reset(){
   for(const url of urls)URL.revokeObjectURL(url);urls=[];active=null;
+  selectedPicture=null;clearInk();
   $("proof").hidden=true;$("cue-image").removeAttribute("src");$("download").removeAttribute("href");
   $("placements").replaceChildren();set("proof-kind","Awaiting archive");
 }
@@ -85,11 +86,39 @@ function show(data,sample){
   set("proof-status","Archive and every declared member verified. Inspect timing and actual footage before use.");
   $("proof").hidden=false;seek(p.cues[0].startFrame);
 }
+function clearInk(){
+  detailRevision++;detailPicture=null;
+  const canvas=$("ink-canvas");canvas.width=1;canvas.height=1;canvas.hidden=true;
+  $("ink-gap").hidden=false;set("ink-gap","No artwork on this frame.");
+  set("ink-description","The full-frame preview above stays visible for placement context. Crop is for inspection only; exported PNG stays full frame.");
+}
+async function inspectInk(picture){
+  if(!$("ink-detail").open){clearInk();return;}
+  if(!picture){clearInk();return;}
+  if(picture===detailPicture)return;
+  clearInk();detailPicture=picture;
+  const rev=detailRevision,b=picture.alpha.bounds,pad=12;
+  const left=Math.max(0,b.left-pad),top=Math.max(0,b.top-pad);
+  const width=Math.min(picture.alpha.width,b.right+pad+1)-left,height=Math.min(picture.alpha.height,b.bottom+pad+1)-top;
+  set("ink-gap","Loading native caption pixels…");
+  try{
+    const image=new Image();image.src=picture.url;await image.decode();
+    if(rev!==detailRevision||selectedPicture!==picture||!$("ink-detail").open)return;
+    if(image.naturalWidth!==picture.alpha.width||image.naturalHeight!==picture.alpha.height)throw Error("Artwork dimensions mismatch");
+    const canvas=$("ink-canvas");canvas.width=width;canvas.height=height;
+    const ctx=canvas.getContext("2d");if(!ctx)throw Error("Canvas unavailable");
+    ctx.imageSmoothingEnabled=false;ctx.drawImage(image,left,top,width,height,0,0,width,height);
+    canvas.hidden=false;$("ink-gap").hidden=true;
+    canvas.setAttribute("aria-label","Native caption ink crop, "+width+" by "+height+" source pixels");
+    set("ink-description",width+" × "+height+" source pixels around measured ink bounds. Native size where space permits; smaller viewports scale down. Full-frame PNG and placement are unchanged.");
+  }catch(e){if(rev===detailRevision){set("ink-gap","Caption detail unavailable.");detailPicture=null;}}
+}
 function seek(frame){
   if(!active)return;
   const p=active.placement,f=Math.max(0,Math.min(p.frameCount-1,Number(frame)));
   $("frame").value=f;set("frame-number",f);
   const index=p.cues.findIndex(c=>f>=c.startFrame&&f<c.endFrameExclusive),cue=p.cues[index],picture=cue&&active.pictures.get(cue.file);
+  selectedPicture=picture??null;inspectInk(selectedPicture);
   $("cue-image").hidden=!picture;
   if(picture)$("cue-image").src=picture.url;else $("cue-image").removeAttribute("src");
   set("active-cue",cue?"Cue "+cue.cue:"Uncovered gap");
@@ -124,7 +153,8 @@ async function build(){
 async function init(){
   $("local-controls").hidden=hosted;$("public-controls").hidden=!hosted;set("mode",hosted?"Public gallery · fixed example":"Offline · native studio");
   $("frame").addEventListener("input",()=>seek($("frame").value));$("prev").addEventListener("click",()=>seek(Number($("frame").value)-1));$("next").addEventListener("click",()=>seek(Number($("frame").value)+1));
-  for(const b of document.querySelectorAll(".backgrounds button"))b.addEventListener("click",()=>{for(const other of document.querySelectorAll(".backgrounds button"))other.setAttribute("aria-pressed",String(other===b));$("canvas").dataset.bg=b.dataset.bg;});
+  for(const b of document.querySelectorAll(".backgrounds button"))b.addEventListener("click",()=>{for(const other of document.querySelectorAll(".backgrounds button"))other.setAttribute("aria-pressed",String(other===b));$("canvas").dataset.bg=b.dataset.bg;$("ink-view").dataset.bg=b.dataset.bg;});
+  $("ink-detail").addEventListener("toggle",()=>inspectInk(selectedPicture));
   if(!hosted){
     try{
       const [catalog,session]=await Promise.all([fetch("/api/catalog").then(r=>r.json()),fetch("/api/session").then(r=>r.json())]);

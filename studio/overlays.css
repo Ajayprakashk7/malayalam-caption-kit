@@ -4,3 +4,20 @@
 @media(max-width:860px){.workspace{grid-template-columns:1fr;gap:28px}.head{padding:30px 0 24px}.result{border-top:1px solid var(--line);padding-top:24px}.canvas{max-height:480px}.composition{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:470px){header,footer{padding:12px 16px;gap:8px}main{padding:0 16px 28px}.head h1{font-size:56px}.head>p:last-child{font-size:15px}.composition{grid-template-columns:1fr;padding:14px}.canvas{max-width:230px}.fields{gap:0 9px}.proof-title{flex-wrap:wrap}.proof-title>span{text-align:left;max-width:none}.export .primary{width:100%}th,td{padding:8px 3px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Inspection zoom uses actual source pixels; never scales above native resolution. */
+.ink-detail{margin-top:14px;border:1px solid var(--line);background:var(--white)}
+.ink-detail summary{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;min-height:48px;padding:12px 16px;font-size:14px;font-weight:650;color:var(--accent);list-style:none}
+.ink-detail summary::-webkit-details-marker{display:none}
+.ink-detail summary::before{content:"+";font-size:21px;line-height:1;margin-right:4px}
+.ink-detail[open] summary::before{content:"−"}
+.ink-detail summary span{font-size:11px;font-weight:500;margin-left:auto;color:var(--muted)}
+.ink-detail summary:focus-visible{outline:3px solid #187546;outline-offset:-3px}
+.ink-detail-body{padding:0 14px 10px}
+.ink-view{display:grid;place-items:center;min-height:96px;padding:12px;background:repeating-conic-gradient(#c2c9c4 0% 25%,#eef1ed 0% 50%) 0/18px 18px;border:1px solid #9ea99f}
+.ink-view[data-bg=dark]{background:#182422;color:#fff}
+.ink-view[data-bg=light]{background:#f8f6ed}
+.ink-view canvas{display:block;width:auto;max-width:100%;height:auto}
+.ink-view p{margin:0;text-align:center;font-size:13px}
+.ink-detail-body .note{margin:8px 0 0}
+@media(max-width:470px){.ink-detail summary{padding:10px 12px}.ink-detail-body{padding:0 9px 9px}.ink-view{padding:6px}}
