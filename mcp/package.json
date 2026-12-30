@@ -1,0 +1,11 @@
+{
+  "name": "malayalam-caption-kit-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Optional local, provider-neutral MCP adapter for Malayalam Caption Kit",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.mjs", "test": "node --test test.mjs" },
+  "dependencies": { "@modelcontextprotocol/server": "2.6.0", "zod": "4.6.7" },
+  "devDependencies": { "@modelcontextprotocol/client": "2.6.0" }
+}

@@ -43,3 +43,5 @@ jobs:
       - run: node --test tests/render.integration.mjs
       - run: node --test tests/title.integration.mjs
       - run: node --test tests/production.integration.mjs
+      - run: npm ci --prefix mcp --ignore-scripts --no-audit --no-fund
+      - run: npm test --prefix mcp

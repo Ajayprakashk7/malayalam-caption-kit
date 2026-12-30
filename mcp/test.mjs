@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {Client} from "@modelcontextprotocol/client";
+import {StdioClientTransport} from "@modelcontextprotocol/client/stdio";
+import {fileURLToPath} from "node:url";
+import {createHash} from "node:crypto";
+import {existsSync} from "node:fs";
+const server=fileURLToPath(new URL("./server.mjs",import.meta.url));
+const native=existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title",import.meta.url)))&&existsSync(fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url)));
+const sample="1\n00:00:00,000 --> 00:00:04,000\nകേരളത്തിന്റെ കഥകൾ";
+const context=async(fn)=>{const client=new Client({name:"mck-regression",version:"1.0.0"});const transport=new StdioClientTransport({command:process.execPath,args:[server]});await client.connect(transport);try{await fn(client);}finally{await client.close();}};
+const call=(c,name,args={})=>c.callTool({name,arguments:args});
+const sha=b=>createHash("sha256").update(b).digest("hex");
+test("actual MCP stdio handshake and catalog, strict inputs",()=>context(async c=>{
+  const {tools}=await c.listTools();assert.equal(tools.length,9);assert.ok(tools.every(t=>t.annotations.readOnlyHint&&t.annotations.openWorldHint===false));
+  const caps=await call(c,"mck_capabilities");assert.equal(caps.structuredContent.network,false);
+  const r=await call(c,"mck_search_catalog",{query:"history",kind:"title",limit:1});assert.equal(r.structuredContent.matches[0].record.id,"heritage");
+  const all=await call(c,"mck_search_catalog",{limit:1});assert.equal(all.structuredContent.nextOffset,1);
+  const f=await call(c,"mck_font_details",{family:"Rachana"});assert.match(f.structuredContent.files[0].sha256,/^[a-f0-9]{64}$/);
+  const path=await call(c,"mck_font_details",{family:"/etc/passwd"});assert.equal(path.isError,true);
+  const bad=await call(c,"mck_search_catalog",{query:"x",path:"/etc/passwd"});assert.equal(bad.isError,true);
+  assert.equal((await call(c,"mck_check_captions",{subtitles:sample})).structuredContent.summary.error,0);
+  assert.equal((await call(c,"mck_check_captions",{subtitles:"x".repeat(17000)})).isError,true);
+}));
+test("real Pango measurements and output payload checks over MCP",{skip:!native},()=>context(async c=>{
+  const compare=await call(c,"mck_compare_fonts",{text:"ക്ഷേത്രം",families:["Noto Sans Malayalam","Rachana"]});assert.ok(compare.structuredContent.results.every(r=>r.verified&&r.report.missingGlyphs===0&&r.report.fallbackLines===0));
+  const denied=await call(c,"mck_compare_fonts",{text:"കേരളം",families:["/etc/passwd"]});assert.equal(denied.isError,true);
+  const rec=await call(c,"mck_recommend_typography",{text:"കേരളം",kind:"title",mood:"history"});assert.equal(rec.structuredContent.results[0].style,"heritage");
+  const render=await call(c,"mck_render_title",{text:"കേരളം",style:"heritage"});assert.equal(render.isError??false,false);
+  const png=Buffer.from(render.content.find(x=>x.type==="image").data,"base64");assert.equal(png.readUInt32BE(16),720);assert.equal(png.readUInt32BE(20),1280);assert.equal(sha(png),render.structuredContent.sha256);
+  const ass=await call(c,"mck_export_captions",{subtitles:sample,style:"classic"});assert.match(ass.structuredContent.ass,/Dialogue:/);assert.equal(sha(Buffer.from(ass.structuredContent.ass)),ass.structuredContent.sha256);
+  const pack=await call(c,"mck_build_production_pack",{titleText:"കേരളം",subtitles:sample,titleStyle:"heritage",captionStyle:"classic",includeArchive:true});
+  assert.equal(pack.isError??false,false);const zip=Buffer.from(pack.content.find(x=>x.type==="resource").resource.blob,"base64");assert.equal(zip.readUInt32LE(0),0x04034b50);assert.equal(sha(zip),pack.structuredContent.sha256);
+}));
