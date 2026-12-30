@@ -122,6 +122,15 @@ speed warn > 14 / error > 20 graphemes/sec, cues 0.8–7 s, minimum
 Every issue names the cue number and a concrete fix. Reports in
 text, JSON, or Markdown.
 
+WebVTT QC measures supported character references once, **without changing**
+source cue text, timing, or rendering. It supports semicolon-terminated
+decimal/hexadecimal numeric references and the common names
+`amp`, `nbsp`, `lt`, `gt`, `quot`, `apos`, `copy`, `reg`, `lrm`, and `rlm`.
+Unknown, malformed, or unterminated references remain literal. Invalid numeric
+scalars are measured as Unicode replacement characters and reported. This is
+a bounded QC subset, not a complete HTML/WebVTT entity parser; SRT and ASS do not
+apply this decoding. Markdown report excerpts are escaped as plain text.
+
 ## Fix mode
 
 Conservative and deterministic: reflows whitespace at word boundaries and preserves cue timings. It refuses to write output while QC errors remain; manually resolve overlaps or invalid timings against the source audio. It never overwrites the input.
