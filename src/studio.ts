@@ -7,6 +7,7 @@ import {fitCaption,recommendTypography,productionPack} from "./production.js";
 import {loadCatalog,searchCatalog,type CatalogKind} from "./catalog.js";
 import {compareSpecimen} from "./catalog-query.js";
 import {renderTitle} from "./title.js";
+import {renderTitleLockup,type TitleLockupInput} from "./title-lockup.js";
 import {parseSubtitles} from "./formats.js";
 import {checkDocument} from "./qc.js";
 import {breakLines} from "./reflow.js";
@@ -66,6 +67,17 @@ export async function startStudio(port=0){
       assets.set("/"+asset.path,{file:asset.path,type:"font/woff2"});
     }
   }
+  // Exact native-generated references for local/public comparison; never a generic file proxy.
+  const references=JSON.parse(readFileSync(join(root,"studio/lockup-references/manifest.json"),"utf8"));
+  const referenceFiles=new Set(["monsoon.png","heritage.png","noir.png"]);
+  if(references.schema_version!==1||!Array.isArray(references.records)||references.records.length!==referenceFiles.size)throw Error("Invalid lockup reference manifest");
+  for(const record of references.records){
+    if(!referenceFiles.delete(record.file))throw Error("Unexpected lockup reference file");
+    const file="studio/lockup-references/"+record.file;
+    if(createHash("sha256").update(readFileSync(join(root,file))).digest("hex")!==record.sha256)throw Error("Lockup reference integrity failed");
+    assets.set("/lockup-references/"+record.file,{file,type:"image/png"});
+  }
+  assets.set("/lockup-references/manifest.json",{file:"studio/lockup-references/manifest.json",type:"application/json; charset=utf-8"});
   let origin="";
   const server=createServer(async(req,res)=>{
     try{
@@ -88,11 +100,23 @@ export async function startStudio(port=0){
           req.headers["content-type"]!=="application/json"){
         json(res,403,{error:"Local studio session required"});return;
       }
-      if(!["/api/title","/api/captions","/api/recommend","/api/pack","/api/compare"].includes(url.pathname)){json(res,404,{error:"Not found"});return;}
+      if(!["/api/title","/api/captions","/api/recommend","/api/pack","/api/compare","/api/lockup"].includes(url.pathname)){json(res,404,{error:"Not found"});return;}
       const data=await body(req);
 
       const profile=data.profile==="1080x1920"?VERTICAL_1080:data.profile==="720x1280"?VERTICAL_720:null;
       if(!profile)throw Error("Unsupported frame profile");
+      if(url.pathname==="/api/lockup"){
+        if(Object.keys(data).some(k=>!["title","translation","metadata","theme","layout","profile"].includes(k))||
+          typeof data.title!=="string"||typeof data.translation!=="string"||
+          (data.metadata!==undefined&&typeof data.metadata!=="string")||
+          (data.theme!==undefined&&typeof data.theme!=="string")||
+          (data.layout!==undefined&&typeof data.layout!=="string"))throw Error("Invalid bilingual lockup request");
+        const {profile:_,...input}=data;
+        const r=renderTitleLockup(input as unknown as TitleLockupInput,profile.playResX,profile.playResY);
+        // Status, alpha bounds and role metadata only. Never echo user text, filenames or local paths.
+        res.setHeader("X-MCK-Lockup-Receipt",JSON.stringify(r.receipt));
+        send(res,200,"image/png",r.png);return;
+      }
       if(url.pathname==="/api/compare"){
         // Exact bundled names and supported weights only, with two distinct faces.
         // Never accept a file, directory, URL, shell option or arbitrary Fontconfig family.

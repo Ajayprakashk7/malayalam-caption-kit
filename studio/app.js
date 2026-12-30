@@ -92,10 +92,11 @@ function showView(view){
 }
 let activeMode="title",featuredIndex=1;
 function updateStage(){
-  const title=activeMode==="title",caption=activeMode==="caption";
-  el("stage-title").textContent=title?"Title preview":caption?"Caption specimen":"Production summary";
-  el("stage-meta").textContent=title?(hosted?"Rendered example":"Native PNG renderer"):caption?"Typeface preview":"Verified archive export";
+  const title=activeMode==="title",caption=activeMode==="caption",lockup=activeMode==="lockup";
+  el("stage-title").textContent=title?"Title preview":caption?"Caption specimen":lockup?"Bilingual composition":"Production summary";
+  el("stage-meta").textContent=title?(hosted?"Rendered example":"Native PNG renderer"):caption?"Typeface preview":lockup?(hosted?"Native references only":"Native Pango / Cairo"):"Verified archive export";
   el("caption-stage").hidden=!caption;el("pack-stage").hidden=activeMode!=="pack";
+  el("lockup-stage").hidden=!lockup;el("legacy-title-reference").hidden=lockup;el("legacy-ai-tool").hidden=lockup;
   el("empty-stage").hidden=!title||!!titleBlob;
   el("title-result").hidden=!title||!titleBlob;
   const ts=el("title-style").value,cs=el("caption-style").value;
@@ -119,8 +120,9 @@ function featureFont(step){
 }
 function showEditor(mode){
   activeMode=mode;
+  if(mode==="lockup"&&!lockupReady){lockupReady=true;setupLockup();}
   for(const b of document.querySelectorAll('.editor-nav button'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-  for(const m of ['title','caption','pack'])el('panel-'+m).hidden=m!==mode;updateStage();
+  for(const m of ['title','lockup','caption','pack'])el('panel-'+m).hidden=m!==mode;updateStage();
 }
 function selectStyle(kind,id){
   if(location.hash!=="#editor")location.hash="editor";showView("editor");showEditor(kind);
@@ -506,4 +508,88 @@ function setupAxisLab(){
     loadAxisFace(record,axisRecords.indexOf(record)).then(alias=>{sample.style.fontFamily=alias;sample.hidden=false;art.dataset.loaded="true";}).catch(()=>{art.append(node("p","","Preview unavailable"));});
   }
   if(axisRecords.length)selectAxis(axisRecords[0]);else{family.disabled=true;el("axis-reset").disabled=true;el("axis-copy").disabled=true;notice("axis-status","No qualified variable fonts in this catalog.");}
+}
+
+// Bilingual lockup is a native composition, never a browser simulation.
+let lockupReady=false,lockupRevision=0,lockupUrl=null,lockupReceipt=null,lockupRefs=null;
+const lockupThemes=["monsoon","heritage","noir"];
+function lockupConfig(){
+  return {title:el("lockup-title").value,translation:el("lockup-translation").value,
+    metadata:el("lockup-metadata").value,theme:el("lockup-theme").value,layout:el("lockup-layout").value};
+}
+function lockupArgs(){return {...lockupConfig(),profile:el("lockup-profile").value};}
+function lockupBounds(b){return `${b.left}, ${b.top} → ${b.right}, ${b.bottom}`;}
+function displayLockupReceipt(receipt,reference){
+  const table=el("lockup-receipt-table");table.replaceChildren();
+  const heading=node("h4","",reference?"Reference receipt":"Actual result receipt");table.append(heading);
+  const grid=node("dl","lockup-role-grid");
+  for(const role of receipt.roles){
+    const term=node("dt","",role.role==="metadata"?"Episode metadata":titleName(role.role));
+    const value=node("dd","");value.append(node("strong","",role.font+" · "+role.fontSize+" px"),node("span","","Alpha "+lockupBounds(role.alpha)));grid.append(term,value);
+  }
+  table.append(grid);notice("lockup-safe-bounds",`${receipt.width} × ${receipt.height} · Safe rectangle ${lockupBounds(receipt.safe)} · ${receipt.visiblePixels.toLocaleString()} visible pixels`);
+  el("lockup-evidence").hidden=false;
+}
+function lockupReference(){
+  const theme=el("lockup-theme").value,reference=lockupRefs?.find(x=>x.theme===theme);
+  const image=el("lockup-image"),description=el("lockup-preview-description");
+  el("lockup-downloads").hidden=true;
+  notice("lockup-proof-label","Native reference · not your text");
+  if(!reference||!lockupThemes.includes(theme)||reference.file!==theme+".png"){
+    image.hidden=true;image.removeAttribute("src");el("lockup-evidence").hidden=true;description.textContent="Native reference artwork unavailable.";return;
+  }
+  image.alt="Native reference: "+reference.config.title.replaceAll("\n"," ")+" / "+reference.config.translation;
+  image.src="./lockup-references/"+reference.file;image.hidden=false;
+  description.textContent=`Actual ${reference.profile} native example · ${reference.config.title.replaceAll("\n"," ")} / ${reference.config.translation} · ${reference.config.layout}. It is not a rendering of your current text or layout.`;
+  displayLockupReceipt(reference.receipt,true);
+}
+function updateLockupCommand(){notice("lockup-command","mck lockup lockup.json new-title.png "+el("lockup-profile").value);}
+function invalidateLockup(){
+  lockupRevision++;
+  if(lockupUrl){URL.revokeObjectURL(lockupUrl);lockupUrl=null;}
+  lockupReceipt=null;el("lockup-download").removeAttribute("href");el("lockup-downloads").hidden=true;
+  lockupReference();updateLockupCommand();
+  notice("lockup-status",hosted?"Public gallery: download input to render locally.":"Input changed. Render a new PNG for this composition.");
+}
+async function renderLockup(){
+  if(hosted)return;
+  const rev=++lockupRevision,button=el("lockup-render");button.disabled=true;
+  if(lockupUrl){URL.revokeObjectURL(lockupUrl);lockupUrl=null;}
+  lockupReceipt=null;el("lockup-download").removeAttribute("href");lockupReference();notice("lockup-status","Rendering locally and checking actual painted pixels…");
+  try{
+    const response=await post("/api/lockup",lockupArgs());
+    const blob=await response.blob(),receipt=JSON.parse(response.headers.get("X-MCK-Lockup-Receipt")||"null");
+    if(rev!==lockupRevision)return;
+    if(blob.type!=="image/png"||!receipt||!Array.isArray(receipt.roles))throw Error("Invalid lockup renderer response");
+    lockupReceipt=receipt;lockupUrl=URL.createObjectURL(blob);
+    el("lockup-image").src=lockupUrl;el("lockup-image").alt="Actual transparent bilingual lockup rendered from your input";el("lockup-image").hidden=false;
+    notice("lockup-proof-label","Actual native render");
+    notice("lockup-preview-description","Generated from your current title, translation and metadata. Preview backgrounds do not alter the PNG.");
+    el("lockup-download").href=lockupUrl;el("lockup-downloads").hidden=false;
+    displayLockupReceipt(receipt,false);notice("lockup-status","Native PNG and measured receipt ready. Review actual video contrast before use.");
+    if(window.matchMedia("(max-width:760px)").matches)jumpToLockupPreview();
+  }catch(e){if(rev===lockupRevision)notice("lockup-status",e.message);}finally{button.disabled=false;}
+}
+function jumpToLockupPreview(){const label=el("lockup-proof-label");label.focus({preventScroll:true});label.scrollIntoView({block:"start",behavior:"instant"});}
+function setupLockup(){
+  if(hosted){
+    el("lockup-native-actions").hidden=true;
+    notice("lockup-handoff-note","Public gallery cannot run native Pango/Cairo. Save input JSON and run this command locally, or pass the exact arguments to the installed MCP tool. No text is sent to a server.");
+    notice("lockup-status","Public gallery shows actual native reference artwork only.");
+  }
+  for(const id of ["lockup-title","lockup-translation","lockup-metadata","lockup-theme","lockup-layout","lockup-profile"])el(id).addEventListener("input",invalidateLockup);
+  for(const b of document.querySelectorAll("[data-lockup-bg]"))b.addEventListener("click",()=>{
+    el("lockup-preview").dataset.bg=b.dataset.lockupBg;
+    for(const peer of document.querySelectorAll("[data-lockup-bg]"))peer.setAttribute("aria-pressed",String(peer===b));
+  });
+  el("lockup-config").addEventListener("click",()=>downloadText("lockup.json",JSON.stringify(lockupConfig(),null,2)+"\n"));
+  for(const [id,value] of [["lockup-copy-cli",()=>el("lockup-command").textContent],["lockup-copy-mcp",()=>JSON.stringify(lockupArgs(),null,2)]])el(id).addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText(value());notice("lockup-handoff-status","Copied.");}catch{notice("lockup-handoff-status","Clipboard unavailable; select the command or download the config.");}
+  });
+  el("lockup-receipt-download").addEventListener("click",()=>{if(lockupReceipt)downloadText("lockup-receipt.json",JSON.stringify(lockupReceipt,null,2)+"\n");});
+  el("lockup-render").addEventListener("click",renderLockup);el("lockup-preview-jump").addEventListener("click",jumpToLockupPreview);updateLockupCommand();
+  json("./lockup-references/manifest.json").then(data=>{
+    if(data.schema_version!==1||!Array.isArray(data.records))throw Error("Invalid references");
+    lockupRefs=data.records;if(!lockupUrl)lockupReference();
+  }).catch(()=>{if(!lockupUrl)notice("lockup-preview-description","Native reference artwork unavailable.");});
 }

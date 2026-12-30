@@ -43,6 +43,17 @@ for(const file of ['catalog.json','LICENSE','THIRD-PARTY.md','fonts/SHA256SUMS.t
 copy('mcp/tool-contract.json','mcp-tool-contract.json');
 copy('studio/app.js','app.js');copy('studio/style.css','style.css');
 copy('docs/images/cinematic-title-reference.png','preview.png');
+const lockupRefs=JSON.parse(readFileSync(resolve(root,'studio/lockup-references/manifest.json'),'utf8'));
+const allowedLockupRefs=new Set(['monsoon.png','heritage.png','noir.png']);
+if(lockupRefs.schema_version!==1||!Array.isArray(lockupRefs.records)||lockupRefs.records.length!==allowedLockupRefs.size)throw Error('Invalid lockup reference manifest');
+for(const record of lockupRefs.records){
+  if(!allowedLockupRefs.delete(record.file))throw Error('Invalid lockup reference file');
+  const path='studio/lockup-references/'+record.file;
+  if(createHash('sha256').update(readFileSync(resolve(root,path))).digest('hex')!==record.sha256)throw Error('Lockup reference digest mismatch');
+  copy(path,'lockup-references/'+record.file);
+}
+copy('studio/lockup-references/manifest.json','lockup-references/manifest.json');
+
 const html=readFileSync(resolve(root,'studio/index.html'),'utf8')
   .replace('<html lang="en">','<html lang="en" data-hosted="true">')
   .replaceAll('./api/catalog','./catalog.json')

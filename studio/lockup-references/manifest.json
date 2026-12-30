@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "description": "Actual native Pango/Cairo 720x1280 reference artwork; never a browser render of user text.",
+  "records": [
+    {
+      "theme": "monsoon",
+      "config": {
+        "theme": "monsoon",
+        "title": "മഴയുടെ ഓർമ്മ",
+        "translation": "MONSOON MEMORY",
+        "metadata": "EPISODE 01",
+        "layout": "lower-left"
+      },
+      "profile": "720x1280",
+      "file": "monsoon.png",
+      "sha256": "f43e736a7edfa28c6e66da54a07354c24fbc3f5f8affe633af0b738b57f97895",
+      "receipt": {
+        "width": 720,
+        "height": 1280,
+        "safe": {
+          "left": 80,
+          "top": 231,
+          "right": 560,
+          "bottom": 971
+        },
+        "visiblePixels": 22348,
+        "roles": [
+          {
+            "role": "metadata",
+            "font": "Noto Sans Malayalam",
+            "fontSize": 23,
+            "alpha": {
+              "left": 85,
+              "top": 823,
+              "right": 229,
+              "bottom": 843
+            },
+            "visiblePixels": 2061
+          },
+          {
+            "role": "title",
+            "font": "Gayathri",
+            "fontSize": 74,
+            "alpha": {
+              "left": 85,
+              "top": 854,
+              "right": 551,
+              "bottom": 922
+            },
+            "visiblePixels": 13752
+          },
+          {
+            "role": "translation",
+            "font": "Noto Sans Malayalam",
+            "fontSize": 38,
+            "alpha": {
+              "left": 85,
+              "top": 937,
+              "right": 475,
+              "bottom": 967
+            },
+            "visiblePixels": 6535
+          }
+        ]
+      }
+    },
+    {
+      "theme": "heritage",
+      "config": {
+        "theme": "heritage",
+        "title": "കടലിന്റെ കഥ",
+        "translation": "THE SEA REMEMBERS",
+        "metadata": "CHAPTER 03",
+        "layout": "center"
+      },
+      "profile": "720x1280",
+      "file": "heritage.png",
+      "sha256": "cf363e24357b97b9a2446edab48de39ac64e2085b224a34caed3924072f6ddd0",
+      "receipt": {
+        "width": 720,
+        "height": 1280,
+        "safe": {
+          "left": 80,
+          "top": 231,
+          "right": 639,
+          "bottom": 971
+        },
+        "visiblePixels": 28373,
+        "roles": [
+          {
+            "role": "metadata",
+            "font": "Noto Sans Malayalam",
+            "fontSize": 23,
+            "alpha": {
+              "left": 282,
+              "top": 516,
+              "right": 437,
+              "bottom": 536
+            },
+            "visiblePixels": 2131
+          },
+          {
+            "role": "title",
+            "font": "Rachana",
+            "fontSize": 108,
+            "alpha": {
+              "left": 85,
+              "top": 547,
+              "right": 634,
+              "bottom": 643
+            },
+            "visiblePixels": 19448
+          },
+          {
+            "role": "translation",
+            "font": "Noto Sans Malayalam",
+            "fontSize": 38,
+            "alpha": {
+              "left": 160,
+              "top": 658,
+              "right": 560,
+              "bottom": 688
+            },
+            "visiblePixels": 6794
+          }
+        ]
+      }
+    },
+    {
+      "theme": "noir",
+      "config": {
+        "theme": "noir",
+        "title": "നിഴലിന്റെ\nദേശം",
+        "translation": "THE LAND OF SHADOWS",
+        "metadata": "",
+        "layout": "lower-left"
+      },
+      "profile": "720x1280",
+      "file": "noir.png",
+      "sha256": "e3a9563ee8fcf13a2de64d949a52490e4a22d41b8bcc19f59a8dd446c0f95971",
+      "receipt": {
+        "width": 720,
+        "height": 1280,
+        "safe": {
+          "left": 80,
+          "top": 231,
+          "right": 560,
+          "bottom": 971
+        },
+        "visiblePixels": 42519,
+        "roles": [
+          {
+            "role": "title",
+            "font": "Anek Malayalam",
+            "fontSize": 98,
+            "alpha": {
+              "left": 85,
+              "top": 720,
+              "right": 552,
+              "bottom": 922
+            },
+            "visiblePixels": 35559
+          },
+          {
+            "role": "translation",
+            "font": "Noto Sans Malayalam",
+            "fontSize": 38,
+            "alpha": {
+              "left": 85,
+              "top": 937,
+              "right": 545,
+              "bottom": 967
+            },
+            "visiblePixels": 6960
+          }
+        ]
+      }
+    }
+  ]
+}
