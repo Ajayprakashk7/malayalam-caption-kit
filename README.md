@@ -10,7 +10,7 @@ and export editable production assets from one local engine.
 [Explore the live type library](https://ajayprakashk7.github.io/malayalam-caption-kit/) ·
 [Download v2.1.0](https://github.com/Ajayprakashk7/malayalam-caption-kit/releases/download/v2.1.0/malayalam-caption-kit-2.1.0.tgz) · [Checksums](https://github.com/Ajayprakashk7/malayalam-caption-kit/releases/download/v2.1.0/SHA256SUMS) ·
 [Quick start](#quick-start) ·
-[Contribute](https://github.com/Ajayprakashk7/malayalam-caption-kit/contribute)
+[Contribute](https://github.com/Ajayprakashk7/malayalam-caption-kit/contribute) · [Creator feedback](https://github.com/Ajayprakashk7/malayalam-caption-kit/issues/new?template=creator_feedback.yml)
 
 [![CI](https://github.com/Ajayprakashk7/malayalam-caption-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Ajayprakashk7/malayalam-caption-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
