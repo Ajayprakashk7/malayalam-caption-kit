@@ -187,10 +187,10 @@ Supported client IDs: `codex`, `claude`, `gemini`, `antigravity`,
 `opencode-v1`, `opencode-v2`, `copilot`, `cursor`. See
 [host documentation and evidence](../docs/mcp-host-compatibility.md) and
 [additional-client templates](client-templates.json). Choose the documented
-syntax matching the host version. Configurations target the Git workspace root;
-`--write` creates a new file only, never opens or replaces an existing config
+syntax matching the host version. Configurations target the canonical Git workspace root (no symlinked path or Git marker);
+`--write` first requires successful local native proof, then exclusively publishes a complete new file, never opens or replaces an existing config
 (which might contain credentials). If one already exists, review and merge
-only the printed entry manually. No host trust, global configuration, process
+only the printed entry manually. Do not use this setup helper while another process can replace workspace directories: path checks and atomic leaf publication are not a sandbox against concurrent same-user ancestor replacement. No host trust, global configuration, process
 activation or login is performed.
 
 The JSON receipt distinguishes executable-on-PATH, project config status,
