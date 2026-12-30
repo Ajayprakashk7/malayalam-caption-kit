@@ -172,6 +172,7 @@ function featureFont(step){
   featuredIndex=(featuredIndex+step+catalog.fonts.length)%catalog.fonts.length;
   const r=catalog.fonts[featuredIndex],poster=document.querySelector(".poster-word");
   el("featured-family").textContent=r.family;
+  el("featured-index").textContent="SPECIMEN / "+String(featuredIndex+1).padStart(2,"0")+" OF "+catalog.fonts.length;
   if(aliases.has(r.family)){poster.style.fontFamily=aliases.get(r.family);poster.style.fontWeight=r.weights.includes("bold")?"700":"400";poster.textContent="അക്ഷരങ്ങൾ";}
   else poster.textContent="Preview unavailable";
 }
