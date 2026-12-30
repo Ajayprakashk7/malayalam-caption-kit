@@ -1,12 +1,13 @@
 import { McpServer } from "@modelcontextprotocol/server";
-import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { serveStdio, StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
+import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadCatalog, searchCatalog, frameProfile, parseSubtitles, checkDocument, REEL_PROFILE,
   checkShapedWidth, renderTitle, recommendTypography, fitCaption, productionPack, BUNDLED_FONTS,
-  typographyNames, TITLE_STYLES } from "../dist/index.js";
+  typographyNames, TITLE_STYLES, graphemeCount } from "../dist/index.js";
 const catalog=loadCatalog();
 const annotations={readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false};
 const profile=z.enum(["720x1280","1080x1920"]).default("720x1280");
@@ -14,7 +15,7 @@ const kind=z.enum(["font","caption","title"]);
 const type=z.enum(["title","caption"]);
 const format=z.enum(["srt","vtt"]).default("srt");
 const input=z.string().min(1).max(16000).refine(s=>Buffer.byteLength(s)<=48000,"Maximum 48 KiB input");
-const title=z.string().min(1).max(300).refine(s=>Buffer.byteLength(s)<=2048,"Maximum 2048 bytes");
+const title=z.string().min(1).max(300).refine(s=>Buffer.byteLength(s)<=2048&&graphemeCount(s)<=80&&s.trim().split("\n").length<=3,"Maximum 80 graphemes and three lines");
 const mood=z.string().max(100).default("");
 const titleStyle=z.enum(Object.keys(TITLE_STYLES));
 const captionStyle=z.enum(typographyNames());
@@ -28,7 +29,8 @@ function output(data){
   return {content:[{type:"text",text}],structuredContent:data};
 }
 function plainDoc(text,fmt){
-  const doc=parseSubtitles(text,"source."+fmt);
+  let doc;try{doc=parseSubtitles(text,"source."+fmt);}catch{throw Error("Invalid plain subtitle format or timing. Check SRT/WebVTT syntax; no raw input echoed.");}
+  if(doc.vttBlocks?.length||doc.cues.some(c=>c.style||c.settings||c.ass?.rawText||/[<>]|&(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);|[\x00-\x09\x0b-\x1f\x7f\u2028\u2029]|\\[Nnh]/u.test(c.text)))throw Error("MCP accepts only plain subtitle text, without markup, entities, timed-cue styling or literal ASS escape sequences.");
   if(doc.cues.length>100)throw Error("Up to 100 cues per MCP request; split longer documents into sections or use CLI.");
   return doc;
 }
@@ -40,11 +42,57 @@ function fontDetails(family){
   if(!f||!BUNDLED_FONTS.includes(family))throw Error("Use an exact bundled font family from mck_search_catalog.");
   return f;
 }
+const handlers=new Map();
+const heavy=new Set(["mck_compare_fonts","mck_recommend_typography","mck_render_title","mck_export_captions","mck_build_production_pack"]);
+let active=false;
+const failure=text=>({isError:true,content:[{type:"text",text}]});
+function run(fn,args){try{return fn(args);}catch(error){return failure(error instanceof Error?error.message:"Operation failed");}}
+async function bounded(name,args,signal){
+  if(active)return failure("One native operation is already running. Retry after it completes.");
+  if(signal?.aborted)return failure("Request cancelled.");
+  active=true;
+  const grouped=process.platform!=="win32";
+  try{
+    return await new Promise(resolve=>{
+      const child=spawn(process.execPath,[fileURLToPath(new URL("./worker.mjs",import.meta.url))],{stdio:["pipe","pipe","pipe"],detached:grouped,windowsHide:true});
+      const chunks=[];let bytes=0,reason="",settled=false;
+      const kill=message=>{
+        if(!reason)reason=message;
+        if(child.pid){try{if(grouped)process.kill(-child.pid,"SIGKILL");else child.kill("SIGKILL");}catch{/* Child may already be closed. */}}
+      };
+      const abort=()=>kill("Request cancelled.");
+      const timer=setTimeout(()=>kill("Native operation exceeded 25 seconds. Narrow the input or use the local CLI."),25000);
+      const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);signal?.removeEventListener("abort",abort);resolve(value);};
+      signal?.addEventListener("abort",abort,{once:true});
+      if(signal?.aborted)abort();
+      child.stdout.on("data",chunk=>{
+        bytes+=chunk.length;if(bytes>9_750_000){kill("MCP output exceeds response limit. Use local CLI export.");return;}
+        if(!reason)chunks.push(chunk);
+      });
+      child.stderr.resume();
+      child.stdin.on("error",()=>{});
+      child.on("error",()=>finish(failure("Native worker failed to start.")));
+      child.on("close",code=>{
+        if(reason)return finish(failure(reason));
+        if(code!==0)return finish(failure("Native worker exited before completing."));
+        try{finish(JSON.parse(Buffer.concat(chunks).toString("utf8")));}catch{finish(failure("Invalid native worker output."));}
+      });
+      child.stdin.end(JSON.stringify({name,args}));
+    });
+  }finally{active=false;}
+}
 function register(server,name,title,description,inputSchema,fn){
-  server.registerTool(name,{title,description,inputSchema,annotations},async (args)=>{
-    try{return fn(args);}
-    catch(error){return {isError:true,content:[{type:"text",text:error instanceof Error?error.message:"Operation failed"}]};}
+  handlers.set(name,{inputSchema,fn});
+  server.registerTool(name,{title,description,inputSchema,annotations},async (args,ctx)=>{
+    if(heavy.has(name))return bounded(name,args,ctx?.mcpReq?.signal);
+    return run(fn,args);
   });
+}
+export function executeToolDirect(name,args){
+  if(!handlers.size)createServer();
+  const handler=handlers.get(name);if(!handler)return failure("Unknown tool");
+  const parsed=handler.inputSchema.safeParse(args);if(!parsed.success)return failure("Invalid tool arguments.");
+  return run(handler.fn,parsed.data);
 }
 export function createServer(){
   const server=new McpServer({name:"malayalam-caption-kit-mcp",version});
@@ -64,14 +112,14 @@ export function createServer(){
   register(server,"mck_compare_fonts","Measure Malayalam text across fonts",
     "Compare actual Pango-shaped widths, available width, missing glyphs and substitution for 1–6 bundled families. A passing horizontal check does not certify final video readability.",
     z.strictObject({text:title,families:z.array(z.string().min(1).max(128)).min(1).max(6),weight,profile}),
-    ({text,families,weight,profile})=>{if(text.split("\n").length>3)throw Error("Compare up to three lines");const results=[];for(const family of [...new Set(families)]){const f=fontDetails(family);if(!f.weights.includes(weight)){results.push({family,weight,verified:false,reason:"Requested weight is not shipped"});continue;}try{const result=checkShapedWidth({format:"srt",cues:[{index:1,startMs:0,endMs:3000,text}]},frameProfile(profile),family,weight);results.push({family,weight,verified:true,report:previewReport(result)});}catch(error){results.push({family,weight,verified:false,reason:error instanceof Error?error.message:"Measurement failed"});}}return output({profile,engine:"Pango native",results});});
+    ({text,families,weight,profile})=>{if(text.split("\n").length>3)throw Error("Compare up to three lines");const results=[];for(const family of [...new Set(families)]){const f=fontDetails(family);if(!f.weights.includes(weight)){results.push({family,weight,measured:false,coveragePass:false,fits:false,reason:"Requested weight is not shipped"});continue;}try{const result=checkShapedWidth({format:"srt",cues:[{index:1,startMs:0,endMs:3000,text}]},frameProfile(profile),family,weight);results.push({family,weight,measured:true,coveragePass:result.missingGlyphs===0&&result.fallbackLines===0,fits:result.overflow===0&&result.missingGlyphs===0&&result.fallbackLines===0,report:previewReport(result)});}catch(error){results.push({family,weight,measured:false,coveragePass:false,fits:false,reason:error instanceof Error?error.message:"Measurement failed"});}}return output({profile,engine:"Pango native",results});});
   register(server,"mck_check_captions","Check subtitle timing and text",
     "Check plain SRT or WebVTT for cue timing, overlap, grapheme reading rate, line length and QC problems. This is text QC, not shaped width or video review.",
     z.strictObject({subtitles:input,format}),
-    ({subtitles,format})=>{const qc=checkDocument(plainDoc(subtitles,format),REEL_PROFILE);return output({...qc,issueCount:qc.issues.length,issues:qc.issues.slice(0,100),issuesTruncated:qc.issues.length>100});});
+    ({subtitles,format})=>{const qc=checkDocument(plainDoc(subtitles,format),REEL_PROFILE);const issues=qc.issues.slice(0,100).map(i=>({...i,message:i.rule==="orphaned-sign"?"Line starts with an orphaned Malayalam sign; a grapheme was split.":i.rule==="line-too-long"?"Line exceeds the maximum grapheme count; review its length.":i.message}));return output({...qc,issueCount:qc.issues.length,issues,issuesTruncated:qc.issues.length>100});});
   register(server,"mck_recommend_typography","Recommend a measured typography treatment",
     "Recommend title/caption styles using actual native render or measured fit followed by mood keyword matching, not a creative quality score. For captions, supply plain subtitle content and format.",
-    z.strictObject({text:input,kind:type,mood,profile,format}),
+    z.strictObject({text:input,kind:type,mood,profile,format}).refine(v=>v.kind!=="title"||title.safeParse(v.text).success,"Title must be at most 80 graphemes and three lines"),
     ({text,kind,mood,profile,format})=>{if(kind==="caption")plainDoc(text,format);return output(recommendTypography(text,kind,mood,frameProfile(profile),format));});
   register(server,"mck_render_title","Render a genuine transparent title PNG",
     "Render one to three short Unicode Malayalam lines in a native Pango/Cairo cinematic title style. Returns actual PNG image content, SHA-256 and frame dimensions. It does not write files to user paths.",
@@ -87,4 +135,4 @@ export function createServer(){
     (args)=>{plainDoc(args.subtitles,args.format);const r=productionPack(args.titleText,args.subtitles,args.format,args.titleStyle,args.captionStyle,frameProfile(args.profile));if(r.zip.length>zipLimit)throw Error("Pack exceeds MCP archive size limit.");const receipt={filename:"typography-pack.zip",mimeType:"application/zip",bytes:r.zip.length,sha256:sha(r.zip),manifest:r.manifest,archiveIncluded:args.includeArchive};if(!args.includeArchive)return output(receipt);return {structuredContent:receipt,content:[{type:"text",text:JSON.stringify(receipt)},{type:"resource",resource:{uri:"mck://production/"+receipt.sha256+".zip",mimeType:"application/zip",blob:r.zip.toString("base64")}}]};});
   return server;
 }
-if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1])void serveStdio(createServer);
+if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1])void serveStdio(createServer,{transport:new StdioServerTransport(process.stdin,process.stdout,{maxBufferSize:256*1024})});
