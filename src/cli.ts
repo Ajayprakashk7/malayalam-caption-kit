@@ -14,7 +14,7 @@ import {fixDocument} from "./fix.js";
 import {generateAss,VERTICAL_1080,VERTICAL_720} from "./assgen.js";
 import {BROADCAST_PROFILE,REEL_PROFILE,type Profile,type SubtitleFormat} from "./types.js";
 import {typographyNames,typographyStyle,typographyProfile,bundledFontsDirectory,type TypographyName} from "./typography.js";
-import {renderTitle,TITLE_STYLES} from "./title.js";
+import {renderTitle,TITLE_STYLES,TitleFitError} from "./title.js";
 import {renderTitleLockup,type TitleLockupInput} from "./title-lockup.js";
 import {breakLines} from "./reflow.js";
 import {checkShapedWidth} from "./shape.js";
@@ -305,4 +305,4 @@ async function main(argv:string[]):Promise<number>{
     karaoke:options.has("karaoke"),font:options.get("font") as string|undefined,reflowProfile:p,allowLossy:lossy}));
   return 0;
 }
-main(process.argv.slice(2)).then(code=>{process.exitCode=code;}).catch(e=>{console.error(e instanceof CaptionFitError?JSON.stringify({error:{code:e.details.code,fitFailure:e.details}}):e instanceof Error?e.message:String(e));process.exitCode=2;});
+main(process.argv.slice(2)).then(code=>{process.exitCode=code;}).catch(e=>{console.error(e instanceof CaptionFitError||e instanceof TitleFitError?JSON.stringify({error:{code:e.details.code,fitFailure:e.details}}):e instanceof Error?e.message:String(e));process.exitCode=2;});

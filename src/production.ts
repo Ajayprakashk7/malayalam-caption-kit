@@ -1,5 +1,5 @@
 import {loadCatalog,searchCatalog} from "./catalog.js";
-import {renderTitle} from "./title.js";
+import {renderTitle,TitleFitError} from "./title.js";
 import {parseSubtitles} from "./formats.js";
 import {checkDocument} from "./qc.js";
 import {breakLines} from "./reflow.js";
@@ -47,7 +47,7 @@ export function recommendTypography(text:string,kind:"title"|"caption",mood:stri
     try{
       const fontSize=kind==="title"?renderTitle(text,r.id,profile.playResX,profile.playResY).fontSize:fitCaption(text,format,r.id,profile).fontSize;
       return {style:r.id,font:r.font,weight:r.weight,viable:true,moodMatch,fontSize,reason:moodMatch?"Verified fit; catalog matches requested mood":"Verified fit; no exact catalog mood match"};
-    }catch(e){return {style:r.id,font:r.font,weight:r.weight,viable:false,moodMatch,fontSize:0,reason:e instanceof Error?e.message:"Could not verify",...(e instanceof CaptionFitError?{fitFailure:e.details}:{})};}
+    }catch(e){return {style:r.id,font:r.font,weight:r.weight,viable:false,moodMatch,fontSize:0,reason:e instanceof Error?e.message:"Could not verify",...(e instanceof CaptionFitError||e instanceof TitleFitError?{fitFailure:e.details}:{})};}
   });
   return {kind,profile:profile.name,method:"Actual local render/shape fit, then catalog keyword match; artistic judgment still required",results:results.sort((a,b)=>Number(b.viable)-Number(a.viable)||Number(b.moodMatch)-Number(a.moodMatch)||b.fontSize-a.fontSize)};
   });

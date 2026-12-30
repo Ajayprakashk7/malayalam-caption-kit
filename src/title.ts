@@ -23,6 +23,31 @@ export const TITLE_STYLES={
   lumen:{font:"Noto Serif Malayalam",effect:"restrained monochrome serif with short editorial registration rules",genre:"quiet, intimate, monochrome"},
 } as const;
 export type TitleStyle=keyof typeof TITLE_STYLES;
+export class TitleFitError extends Error{
+  readonly details;
+  constructor(reason:"GLYPH"|"EMPTY_INK"|"FIT"|"ART_BOUNDS",style:TitleStyle,width:number,height:number,metrics:number[]){
+    const [measuredSizePx,inkWidthPx,inkHeightPx,usableWidthPx,usableHeightPx,unknownGlyphs,fallback]=metrics;
+    const code=reason==="GLYPH"?"TITLE_GLYPH_COVERAGE":reason==="EMPTY_INK"?"TITLE_EMPTY_INK":reason==="ART_BOUNDS"?"TITLE_ART_BOUNDS":"TITLE_INK_OVERFLOW";
+    super(reason==="GLYPH"?"Title contains missing or substituted glyphs; choose a qualified style and measure again":
+      reason==="EMPTY_INK"?"Title has no measurable ink; check the supplied Unicode text":
+      reason==="ART_BOUNDS"?"Title art exceeds safe bounds; choose a different style or review line breaks":
+      `Title does not fit at ${measuredSizePx}px: ink ${inkWidthPx}×${inkHeightPx}px, allowed ${usableWidthPx}×${usableHeightPx}px. Choose another preset or approve revised line breaks.`);
+    this.name="TitleFitError";
+    this.details={schemaVersion:1 as const,code,scope:"native-title-ink-and-art" as const,style,font:TITLE_STYLES[style].font,
+      frameWidthPx:width,frameHeightPx:height,measuredSizePx,inkWidthPx,inkHeightPx,usableWidthPx,usableHeightPx,unknownGlyphs,fallback:Boolean(fallback),
+      widthOverflow:inkWidthPx>usableWidthPx,heightOverflow:inkHeightPx>usableHeightPx,
+      safeNextSteps:["Try another declared title style and render the identical text.","If needed, request approval to add up to two line breaks or shorten wording; never silently modify text.","Do not bypass glyph checks or reduce below the preset's supported floor."],sourceChanged:false,artifactCreated:false};
+  }
+}
+function nativeTitleFailure(stderr:string,style:TitleStyle,width:number,height:number):TitleFitError|undefined{
+  const receipts=stderr.split(/\r?\n/u).filter(line=>line.startsWith("MCK_TITLE_DIAGNOSTIC"));
+  if(receipts.length!==1)return;
+  const match=/^MCK_TITLE_DIAGNOSTIC\t(GLYPH|EMPTY_INK|FIT|ART_BOUNDS)((?:\t\d+){7})\n?$/u.exec(receipts[0]);
+  if(!match)return;
+  const metrics=match[2].slice(1).split("\t").map(Number);
+  if(metrics.some(n=>!Number.isSafeInteger(n)||n<0||n>10_000_000)||metrics[0]<=0||metrics[3]!==Math.floor(width*.78)||metrics[4]!==Math.floor(height*.40)||metrics[6]>1)return;
+  return new TitleFitError(match[1] as "GLYPH"|"EMPTY_INK"|"FIT"|"ART_BOUNDS",style,width,height,metrics);
+}
 export function renderTitle(text:string,style:string,width=720,height=1280):{png:Buffer;fontSize:number;style:TitleStyle}{
   if(!Object.hasOwn(TITLE_STYLES,style))throw new Error("Unknown title style: "+style);
   if(!((width===720&&height===1280)||(width===1080&&height===1920)))throw new Error("Invalid title profile");
@@ -39,7 +64,10 @@ export function renderTitle(text:string,style:string,width=720,height=1280):{png
     const helper=fileURLToPath(new URL("../native/bin/mck-pango-title",import.meta.url));
     const r=spawnSync(helper,[style,String(width),String(height),bundledFontsDirectory(),output],
       {input:text,encoding:"utf8",timeout:30_000,maxBuffer:65536,windowsHide:true});
-    if(r.error||r.status!==0)throw new Error("Title render failed. Build the optional Pango tools or shorten the title/change style; font coverage and fit are required.");
+    if(r.error||r.status!==0){
+      const diagnostic=!r.error&&r.status===2?nativeTitleFailure(r.stderr,style as TitleStyle,width,height):undefined;
+      throw diagnostic??new Error("Title renderer unavailable or failed without a verified diagnostic. Build the optional Pango tools and check the local environment.");
+    }
     if(!/^\d+\n?$/u.test(r.stdout))throw new Error("Invalid title renderer receipt");
     if(statSync(output).size>8*1024*1024)throw new Error("Title PNG exceeds size limit");
     const png=readFileSync(output);

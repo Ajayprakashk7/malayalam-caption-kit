@@ -135,17 +135,23 @@ int main(int argc,char **argv){
     pango_layout_set_alignment(layout,PANGO_ALIGN_CENTER);
     pango_layout_set_text(layout,text,(int)n);
     PangoRectangle ink,logical;
-    int size,ok=0,limit=(int)(w*.78);
+    int size,ok=0,limit=(int)(w*.78), measured_size=0, unknown=0, fallback=0;
+    int height_limit=(int)(h*.40);
     for(size=(int)(w*.17);size>=(int)(w*.065);size-=2){
         pango_font_description_set_absolute_size(desc,(double)size*PANGO_SCALE);
         pango_layout_set_font_description(layout,desc);
         pango_layout_get_pixel_extents(layout,&ink,&logical);
-        if(pango_layout_get_unknown_glyphs_count(layout)||!family_ok(layout,s->font))break;
+        measured_size=size;unknown=pango_layout_get_unknown_glyphs_count(layout);fallback=!family_ok(layout,s->font);
+        if(unknown||fallback)break;
         if(ink.width<=limit&&ink.height<=h*.40&&ink.width>0&&ink.height>0){ok=1;break;}
     }
     int rc=2;
     cairo_surface_t *surface=NULL;cairo_t *cr=NULL;cairo_path_t *path=NULL;cairo_pattern_t *gradient=NULL;
-    if(!ok){fprintf(stderr,"Title does not fit or contains unsupported glyphs; shorten it or choose another style.\n");goto done;}
+    if(!ok){
+        const char *reason=(unknown||fallback)?"GLYPH":(ink.width<=0||ink.height<=0)?"EMPTY_INK":"FIT";
+        fprintf(stderr,"MCK_TITLE_DIAGNOSTIC\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n",reason,measured_size,ink.width,ink.height,limit,height_limit,unknown,fallback);
+        goto done;
+    }
     surface=cairo_image_surface_create(CAIRO_FORMAT_ARGB32,w,h);
     cr=cairo_create(surface);
     cairo_set_operator(cr,CAIRO_OPERATOR_CLEAR);cairo_paint(cr);cairo_set_operator(cr,CAIRO_OPERATOR_OVER);
@@ -155,7 +161,7 @@ int main(int argc,char **argv){
     double k=w/720.0;
     if(s->treatment){
         artwork(cr,path,s->treatment,x+ink.x,y+ink.y,ink.width,ink.height,k);
-        if(!original_bounds_ok(surface,w,h)){fprintf(stderr,"Title art exceeds safe bounds.\n");goto done;}
+        if(!original_bounds_ok(surface,w,h)){fprintf(stderr,"MCK_TITLE_DIAGNOSTIC\tART_BOUNDS\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n",measured_size,ink.width,ink.height,limit,height_limit,unknown,fallback);goto done;}
     }else{
     /* Separate cast shadow, layered extrusion, outline, and face. No
        character shape is edited; all effects operate on shaped paths. */

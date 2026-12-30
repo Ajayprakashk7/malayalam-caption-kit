@@ -7,7 +7,7 @@ import {editorPack,type EditorPackInput} from "./editor-pack.js";
 import {fitCaption,recommendTypography,productionPack} from "./production.js";
 import {loadCatalog,searchCatalog,type CatalogKind} from "./catalog.js";
 import {compareSpecimen} from "./catalog-query.js";
-import {renderTitle} from "./title.js";
+import {renderTitle,TitleFitError} from "./title.js";
 import {renderTitleLockup,LOCKUP_THEMES,type TitleLockupInput} from "./title-lockup.js";
 import {parseSubtitles} from "./formats.js";
 import {checkDocument} from "./qc.js";
@@ -230,7 +230,7 @@ export async function startStudio(port=0){
       if(data.mode!=="export")throw Error("Unsupported caption operation");
       const fitted=fitCaption(data.text,data.format,data.style,profile);
       send(res,200,"text/plain; charset=utf-8",fitted.ass);
-    }catch(e){if(!res.headersSent)json(res,400,{error:e instanceof Error?e.message:"Request failed"});else res.end();}
+    }catch(e){if(!res.headersSent)json(res,400,{error:e instanceof Error?e.message:"Request failed",...(e instanceof TitleFitError?{fitFailure:e.details}:{})});else res.end();}
   });
   server.requestTimeout=15_000;server.headersTimeout=10_000;server.maxRequestsPerSocket=20;
   await new Promise<void>((resolve,reject)=>{server.once("error",reject);server.listen(port,"127.0.0.1",()=>{server.off("error",reject);resolve();});});

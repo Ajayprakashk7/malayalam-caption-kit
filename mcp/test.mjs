@@ -144,3 +144,12 @@ test("editor pack fit failure gives bounded native width evidence without source
   const shorter=await call(c,"mck_build_editor_pack",{...args,captions:"1\n00:00:00,000 --> 00:00:05,000\nകേരളം"});
   assert.equal(shorter.isError??false,false);
 }));
+
+test("native title failure identifies measured overflow and glyph coverage separately",{skip:!native},()=>context(async c=>{
+  const text="മലയാളം ഭാഷ മനോഹരമാണ്",r=await call(c,"mck_render_title",{text,style:"noir"});
+  assert.ok(r.isError);const f=r.structuredContent.fitFailure;
+  assert.equal(f.code,"TITLE_INK_OVERFLOW");assert.ok(f.inkWidthPx>f.usableWidthPx);assert.equal(f.unknownGlyphs,0);assert.equal(f.artifactCreated,false);
+  assert.ok(!JSON.stringify(r).includes(text));assert.ok(r.content.every(x=>x.type!=="image"));
+  const success=await call(c,"mck_render_title",{text,style:"heritage"});assert.equal(success.isError??false,false);assert.ok(success.content.some(x=>x.type==="image"));
+  const glyph=await call(c,"mck_render_title",{text:"\u{10ffff}",style:"noir"});assert.equal(glyph.structuredContent.fitFailure.code,"TITLE_GLYPH_COVERAGE");
+}));

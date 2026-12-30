@@ -81,7 +81,7 @@ async function run(){
       const fit=result.structuredContent?.fitFailure;
       // Only our bounded, text-free typed caption diagnostic is forwarded.
       // Other errors retain stable generic code; never reflect raw text.
-      if(asObject(fit)&&fit.schemaVersion===1&&["CAPTION_GLYPH_COVERAGE","CAPTION_HORIZONTAL_OVERFLOW"].includes(fit.code)&&fit.sourceChanged===false&&fit.artifactCreated===false&&Buffer.byteLength(JSON.stringify(fit))<16384){
+      if(asObject(fit)&&fit.schemaVersion===1&&["CAPTION_GLYPH_COVERAGE","CAPTION_HORIZONTAL_OVERFLOW","TITLE_GLYPH_COVERAGE","TITLE_EMPTY_INK","TITLE_ART_BOUNDS","TITLE_INK_OVERFLOW"].includes(fit.code)&&fit.sourceChanged===false&&fit.artifactCreated===false&&Buffer.byteLength(JSON.stringify(fit))<16384){
         const err=new Error(TOOL_FAILED);err.fitFailure=fit;throw err;
       }
       fail(TOOL_FAILED);

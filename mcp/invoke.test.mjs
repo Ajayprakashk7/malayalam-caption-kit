@@ -106,3 +106,10 @@ test("one-shot tool failure preserves bounded fit diagnosis without raw subtitle
   assert.ok(error.fitFailure.lines[0].widthPx>error.fitFailure.usableWidthPx);
   assert.equal(error.fitFailure.artifactCreated,false);assert.ok(!result.stdout.includes(canary));
 });
+
+test("one-shot title blocker includes typed native dimensions without source text",{skip:!native},()=>{
+  const text="അന്താരാഷ്ട്രീകരണത്തിന്റെ ഫലം",r=raw(JSON.stringify({tool:"mck_render_title",arguments:{text,style:"noir"}}),"--include-binary");
+  assert.equal(r.status,1);const {error}=JSON.parse(r.stdout);assert.equal(error.code,"TOOL_FAILED");
+  assert.equal(error.fitFailure.code,"TITLE_INK_OVERFLOW");assert.ok(error.fitFailure.inkWidthPx>error.fitFailure.usableWidthPx);
+  assert.equal(error.fitFailure.artifactCreated,false);assert.ok(!r.stdout.includes(text));
+});

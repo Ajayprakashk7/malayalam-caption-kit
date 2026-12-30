@@ -217,3 +217,17 @@ No subtitle words are echoed by this diagnostic. Native MCP errors retain
 No artifact was created or original cue changed. Use a different declared
 preset and re-measure, or request approval for a grapheme-safe line break.
 Do not silently change wording, timing or reduce beyond the supported floor.
+
+Native display-title failures are separate from caption preflight. For a
+named title style, the renderer reports the actual last measured ink width,
+height and pixel size, with the title-specific ink bounds (78% frame width,
+40% frame height). Codes distinguish `TITLE_INK_OVERFLOW`,
+`TITLE_GLYPH_COVERAGE`, `TITLE_EMPTY_INK` and `TITLE_ART_BOUNDS`.
+These are not interchangeable with caption safe-width or general font
+comparison measurements. The MCP error has `structuredContent.fitFailure`,
+the one-shot adapter preserves `error.fitFailure`, CLI emits JSON on stderr
+and exits 2, and the authenticated local Studio API returns HTTP 400 with
+the same diagnosis. All failed outputs remain absent. Try a different
+declared style using exactly the original words; if needed, explicitly
+approve edited wording or up to two line breaks. A successful alternative
+must still be rendered and checked; a failure receipt is not a rendering.
