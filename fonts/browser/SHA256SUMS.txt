@@ -1,0 +1,3 @@
+2a6dc5eb8c364be892746c89f3a86245a84314293555199aa63cfc768ab2db7c  fonts/browser/Nupuram-Arrows-Color.colrv1.woff2
+9ecc1d480f010ab537d5e6f7bb64fcc9f0a348981c135b7eaa8d622fc4276857  fonts/browser/Nupuram-Color.colrv1.woff2
+82c63d52a7d840ec57b76890fe3bdd85171eae405f8cd3d7301ff761ae85f8e2  fonts/licenses/Nupuram-OFL.txt

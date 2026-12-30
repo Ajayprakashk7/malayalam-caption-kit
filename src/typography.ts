@@ -2,7 +2,7 @@ import type {VerticalProfile} from "./assgen.js";
 import {fileURLToPath} from "node:url";
 
 export type FontWeight = "normal"|"bold";
-export const BUNDLED_FONTS = ["Noto Sans Malayalam","Noto Serif Malayalam","Anek Malayalam","Manjari","Dyuthi","Rachana","Chilanka","Baloo Chettan 2","Gayathri","Meera","AnjaliOldLipi","Karumbi"] as const;
+export const BUNDLED_FONTS = ["Noto Sans Malayalam","Noto Serif Malayalam","Anek Malayalam","Manjari","Dyuthi","Rachana","Chilanka","Baloo Chettan 2","Gayathri","Meera","AnjaliOldLipi","Karumbi","Malini","Nupuram","Nupuram Calligraphy"] as const;
 export const bundledFontsDirectory = () => fileURLToPath(new URL("../fonts/",import.meta.url));
 const PRESETS = {
   classic: {font:"Noto Sans Malayalam",weight:"bold",scale:1,outline:1,shadow:1,primary:"&H00FFFFFF",secondary:"&H00606060"},
