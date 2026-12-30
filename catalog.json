@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "product": "malayalam-caption-kit",
+  "encoding": "Unicode Malayalam",
+  "offline": true,
+  "profiles": [
+    "720x1280",
+    "1080x1920"
+  ],
+  "fonts": [
+    {
+      "family": "Noto Sans Malayalam",
+      "files": [
+        {
+          "path": "fonts/NotoSansMalayalam-variable.ttf",
+          "sha256": "312e0e7c3cc15fa09eb42a8f749eeb246b593ed420e3c81aafe8d910c3a6fb56"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Noto-OFL.txt",
+      "source": "https://github.com/google/fonts/tree/main/ofl/notosansmalayalam",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "clean captions"
+    },
+    {
+      "family": "Noto Serif Malayalam",
+      "files": [
+        {
+          "path": "fonts/NotoSerifMalayalam-variable.ttf",
+          "sha256": "eed354cadb35992df6e8b32fdb7edb399989b165f0f25e7a921009683db26e8e"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Noto-OFL.txt",
+      "source": "https://github.com/google/fonts/tree/main/ofl/notoserifmalayalam",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "cinema captions"
+    },
+    {
+      "family": "Anek Malayalam",
+      "files": [
+        {
+          "path": "fonts/AnekMalayalam-variable.ttf",
+          "sha256": "319ccd3dc61afce2a5f2e5f3ce16f555c1f385390e80d12af7b9d017dd4993fe"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Anek-OFL.txt",
+      "source": "https://github.com/google/fonts/tree/main/ofl/anekmalayalam",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "captions and display",
+      "author_source": "https://github.com/EkType/Anek"
+    },
+    {
+      "family": "Manjari",
+      "files": [
+        {
+          "path": "fonts/Manjari-Regular.ttf",
+          "sha256": "16460924696bfea2a2f71b4201d8786867c6413b548ecbd22bc6bfe55be90f95"
+        },
+        {
+          "path": "fonts/Manjari-Bold.ttf",
+          "sha256": "f19fef695b28e5448ae87451dfbab426676cadf4b59340558a157c0071b69d26"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Manjari-OFL.txt",
+      "source": "https://github.com/smc/manjari",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "editorial captions"
+    },
+    {
+      "family": "Dyuthi",
+      "files": [
+        {
+          "path": "fonts/Dyuthi.ttf",
+          "sha256": "9ae2b8bf5a873eb8fc8a37f98bd340c2b3b7375f743a1bd736a3295a0688dd50"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Dyuthi-LICENSE.txt",
+      "source": "https://github.com/smc/Dyuthi",
+      "weights": [
+        "normal"
+      ],
+      "use": "heavy display lettering",
+      "license_options": "OFL-1.1 or GPL-3.0-or-later with font exception; this distribution selects OFL-1.1"
+    },
+    {
+      "family": "Rachana",
+      "files": [
+        {
+          "path": "fonts/Rachana-Regular.ttf",
+          "sha256": "b20cde573e9a5cba55492915156f715bd75cff9897fd50d220fbc8d52256e90b"
+        },
+        {
+          "path": "fonts/Rachana-Bold.ttf",
+          "sha256": "b4ec5fae2950825a6f807afdd05edf3dd4aaf6519e4641e21c8567cbf1ede7b8"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Rachana-LICENSE.txt",
+      "source": "https://github.com/smc/Rachana",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "traditional Malayalam display and text",
+      "license_options": "OFL-1.1 or GPL-3.0-or-later with font exception; this distribution selects OFL-1.1"
+    },
+    {
+      "family": "Chilanka",
+      "files": [
+        {
+          "path": "fonts/Chilanka-Regular.ttf",
+          "sha256": "c6ce47d1a8d387310469c8e355351ff2bd4106030c2a45f1cef0c93215075ed7"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Chilanka-OFL.txt",
+      "source": "https://github.com/smc/Chilanka",
+      "weights": [
+        "normal"
+      ],
+      "use": "handwritten display"
+    },
+    {
+      "family": "Baloo Chettan 2",
+      "files": [
+        {
+          "path": "fonts/BalooChettan2-variable.ttf",
+          "sha256": "8f0de4f81b40d314a129c55a3a9e58411868ca9a452edb57537488853f46db86"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Baloo-OFL.txt",
+      "source": "https://github.com/google/fonts/tree/main/ofl/baloochettan2",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "bold and playful display"
+    }
+  ],
+  "caption_styles": [
+    {
+      "id": "classic",
+      "font": "Noto Sans Malayalam",
+      "weight": "bold",
+      "description": "Neutral, legible",
+      "command": "mck ass captions.srt captions.ass --typography classic --profile 720x1280 --fit"
+    },
+    {
+      "id": "cinema",
+      "font": "Noto Serif Malayalam",
+      "weight": "normal",
+      "description": "Warm-white storytelling",
+      "command": "mck ass captions.srt captions.ass --typography cinema --profile 720x1280 --fit"
+    },
+    {
+      "id": "modern",
+      "font": "Anek Malayalam",
+      "weight": "bold",
+      "description": "Modern creator",
+      "command": "mck ass captions.srt captions.ass --typography modern --profile 720x1280 --fit"
+    },
+    {
+      "id": "editorial",
+      "font": "Manjari",
+      "weight": "normal",
+      "description": "Editorial Malayalam",
+      "command": "mck ass captions.srt captions.ass --typography editorial --profile 720x1280 --fit"
+    },
+    {
+      "id": "high-contrast",
+      "font": "Noto Sans Malayalam",
+      "weight": "bold",
+      "description": "Larger with stronger outline",
+      "command": "mck ass captions.srt captions.ass --typography high-contrast --profile 720x1280 --fit"
+    }
+  ],
+  "title_styles": [
+    {
+      "id": "ember",
+      "font": "Dyuthi",
+      "weight": "normal",
+      "genre": "mythic/action",
+      "effect": "weathered bronze gradient, layered extrusion",
+      "command": "mck title title.txt ember.png --title-style ember --profile 1080x1920"
+    },
+    {
+      "id": "noir",
+      "font": "Anek Malayalam",
+      "weight": "bold",
+      "genre": "thriller",
+      "effect": "steel-blue gradient, grain and shadow",
+      "command": "mck title title.txt noir.png --title-style noir --profile 1080x1920"
+    },
+    {
+      "id": "heritage",
+      "font": "Rachana",
+      "weight": "bold",
+      "genre": "history/period",
+      "effect": "ivory and brass gradient, subtle dimensional outline",
+      "command": "mck title title.txt heritage.png --title-style heritage --profile 1080x1920"
+    },
+    {
+      "id": "electric",
+      "font": "Anek Malayalam",
+      "weight": "bold",
+      "genre": "action/youth",
+      "effect": "sunset-to-magenta gradient and layered depth",
+      "command": "mck title title.txt electric.png --title-style electric --profile 1080x1920"
+    },
+    {
+      "id": "ink",
+      "font": "Chilanka",
+      "weight": "normal",
+      "genre": "personal/drama",
+      "effect": "handwritten paper-white, delicate outline",
+      "command": "mck title title.txt ink.png --title-style ink --profile 1080x1920"
+    },
+    {
+      "id": "graphic",
+      "font": "Baloo Chettan 2",
+      "weight": "bold",
+      "genre": "feel-good/comedy",
+      "effect": "bold coral-red graphic title",
+      "command": "mck title title.txt graphic.png --title-style graphic --profile 1080x1920"
+    }
+  ],
+  "workflow": {
+    "discover": "mck catalog",
+    "build_optional": "npm run build:shape",
+    "compare": "mck compare captions.srt --profile 720x1280 --format json",
+    "title_input": "UTF-8 plain text, one to three lines; no more than 80 graphemes",
+    "title_output": "RGBA transparent PNG, generated off-line; no overwrites",
+    "validation": "Check actual width, missing/fallback glyphs, and visually inspect every final deliverable. Never claim copied film logos or guaranteed aesthetic match.",
+    "recommend": "mck recommend title.txt title history 720x1280",
+    "pack": "mck pack title.txt captions.srt output.zip heritage classic 720x1280"
+  }
+}
