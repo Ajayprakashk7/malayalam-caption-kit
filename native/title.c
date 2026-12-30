@@ -10,31 +10,31 @@
 
 typedef struct { const char *id,*font; PangoWeight weight; double top[3],mid[3],bottom[3]; int depth,grain,outline; const char *variations; int treatment; } Style;
 static const Style styles[]={
- {"ember","Dyuthi",PANGO_WEIGHT_NORMAL,{1,.94,.68},{.97,.64,.20},{.76,.34,.09},8,1,3,NULL,0},
- {"noir","Anek Malayalam",PANGO_WEIGHT_BOLD,{.90,.99,1},{.56,.82,.91},{.32,.58,.69},5,1,2,NULL,0},
- {"heritage","Rachana",PANGO_WEIGHT_BOLD,{1,.99,.85},{.95,.83,.62},{.68,.46,.22},3,0,2,NULL,0},
- {"electric","Anek Malayalam",PANGO_WEIGHT_BOLD,{1,.84,.55},{.96,.27,.23},{.48,.06,.25},7,0,3,NULL,0},
- {"graphic","Baloo Chettan 2",PANGO_WEIGHT_BOLD,{1,.45,.39},{.99,.29,.22},{.93,.21,.18},1,0,2,NULL,0},
+ {"ember","Dyuthi",PANGO_WEIGHT_NORMAL,{1,.95,.72},{.94,.79,.40},{.82,.60,.27},3,1,1,NULL,0},
+ {"noir","Anek Malayalam",PANGO_WEIGHT_BOLD,{.92,.99,1},{.72,.87,.94},{.55,.73,.84},3,1,1,NULL,0},
+ {"heritage","Rachana",PANGO_WEIGHT_BOLD,{1,.99,.88},{.96,.85,.65},{.83,.68,.43},2,0,1,NULL,0},
+ {"electric","Anek Malayalam",PANGO_WEIGHT_BOLD,{1,.91,.70},{1,.67,.56},{.90,.49,.66},2,0,1,NULL,0},
+ {"graphic","Baloo Chettan 2",PANGO_WEIGHT_BOLD,{1,.71,.60},{.99,.59,.48},{.96,.51,.40},0,0,1,NULL,0},
  {"ink","Chilanka",PANGO_WEIGHT_NORMAL,{1,.98,.93},{.97,.88,.78},{.76,.65,.55},1,0,1,NULL,0},
- {"monsoon","Gayathri",PANGO_WEIGHT_BOLD,{.91,1,.93},{.43,.78,.69},{.12,.39,.38},3,0,1,NULL,0},
- {"press","Meera",PANGO_WEIGHT_NORMAL,{.97,.96,.91},{.97,.96,.91},{.97,.96,.91},0,0,0,NULL,0},
- {"archive","AnjaliOldLipi",PANGO_WEIGHT_NORMAL,{.97,.89,.68},{.83,.67,.43},{.63,.42,.22},2,1,1,NULL,0},
- {"brush","Karumbi",PANGO_WEIGHT_NORMAL,{1,.55,.40},{.93,.29,.17},{.71,.13,.10},1,1,1,NULL,0},
+ {"monsoon","Gayathri",PANGO_WEIGHT_BOLD,{.94,1,.92},{.66,.89,.79},{.40,.75,.67},1,0,1,NULL,0},
+ {"press","Meera",PANGO_WEIGHT_NORMAL,{.12,.17,.20},{.12,.17,.20},{.12,.17,.20},0,0,0,NULL,0},
+ {"archive","AnjaliOldLipi",PANGO_WEIGHT_NORMAL,{.99,.94,.81},{.93,.79,.58},{.81,.65,.41},1,1,1,NULL,0},
+ {"brush","Karumbi",PANGO_WEIGHT_NORMAL,{1,.79,.64},{.99,.61,.45},{.92,.48,.33},0,0,1,NULL,0},
  {"kinetic","Nupuram",PANGO_WEIGHT_BOLD,{.97,.99,.91},{.97,.99,.91},{.97,.99,.91},0,0,0,"wght=850,wdth=85,slnt=-10,SOFT=0",1},
  {"etched","Nupuram Calligraphy",PANGO_WEIGHT_BOLD,{.94,.91,.80},{.94,.91,.80},{.94,.91,.80},0,0,0,"wght=700",2},
  {"risograph","Malini",PANGO_WEIGHT_BOLD,{.95,.92,.65},{.95,.92,.65},{.95,.92,.65},0,0,0,"wght=800,wdth=110,opsz=48",3},
  {"lumen","Noto Serif Malayalam",PANGO_WEIGHT_BOLD,{.97,.97,.94},{.97,.97,.94},{.97,.97,.94},0,0,0,NULL,4},
- {"rit-ala","RIT Ala",PANGO_WEIGHT_NORMAL,{0.99,0.95,0.95},{0.85,0.68,0.81},{0.55,0.31,0.52},1,0,1,NULL,0},
+ {"rit-ala","RIT Ala",PANGO_WEIGHT_NORMAL,{0.99,0.95,0.97},{0.92,0.78,0.89},{0.78,0.59,0.76},0,0,1,NULL,0},
  {"rit-keram","RIT Keram",PANGO_WEIGHT_BOLD,{0.99,0.98,0.91},{0.94,0.86,0.65},{0.34,0.42,0.24},0,0,0,NULL,2},
- {"rit-lasya","RIT Lasya",PANGO_WEIGHT_NORMAL,{0.97,0.99,0.91},{0.97,0.99,0.91},{0.97,0.99,0.91},0,0,0,NULL,1},
- {"rit-indira","RIT Indira",PANGO_WEIGHT_BOLD,{0.95,0.92,0.65},{0.95,0.92,0.65},{0.95,0.92,0.65},0,0,0,NULL,3},
+ {"rit-lasya","RIT Lasya",PANGO_WEIGHT_NORMAL,{0.97,0.99,0.91},{0.97,0.99,0.91},{0.97,0.99,0.91},0,0,0,NULL,5},
+ {"rit-indira","RIT Indira",PANGO_WEIGHT_BOLD,{0.95,0.92,0.65},{0.95,0.92,0.65},{0.95,0.92,0.65},0,0,0,NULL,6},
  {"rit-thaara","RIT Thaara",PANGO_WEIGHT_NORMAL,{0.97,0.97,0.94},{0.97,0.97,0.94},{0.97,0.97,0.94},0,0,0,NULL,4},
- {"rit-lekha","RIT Lekha",PANGO_WEIGHT_NORMAL,{0.97,0.96,0.91},{0.97,0.96,0.91},{0.97,0.96,0.91},0,0,0,NULL,0},
+ {"rit-lekha","RIT Lekha",PANGO_WEIGHT_NORMAL,{0.26,0.14,0.20},{0.26,0.14,0.20},{0.26,0.14,0.20},0,0,0,NULL,0},
  {"rit-ezhuthu","RIT Ezhuthu",PANGO_WEIGHT_NORMAL,{0.94,0.96,1},{0.76,0.84,0.98},{0.59,0.68,0.91},0,0,1,NULL,0},
- {"rit-kutty","RIT Kutty",PANGO_WEIGHT_BOLD,{1,0.75,0.5},{0.95,0.37,0.18},{0.68,0.18,0.1},2,1,1,NULL,0},
+ {"rit-kutty","RIT Kutty",PANGO_WEIGHT_BOLD,{1,0.83,0.65},{0.99,0.62,0.43},{0.90,0.48,0.30},1,0,1,NULL,0},
  {"rit-sundar","RIT Sundar",PANGO_WEIGHT_BOLD,{0.94,1,0.92},{0.61,0.91,0.70},{0.35,0.67,0.48},5,0,2,NULL,0},
  {"rit-uroob","RIT Uroob",PANGO_WEIGHT_BOLD,{0.98,0.99,1},{0.8,0.89,0.96},{0.62,0.75,0.88},9,0,2,NULL,0},
- {"rit-keraleeyam","RIT Keraleeyam",PANGO_WEIGHT_BOLD,{1,0.94,0.76},{0.93,0.67,0.33},{0.73,0.36,0.16},2,1,1,NULL,0}
+ {"rit-keraleeyam","RIT Keraleeyam",PANGO_WEIGHT_BOLD,{1,0.94,0.78},{0.96,0.80,0.54},{0.86,0.65,0.36},1,1,1,NULL,0}
 };
 static int family_ok(PangoLayout *layout,const char *family){
     PangoLayoutIter *iter=pango_layout_get_iter(layout);
@@ -66,9 +66,9 @@ static void artwork(cairo_t *cr,cairo_path_t *path,int mode,double x,double y,do
     if(mode==1){
         /* Registration offsets reinforce the font's actual slanted/condensed axes.
            Entire glyphs stay intact; no destructive diagonal slash. */
-        fill_path(cr,path,-6*k,3*k,.10,.64,.60,1);
-        fill_path(cr,path,7*k,5*k,.93,.27,.22,1);
-        face(cr,path,k,.97,.99,.91,2.0);
+        fill_path(cr,path,-3*k,1*k,.19,.58,.58,1);
+        fill_path(cr,path,4*k,2*k,.86,.36,.27,1);
+        face(cr,path,k,.98,.97,.90,1.0);
     }else if(mode==2){
         /* Raised/recessed line language inspired by print engraving, not flames.
            Hatch stays inside ink; rim is two opposing contour offsets. */
@@ -90,13 +90,13 @@ static void artwork(cairo_t *cr,cairo_path_t *path,int mode,double x,double y,do
         cairo_set_source_rgb(cr,.99,.91,.64);
         cairo_rectangle(cr,x-12*k,y-10*k,w+24*k,h+20*k);cairo_fill(cr);
         cairo_set_source_rgb(cr,.83,.22,.30);
-        cairo_rectangle(cr,x-12*k,y+h+7*k,w+24*k,3*k);cairo_fill(cr);
-        fill_path(cr,path,2*k,2*k,.89,.28,.42,.85);
+        cairo_rectangle(cr,x-12*k,y+h+7*k,w+24*k,2*k);cairo_fill(cr);
+        fill_path(cr,path,1.2*k,1.2*k,.82,.36,.39,.7);
         face(cr,path,k,.075,.12,.25,0);
         cairo_save(cr);cairo_append_path(cr,path);cairo_clip(cr);
-        cairo_set_source_rgba(cr,.99,.91,.64,.42);
+        cairo_set_source_rgba(cr,.99,.91,.64,.18);
         for(double yy=y+h*.55;yy<y+h;yy+=5*k)for(double xx=x;xx<x+w;xx+=5*k){
-            double radius=k*(.65+1.1*(yy-(y+h*.55))/(h*.45));
+            double radius=k*(.4+.55*(yy-(y+h*.55))/(h*.45));
             cairo_new_sub_path(cr);cairo_arc(cr,xx,yy,radius,0,6.283185307179586);
         }
         cairo_fill(cr);cairo_restore(cr);
@@ -108,6 +108,19 @@ static void artwork(cairo_t *cr,cairo_path_t *path,int mode,double x,double y,do
         cairo_move_to(cr,x,y-16*k);cairo_line_to(cr,x+w*.22,y-16*k);
         cairo_move_to(cr,x+w*.78,y+h+16*k);cairo_line_to(cr,x+w,y+h+16*k);
         cairo_stroke(cr);
+    }else if(mode==5){
+        /* Thin Lasya lettering: a restrained copper offset supports the
+           intact pale face, without a competing multicolour duplicate. */
+        fill_path(cr,path,2.5*k,2.0*k,.72,.38,.23,.85);
+        face(cr,path,k,.99,.91,.76,1.5);
+    }else if(mode==6){
+        /* Indira: original editorial print strip, solid ink and a small
+           vertical rule. Flat negative space makes it suitable for busy shots. */
+        cairo_set_source_rgb(cr,.99,.91,.64);
+        cairo_rectangle(cr,x-21*k,y-12*k,w+34*k,h+24*k);cairo_fill(cr);
+        cairo_set_source_rgb(cr,.33,.37,.33);
+        cairo_rectangle(cr,x-15*k,y-4*k,2*k,h+8*k);cairo_fill(cr);
+        face(cr,path,k,.13,.19,.19,0);
     }
 }
 static int original_bounds_ok(cairo_surface_t *surface,int w,int h){
@@ -176,7 +189,7 @@ int main(int argc,char **argv){
     }else{
     /* Separate cast shadow, layered extrusion, outline, and face. No
        character shape is edited; all effects operate on shaped paths. */
-    fill_path(cr,path,3*k,(s->depth+4)*k,0,0,0,.48);
+    if(strcmp(s->id,"press")&&strcmp(s->id,"rit-lekha"))fill_path(cr,path,3*k,(s->depth+4)*k,0,0,0,.48);
     for(int i=s->depth;i>=1;i--)fill_path(cr,path,i*.65*k,i*k,s->bottom[0]*.40,s->bottom[1]*.40,s->bottom[2]*.40,1);
     cairo_append_path(cr,path);cairo_set_line_join(cr,CAIRO_LINE_JOIN_ROUND);
     cairo_set_source_rgba(cr,.015,.02,.025,.95);if(s->outline>0){cairo_set_line_width(cr,s->outline*2*k);cairo_stroke_preserve(cr);}

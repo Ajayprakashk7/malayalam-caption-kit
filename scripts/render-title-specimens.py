@@ -7,9 +7,9 @@ root=Path(__file__).resolve().parent.parent
 styles=[
  ("ember","Mythic bronze","#18110b"),("noir","Steel thriller","#11212d"),
  ("heritage","Period brass","#252019"),("electric","Action colour","#221325"),
- ("ink","Handwritten","#242832"),("graphic","Bold coral","#292222"),
- ("monsoon","Sea-glass documentary","#102d2e"),("press","Editorial ivory","#252d33"),
- ("archive","Weathered archive","#312619"),("brush","Handwritten vermilion","#272326"),
+ ("ink","Handwritten","#242832"),("graphic","Warm coral","#292222"),
+ ("monsoon","Sea-glass documentary","#102d2e"),("press","Charcoal editorial","#e7e0d3"),
+ ("archive","Weathered archive","#312619"),("brush","Handwritten terracotta","#272326"),
 ]
 sheet=Image.new("RGB",(1440,360*5))
 draw=ImageDraw.Draw(sheet)
@@ -26,5 +26,5 @@ with TemporaryDirectory(prefix="mck-specimen-") as tmp:
   x=(i%2)*720;y=(i//2)*360
   draw.rectangle((x,y,x+719,y+359),fill=bg)
   sheet.paste(glyph,(x+(720-glyph.width)//2,y+47+(300-glyph.height)//2),glyph)
-  draw.text((x+24,y+16),style.upper()+"  ·  "+name,font=font,fill="#e3e8ed")
+  draw.text((x+24,y+16),style.upper()+"  ·  "+name,font=font,fill="#202b30" if style=="press" else "#e3e8ed")
 sheet.save(root/"docs/images/cinematic-title-reference.png",optimize=True)

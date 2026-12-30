@@ -1497,32 +1497,40 @@
       "font": "Dyuthi",
       "weight": "normal",
       "genre": "mythic/action",
-      "effect": "weathered bronze gradient, layered extrusion",
-      "command": "mck title title.txt ember.png --title-style ember --profile 1080x1920"
+      "effect": "Warm bronze face with shallow engraved shadow and restrained grain",
+      "command": "mck title title.txt ember.png --title-style ember --profile 1080x1920",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "noir",
       "font": "Anek Malayalam",
       "weight": "bold",
       "genre": "thriller",
-      "effect": "steel-blue gradient, grain and shadow",
-      "command": "mck title title.txt noir.png --title-style noir --profile 1080x1920"
+      "effect": "Luminous steel blue with a fine contour and restrained texture",
+      "command": "mck title title.txt noir.png --title-style noir --profile 1080x1920",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "heritage",
       "font": "Rachana",
       "weight": "bold",
       "genre": "history/period",
-      "effect": "ivory and brass gradient, subtle dimensional outline",
-      "command": "mck title title.txt heritage.png --title-style heritage --profile 1080x1920"
+      "effect": "Warm ivory and brass with a restrained dimensional contour",
+      "command": "mck title title.txt heritage.png --title-style heritage --profile 1080x1920",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "electric",
       "font": "Anek Malayalam",
       "weight": "bold",
       "genre": "action/youth",
-      "effect": "sunset-to-magenta gradient and layered depth",
-      "command": "mck title title.txt electric.png --title-style electric --profile 1080x1920"
+      "effect": "Luminous sunset coral-to-rose face with a fine dark edge",
+      "command": "mck title title.txt electric.png --title-style electric --profile 1080x1920",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "ink",
@@ -1530,57 +1538,70 @@
       "weight": "normal",
       "genre": "personal/drama",
       "effect": "handwritten paper-white, delicate outline",
-      "command": "mck title title.txt ink.png --title-style ink --profile 1080x1920"
+      "command": "mck title title.txt ink.png --title-style ink --profile 1080x1920",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "graphic",
       "font": "Baloo Chettan 2",
       "weight": "bold",
       "genre": "feel-good/comedy",
-      "effect": "bold coral-red graphic title",
-      "command": "mck title title.txt graphic.png --title-style graphic --profile 1080x1920"
+      "effect": "Bold warm coral display lettering with a fine dark edge",
+      "command": "mck title title.txt graphic.png --title-style graphic --profile 1080x1920",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "monsoon",
       "font": "Gayathri",
       "weight": "bold",
       "genre": "nature/travel/documentary",
-      "effect": "Sea-glass teal and restrained dimensional depth",
-      "command": "mck title title.txt new.png --title-style monsoon --profile 720x1280"
+      "effect": "Sea-glass pale jade, subtle dimensional edge",
+      "command": "mck title title.txt new.png --title-style monsoon --profile 720x1280",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "press",
       "font": "Meera",
       "weight": "normal",
       "genre": "editorial/news/nonfiction",
-      "effect": "Flat newsprint ivory with soft shadow",
-      "command": "mck title title.txt new.png --title-style press --profile 720x1280"
+      "effect": "Flat charcoal editorial ink for pale footage",
+      "command": "mck title title.txt new.png --title-style press --profile 720x1280",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Light, quiet footage; add a light backing plate over dark/busy footage."
     },
     {
       "id": "archive",
       "font": "AnjaliOldLipi",
       "weight": "normal",
       "genre": "archival/biography/period",
-      "effect": "Weathered sepia and a fine outline",
-      "command": "mck title title.txt new.png --title-style archive --profile 720x1280"
+      "effect": "Warm archive parchment gradient and fine outline",
+      "command": "mck title title.txt new.png --title-style archive --profile 720x1280",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "brush",
       "font": "Karumbi",
       "weight": "normal",
       "genre": "letters/personal/playful",
-      "effect": "Handwritten vermilion with subtle grain",
-      "command": "mck title title.txt new.png --title-style brush --profile 720x1280"
+      "effect": "Handwritten luminous terracotta ink with a fine dark edge",
+      "command": "mck title title.txt new.png --title-style brush --profile 720x1280",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "kinetic",
       "font": "Nupuram",
       "weight": "bold",
       "genre": "sports/motion/pursuit",
-      "effect": "Condensed slanted heavy type with dual full-glyph registration edges",
+      "effect": "Condensed heavy lettering with restrained teal and coral registration edges",
       "command": "mck title title.txt new.png --title-style kinetic --profile 720x1280",
       "motion_note": "Optional reveal by sliding the intact offset layers together; PNG is static.",
-      "native_variation": "wght=850,wdth=85,slnt=-10,SOFT=0"
+      "native_variation": "wght=850,wdth=85,slnt=-10,SOFT=0",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "etched",
@@ -1590,17 +1611,20 @@
       "effect": "Fine engraved crosshatch and raised contour, fully clipped to the original glyphs",
       "command": "mck title title.txt new.png --title-style etched --profile 720x1280",
       "motion_note": "Optional reveal with a light sweep after compositing; PNG is static.",
-      "native_variation": "wght=700"
+      "native_variation": "wght=700",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "risograph",
       "font": "Malini",
       "weight": "bold",
       "genre": "comedy/graphic print/music",
-      "effect": "Bounded paper strip with navy full-glyph ink, coral registration and controlled dot screen",
+      "effect": "Warm paper strip, navy ink and restrained lower dot screen",
       "command": "mck title title.txt new.png --title-style risograph --profile 720x1280",
       "motion_note": "Optional paper-strip then ink reveal in an editor; PNG is static.",
-      "native_variation": "wght=800,wdth=110,opsz=48"
+      "native_variation": "wght=800,wdth=110,opsz=48",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Self-contained warm paper field; inspect whole art on footage."
     },
     {
       "id": "lumen",
@@ -1609,16 +1633,19 @@
       "genre": "quiet/intimate/monochrome",
       "effect": "Restrained monochrome serif and short asymmetric editorial rules",
       "command": "mck title title.txt new.png --title-style lumen --profile 720x1280",
-      "motion_note": "Optional reveal from rule to text; PNG is static."
+      "motion_note": "Optional reveal from rule to text; PNG is static.",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "rit-ala",
       "font": "RIT Ala",
       "weight": "normal",
       "genre": "personal, lyrical, romance",
-      "effect": "lyric plum ink with fine soft emboss",
+      "effect": "Luminous mauve script with a fine dark edge",
       "command": "mck title title.txt new.png --title-style rit-ala --profile 720x1280",
-      "motion_note": "Static original Unicode title treatment; inspect footage contrast."
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "rit-keram",
@@ -1627,25 +1654,30 @@
       "genre": "folk, adventure, craft",
       "effect": "engraved forest-story contour treatment",
       "command": "mck title title.txt new.png --title-style rit-keram --profile 720x1280",
-      "motion_note": "Static original Unicode title treatment; inspect footage contrast."
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "rit-lasya",
       "font": "RIT Lasya",
       "weight": "normal",
       "genre": "dance, expressive, youth",
-      "effect": "two-colour offset graphic registration",
+      "effect": "Pale warm lettering with a single restrained copper registration edge",
       "command": "mck title title.txt new.png --title-style rit-lasya --profile 720x1280",
-      "motion_note": "Static original Unicode title treatment; inspect footage contrast."
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "rit-indira",
       "font": "RIT Indira",
       "weight": "bold",
       "genre": "editorial, satire, nostalgia",
-      "effect": "printed paper strip with graphic halftone",
+      "effect": "Matte warm paper strip with solid charcoal-green editorial ink and a slim rule",
       "command": "mck title title.txt new.png --title-style rit-indira --profile 720x1280",
-      "motion_note": "Static original Unicode title treatment; inspect footage contrast."
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Self-contained warm paper field; inspect whole art on footage."
     },
     {
       "id": "rit-thaara",
@@ -1654,16 +1686,19 @@
       "genre": "period, literary, contemplative",
       "effect": "quiet silver calligraphy with registration rules",
       "command": "mck title title.txt new.png --title-style rit-thaara --profile 720x1280",
-      "motion_note": "Static original Unicode title treatment; inspect footage contrast."
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "rit-lekha",
       "font": "RIT Lekha",
       "weight": "normal",
       "genre": "documentary, nonfiction, literary",
-      "effect": "flat newspaper editorial ivory, subtle shadow",
+      "effect": "Flat plum-brown newspaper editorial ink for pale footage",
       "command": "mck title title.txt new.png --title-style rit-lekha --profile 720x1280",
-      "motion_note": "Static original Unicode title treatment; inspect footage contrast."
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Light, quiet footage; add a light backing plate over dark/busy footage."
     },
     {
       "id": "rit-ezhuthu",
@@ -1672,16 +1707,19 @@
       "genre": "personal diary, memoir, romance",
       "effect": "handwritten deep-indigo ink, soft edge",
       "command": "mck title title.txt new.png --title-style rit-ezhuthu --profile 720x1280",
-      "motion_note": "Static original Unicode title treatment; inspect footage contrast."
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "rit-kutty",
       "font": "RIT Kutty",
       "weight": "bold",
       "genre": "letters, drama, memoir",
-      "effect": "weathered vermilion thick ink, tactile grain",
+      "effect": "Expressive luminous terracotta handwriting with a restrained edge",
       "command": "mck title title.txt new.png --title-style rit-kutty --profile 720x1280",
-      "motion_note": "Static original Unicode title treatment; inspect footage contrast."
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "rit-sundar",
@@ -1690,7 +1728,8 @@
       "genre": "nature, adventure, epic",
       "effect": "jade gradient, carved dimensional edge",
       "command": "mck title title.txt new.png --title-style rit-sundar --profile 720x1280",
-      "motion_note": "Static original Unicode title treatment; inspect footage contrast."
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "rit-uroob",
@@ -1699,16 +1738,19 @@
       "genre": "industrial, suspense, crime",
       "effect": "cool industrial extruded block lettering",
       "command": "mck title title.txt new.png --title-style rit-uroob --profile 720x1280",
-      "motion_note": "Static original Unicode title treatment; inspect footage contrast."
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "rit-keraleeyam",
       "font": "RIT Keraleeyam",
       "weight": "bold",
       "genre": "period, journalism, heritage",
-      "effect": "warm vintage letterpress with ink grain",
+      "effect": "Warm vintage letterpress with restrained grain",
       "command": "mck title title.txt new.png --title-style rit-keraleeyam --profile 720x1280",
-      "motion_note": "Static original Unicode title treatment; inspect footage contrast."
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     }
   ],
   "workflow": {

@@ -53,6 +53,7 @@
     "native/title.c",
     "native/title-lockup.c",
     "scripts/build-shape.mjs",
+    "scripts/audit-title-quality.py",
     "fonts",
     "browser-fonts",
     "catalog.json",
@@ -83,6 +84,7 @@
     "build:shape": "node scripts/build-shape.mjs",
     "test:shape": "npm run build && node --test tests/shape.integration.mjs tests/glyph-clinic.integration.mjs",
     "test:title": "npm run build && node --test tests/title.integration.mjs",
+    "test:title-quality": "npm run build && node --test tests/title-quality.integration.mjs",
     "test:lockup": "npm run build && node --test tests/title-lockup.integration.mjs tests/lockup-studio.integration.mjs"
   },
   "devDependencies": {
