@@ -260,7 +260,7 @@ certified. Cue overlays were introduced in adapter 0.2.0.
 
 ## Native Glyph Clinic
 
-Adapter 0.3.0 adds one tool (16 total). All preceding 15 schema objects are unchanged.
+Adapter 0.3.0 adds one tool (16 total). The Glyph Clinic addition preserved the prior 15 schemas; the expanded 2.2.0 catalog then adds supported family/title enum choices to relevant existing tools without removing prior options. The generated contract corresponds to the actual integrated tool list.
 
 ```json
 {"tool":"mck_inspect_glyphs","arguments":{"subtitles":"1\n00:00:00,000 --> 00:00:05,000\nA ഠ ൠ സ്ത്രീ ൻ ക്‍ മലയാളം","format":"srt","family":"Dyuthi","weight":"normal","profile":"720x1280"}}
