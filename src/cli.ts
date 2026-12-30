@@ -12,6 +12,7 @@ import {generateAss,VERTICAL_1080,VERTICAL_720} from "./assgen.js";
 import {BROADCAST_PROFILE,REEL_PROFILE,type Profile,type SubtitleFormat} from "./types.js";
 import {typographyNames,typographyStyle,typographyProfile,bundledFontsDirectory,type TypographyName} from "./typography.js";
 import {renderTitle,TITLE_STYLES} from "./title.js";
+import {renderTitleLockup,type TitleLockupInput} from "./title-lockup.js";
 import {breakLines} from "./reflow.js";
 import {checkShapedWidth} from "./shape.js";
 import {MAX_DOCUMENT_BYTES,assertProfileValue} from "./limits.js";
@@ -30,6 +31,7 @@ Usage:
   mck pack <title.txt> <captions.srt|.vtt> <new.zip> <title-style> <caption-style> [profile]
   mck title <text.txt> <new-title.png> [--title-style ember|noir|heritage|electric|graphic|ink|monsoon|press|archive|brush]
                                        [--profile 720x1280|1080x1920]
+  mck lockup <lockup.json> <new-title.png> [720x1280|1080x1920]
   mck compare <input.srt|.vtt> [--profile 720x1280|1080x1920] [--format text|json]
   mck fonts-dir                              # bundled OFL fonts for renderers
   mck ass <in> <new-out.ass> [--profile 1080x1920|720x1280] [--karaoke] [--font NAME]
@@ -136,6 +138,14 @@ async function main(argv:string[]):Promise<number>{
     const {origin}=await startStudio(args.length?Number(args[0]):0);
     console.log(`Malayalam Typography Studio: ${origin} (local only; Ctrl+C to stop)`);
     return 0;
+  }
+  if(command==="lockup"){
+    if(args.length<2||args.length>3||extname(args[1]).toLowerCase()!==".png")throw Error("Use mck lockup <lockup.json> <new-title.png> [720x1280|1080x1920]");
+    const profile=args[2]??"720x1280";
+    if(!["720x1280","1080x1920"].includes(profile))throw Error("Invalid lockup profile");
+    const [w,h]=profile.split("x").map(Number);
+    const result=renderTitleLockup(JSON.parse(readInput(args[0])) as TitleLockupInput,w,h);
+    writeOutput(args[1],result.png);console.log(JSON.stringify(result.receipt,null,2));return 0;
   }
   if(command==="recommend"){
     if(args.length<3||args.length>4||!["title","caption"].includes(args[1]))throw Error("Use mck recommend <input> <title|caption> <mood> [profile]");

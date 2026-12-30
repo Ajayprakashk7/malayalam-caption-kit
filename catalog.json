@@ -684,6 +684,7 @@
     "compare": "mck compare captions.srt --profile 720x1280 --format json",
     "title_input": "UTF-8 plain text, one to three lines; no more than 80 graphemes",
     "title_output": "RGBA transparent PNG, generated off-line; no overwrites",
+    "bilingual_lockup": "mck lockup examples/lockup.json output.png 720x1280 (native only; separate measured primary, translation and optional episode metadata)",
     "validation": "Check actual width, missing/fallback glyphs, and visually inspect every final deliverable. Never claim copied film logos or guaranteed aesthetic match.",
     "recommend": "mck recommend title.txt title history 720x1280",
     "pack": "mck pack title.txt captions.srt output.zip heritage classic 720x1280"
