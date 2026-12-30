@@ -64,6 +64,8 @@
     "mcp/server.mjs",
     "mcp/worker.mjs",
     "mcp/invoke.mjs",
+    "mcp/setup-project.mjs",
+    "mcp/setup-project.test.mjs",
     "mcp/tool-contract.json",
     "mcp/client-templates.json",
     "mcp/export-contract.mjs",

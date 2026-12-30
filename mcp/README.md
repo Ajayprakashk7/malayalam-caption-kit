@@ -170,3 +170,50 @@ included here. See the official
 [MCP HTTP authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization),
 [MCP security guide](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices)
 and [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1) before any deployment.
+
+### One-command project setup and proof
+
+Run from the reviewed engine checkout after building its optional native tools
+and installing the locked MCP adapter. Pass the **project directory** (not your
+home directory). The default prints the exact proposed configuration and runs
+a synthetic native comparison via real stdio; it does not write any config.
+
+```sh
+node mcp/setup-project.mjs --project "/path/to/my-project" --client codex
+node mcp/setup-project.mjs --project "/path/to/my-project" --client codex --write
+```
+
+Supported client IDs: `codex`, `claude`, `gemini`, `antigravity`,
+`opencode-v1`, `opencode-v2`, `copilot`, `cursor`. See
+[host documentation and evidence](../docs/mcp-host-compatibility.md) and
+[additional-client templates](client-templates.json). Choose the documented
+syntax matching the host version. Configurations target the Git workspace root;
+`--write` creates a new file only, never opens or replaces an existing config
+(which might contain credentials). If one already exists, review and merge
+only the printed entry manually. No host trust, global configuration, process
+activation or login is performed.
+
+The JSON receipt distinguishes executable-on-PATH, project config status,
+actual local tool proof, host discovery and host model invocation. The last
+two remain null because the helper intentionally does not run provider hosts
+or model calls. An installed GUI without a CLI on PATH can still have a
+supported configuration; absence on PATH is not a claim of non-installation.
+Follow the printed host-specific verification instructions after opening the
+project and reviewing normal trust/tool permission prompts. Then ask, e.g.,
+"Make a Malayalam history title from these words; compare fonts and return a
+verified transparent PNG using Malayalam Type Studio." The agent should follow
+the [canonical skill](../skills/malayalam-type-studio/SKILL.md) and use the
+existing local renderer, never synthesize a claimed result.
+
+### Structured caption fit blockers
+
+A real native fit failure now returns a stable bounded diagnosis for the model:
+`CAPTION_HORIZONTAL_OVERFLOW` or `CAPTION_GLYPH_COVERAGE`,
+`exact-source-lines` or `ass-reflowed-lines`, measured and available width,
+size, offending cue/line numbers and at most twenty numeric line records.
+No subtitle words are echoed by this diagnostic. Native MCP errors retain
+`isError: true`; the JSON bridge keeps `TOOL_FAILED` and exposes the typed
+`error.fitFailure`; the CLI returns exit 2 with the JSON diagnosis on stderr.
+No artifact was created or original cue changed. Use a different declared
+preset and re-measure, or request approval for a grapheme-safe line break.
+Do not silently change wording, timing or reduce beyond the supported floor.

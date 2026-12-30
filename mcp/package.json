@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test.mjs invoke.test.mjs"
+    "test": "node --test test.mjs invoke.test.mjs setup-project.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.6.0",
