@@ -208,6 +208,60 @@ ffmpeg -i input.mp4 -vf "subtitles=captions.ass:fontsdir=fonts" -c:a copy output
 The package is not a video encoder and does not download/install FFmpeg.
 Check that the required filter is available on your machine.
 
+## Cinematic title cards and AI-readable typography catalog
+
+The original display-title treatments are **separate from spoken captions**:
+mythic bronze, cool thriller, heritage brass, electric action colour,
+handwritten ink, and bold graphic coral. They use real, licensed Malayalam
+fonts with intact conjunct shaping; no movie logos or proprietary fonts
+are included.
+
+![Original cinematic title effects rendered by Pango and Cairo](docs/images/cinematic-title-reference.png)
+
+```bash
+mck title-styles
+mck catalog > typography-catalog.json
+mck title title.txt title.png --title-style ember --profile 1080x1920
+```
+
+Put one to three lines of original UTF-8 Malayalam title text in `title.txt`.
+Output is a transparent, full-frame RGBA PNG that editors can overlay on
+video without a background. The native helper shapes glyphs, checks
+coverage and width before committing the image, then applies layered
+shadow/extrusion, gradient and optional deterministic grain to the intact
+glyph paths. It refuses unsupported glyphs, excessive title length,
+and existing output paths. Build the optional native helpers first
+(`npm run build:shape`); no fonts are installed globally.
+
+| Title style | Font | Suggested use |
+| --- | --- | --- |
+| ember | Dyuthi | mythic, action |
+| noir | Anek Malayalam | thriller |
+| heritage | Rachana | history and period storytelling |
+| electric | Anek Malayalam | action / youth |
+| ink | Chilanka | personal, drama |
+| graphic | Baloo Chettan 2 | feel-good / comedy |
+
+The reusable [machine-readable catalog](catalog.json) contains eight
+font families, 11 selectable caption/title styles, source URLs, licenses,
+file hashes, recommended genres, supported profiles and exact commands.
+An AI agent can fetch or read the JSON, choose a style suitable for a
+scene, run the relevant command and validate the artifact instead of
+guessing a font name. The kit works offline and does not send text to
+an external service.
+
+Design references (not copied): [Lokah title design by Yedhu Murugan](https://www.behance.net/gallery/236273083/LOKAH-CHAPTER-1-CHANDRA-TITLES),
+[Lokah official key art](https://www.behance.net/gallery/234268519/LOKAH-Chapter-One-Chandra-Official-Keyarts),
+[Chatha Pacha title design by Varun VSM](https://www.behance.net/gallery/242626147/Title-Design-for-CHATHA-PACHA),
+and [Sarvam Maya key art](https://www.behance.net/gallery/241177935/Keyarts-for-Sarvam-Maya-%282025%29).
+These informed visual hierarchy, contrast and effects only.
+[MalayalamFontStyle](https://malayalamfontstyle.co.in/) and
+[Malayalam Font Generator](https://malayalamfontgenerator.com/font-styles/)
+offer style browsing and PNG/export ideas. [Malayalam Image Editor](https://www.malayalameditor.com/browse-font)
+currently describes its fonts as legacy ASCII; those fonts are not bundled
+or presumed Unicode/OFL. The catalog only uses verified Unicode fonts
+from their actual upstream maintainers.
+
 ## Vertical ASS
 
 `mck ass` emits burned-in captions for Reels/Shorts: 1080×1920 or

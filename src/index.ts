@@ -8,3 +8,4 @@ export * from "./fix.js";
 export * from "./assgen.js";
 export * from "./shape.js";
 export * from "./typography.js";
+export * from "./title.js";

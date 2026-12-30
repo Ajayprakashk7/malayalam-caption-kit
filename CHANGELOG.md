@@ -30,3 +30,4 @@ Initial Malayalam subtitle QC, reflow and vertical ASS prototype. No registry pu
   integration tests; the core remains zero runtime dependencies.
 - Corrected documentation about conservative fix mode.
 - Five typography presets, four unchanged licensed Malayalam font families, comparison and bounded optional fit gate.
+- Six original display-title effects and transparent PNG exports, eight OFL font families, and machine-readable catalog for agents.

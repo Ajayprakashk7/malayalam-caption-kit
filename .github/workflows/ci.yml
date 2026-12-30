@@ -41,3 +41,4 @@ jobs:
         env:
           MCK_TEST_FONT: Noto Sans Malayalam
       - run: node --test tests/render.integration.mjs
+      - run: node --test tests/title.integration.mjs

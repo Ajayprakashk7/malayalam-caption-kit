@@ -48,7 +48,10 @@
     "scripts/build-shape.mjs",
     "THIRD-PARTY.md",
     "fonts",
-    "docs/images/typography-reference.png"
+    "docs/images/typography-reference.png",
+    "catalog.json",
+    "native/title.c",
+    "docs/images/cinematic-title-reference.png"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -56,7 +59,8 @@
     "test": "npm run build && node --test tests/*.test.mjs",
     "check": "tsc -p tsconfig.json --noEmit",
     "build:shape": "node scripts/build-shape.mjs",
-    "test:shape": "npm run build && node --test tests/shape.integration.mjs"
+    "test:shape": "npm run build && node --test tests/shape.integration.mjs",
+    "test:title": "npm run build && node --test tests/title.integration.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.5",

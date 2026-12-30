@@ -1,6 +1,6 @@
 # Bundled Malayalam fonts
 
-These are **unmodified** font binaries from the Google Fonts repository,
+These are **unmodified** font binaries from the Google Fonts repository and Swathanthra Malayalam Computing upstream repositories,
 distributed under the SIL Open Font License 1.1. Their authors retain
 copyright and all license notices. The filenames of variable fonts have
 been simplified; the binary content is unchanged. No font is installed
@@ -13,6 +13,12 @@ system-wide by this project.
 | [Anek Malayalam](https://github.com/google/fonts/tree/main/ofl/anekmalayalam) / AnekMalayalam-variable.ttf | `1e1538f80afa3852805704081ba8a773e4ff976f` | [Anek OFL](licenses/Anek-OFL.txt) |
 | [Manjari Bold](https://github.com/google/fonts/tree/main/ofl/manjari) / Manjari-Bold.ttf | `b61ab237312fd3e9753cb80ceb090bba8ddf793a` | [Manjari OFL](licenses/Manjari-OFL.txt) |
 | Manjari Regular / Manjari-Regular.ttf | `f91af96ce1928cee89c07f28017a7978bdd7cb20` | [Manjari OFL](licenses/Manjari-OFL.txt) |
+
+| [Dyuthi](https://github.com/smc/Dyuthi) / Dyuthi.ttf | `c26b87e3ef758465dc1a9b2f4e2c4108ab78be47` | [Upstream dual license, OFL option](licenses/Dyuthi-LICENSE.txt) |
+| [Rachana Bold](https://github.com/smc/Rachana) / Rachana-Bold.ttf | `25fb15d6cdfa3e717ebbd952cc3a8690843ed2e9` | [Upstream dual license, OFL option](licenses/Rachana-LICENSE.txt) |
+| Rachana Regular / Rachana-Regular.ttf | `f15a1eeaf2cf5b923c9315cc827574ff1e1f7f20` | [Rachana license](licenses/Rachana-LICENSE.txt) |
+| [Chilanka](https://github.com/google/fonts/tree/main/ofl/chilanka) / Chilanka-Regular.ttf | `a69b0d9e312765843ff4f36d6864afff9efb3bde` | [Chilanka OFL](licenses/Chilanka-OFL.txt) |
+| [Baloo Chettan 2](https://github.com/google/fonts/tree/main/ofl/baloochettan2) / BalooChettan2-variable.ttf | `4b483cc0701374d652a85df9f4af392ad42dde27` | [Baloo OFL](licenses/Baloo-OFL.txt) |
 
 All binaries and full licenses are checked against the upstream Git blob
 identities and [SHA-256 manifest](SHA256SUMS.txt). The optional Pango

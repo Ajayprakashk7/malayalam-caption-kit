@@ -35,10 +35,24 @@ test('bundled OFL fonts and license texts match upstream manifest',()=>{
   const dir=bundledFontsDirectory();
   assert.match(dir,/fonts[/\\]$/);
   const rows=readFileSync(join(dir,'SHA256SUMS.txt'),'utf8').trim().split('\n');
-  assert.equal(rows.length,8);
+  assert.equal(rows.length,17);
   for(const line of rows){
     const [_,hash,path]=line.match(/^([a-f0-9]{64})  (fonts\/[^\r\n]+)$/);
     assert.equal(createHash('sha256').update(readFileSync(join(root,path))).digest('hex'),hash);
   }
-  for(const f of ['Noto-OFL.txt','Anek-OFL.txt','Manjari-OFL.txt'])assert.match(readFileSync(join(dir,'licenses',f),'utf8'),/SIL OPEN FONT LICENSE/i);
+  for(const f of ['Noto-OFL.txt','Anek-OFL.txt','Manjari-OFL.txt','Chilanka-OFL.txt','Dyuthi-LICENSE.txt','Rachana-LICENSE.txt','Baloo-OFL.txt'])assert.match(readFileSync(join(dir,'licenses',f),'utf8'),/SIL Open Font License/i);
+});
+test('AI catalog includes every shipped style; fonts and SHA-256 are consistent',async()=>{
+  const {TITLE_STYLES,BUNDLED_FONTS}=await import('../dist/index.js');
+  const catalog=JSON.parse(readFileSync(join(root,'catalog.json'),'utf8'));
+  assert.equal(catalog.schema_version,1);
+  assert.deepEqual(new Set(catalog.fonts.map(f=>f.family)),new Set(BUNDLED_FONTS));
+  assert.deepEqual(new Set(catalog.caption_styles.map(s=>s.id)),new Set(typographyNames()));
+  assert.deepEqual(new Set(catalog.title_styles.map(s=>s.id)),new Set(Object.keys(TITLE_STYLES)));
+  for(const f of catalog.fonts){
+    assert.equal(f.license,'OFL-1.1');
+    assert.ok(readFileSync(join(root,f.license_file)).length>0);
+    for(const asset of f.files)assert.equal(createHash('sha256').update(readFileSync(join(root,asset.path))).digest('hex'),asset.sha256);
+  }
+  for(const s of catalog.title_styles)assert.equal(s.font,TITLE_STYLES[s.id].font);
 });

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import {constants,openSync,closeSync,fstatSync,readSync,writeFileSync,mkdtempSync,linkSync,rmSync} from "node:fs";
+import {readFileSync,constants,openSync,closeSync,fstatSync,readSync,writeFileSync,mkdtempSync,linkSync,rmSync} from "node:fs";
+import {fileURLToPath} from "node:url";
 import {extname,dirname,join,resolve} from "node:path";
 import {parseSubtitles,writeSubtitles} from "./formats.js";
 import {checkDocument,formatReport} from "./qc.js";
@@ -7,6 +8,7 @@ import {fixDocument} from "./fix.js";
 import {generateAss,VERTICAL_1080,VERTICAL_720} from "./assgen.js";
 import {BROADCAST_PROFILE,REEL_PROFILE,type Profile,type SubtitleFormat} from "./types.js";
 import {typographyNames,typographyStyle,typographyProfile,bundledFontsDirectory,type TypographyName} from "./typography.js";
+import {renderTitle,TITLE_STYLES} from "./title.js";
 import {breakLines} from "./reflow.js";
 import {checkShapedWidth} from "./shape.js";
 import {MAX_DOCUMENT_BYTES,assertProfileValue} from "./limits.js";
@@ -17,6 +19,10 @@ Usage:
   mck fix <in> <new-out> [profile flags] [--allow-lossy]
   mck convert <in> <new-out.srt|.vtt|.ass> [--allow-lossy]
   mck styles                                 # list typography presets
+  mck title-styles                           # list display-title effects
+  mck catalog                                # machine-readable font/style catalog
+  mck title <text.txt> <new-title.png> [--title-style ember|noir|heritage|electric|graphic|ink]
+                                       [--profile 720x1280|1080x1920]
   mck compare <input.srt|.vtt> [--profile 720x1280|1080x1920] [--format text|json]
   mck fonts-dir                              # bundled OFL fonts for renderers
   mck ass <in> <new-out.ass> [--profile 1080x1920|720x1280] [--karaoke] [--font NAME]
@@ -33,11 +39,12 @@ convert requires an output extension). Exit 0 success, 1 QC errors, 2 invalid in
 `;
 const profileFlags=["profile","max-line","max-lines","max-cps","min-gap","min-duration"];
 const verticalFlags=["font-size","margin-x","margin-bottom"];
-const values=new Set([...profileFlags,...verticalFlags,"format","font","weight","typography"]);
+const values=new Set([...profileFlags,...verticalFlags,"format","font","weight","typography","title-style"]);
 const flagSets:Record<string,Set<string>>={
   check:new Set([...profileFlags,"format"]),stats:new Set(profileFlags),
   shape:new Set([...profileFlags,"font","font-size","margin-x","weight","format","typography","reflow"]),
   compare:new Set([...profileFlags,"font-size","margin-x","format"]),
+  title:new Set(["profile","title-style"]),
   fix:new Set([...profileFlags,"allow-lossy","no-split","no-merge"]),
   convert:new Set(["allow-lossy"]),ass:new Set([...profileFlags,...verticalFlags,"karaoke","font","weight","typography","verify-fit","fit","allow-lossy"])
 };
@@ -97,8 +104,8 @@ function readInput(path:string):string{
     return new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks));
   }finally{if(path!=="-")closeSync(fd);}
 }
-function writeOutput(path:string,content:string):void{
-  if(Buffer.byteLength(content,"utf8")>MAX_DOCUMENT_BYTES)throw new Error("Output exceeds 8 MiB");
+function writeOutput(path:string,content:string|Buffer):void{
+  if((typeof content==="string"?Buffer.byteLength(content,"utf8"):content.byteLength)>MAX_DOCUMENT_BYTES)throw new Error("Output exceeds 8 MiB");
   if(path==="-"){process.stdout.write(content);return;}
   // Publish only complete files, exclusively. link() is atomic and fails if
   // the output already exists (including a symlink or original input).
@@ -117,14 +124,26 @@ function main(argv:string[]):number{
   const [command,...args]=argv;
   if(command===undefined||command==="--help"||command==="-h"||command==="help"){console.log(HELP);return 0;}
   if(command==="--version"){if(args.length)throw new Error("Unexpected arguments");console.log(VERSION);return 0;}
-  if(command==="styles"||command==="fonts-dir"){
+  if(command==="styles"||command==="fonts-dir"||command==="catalog"||command==="title-styles"){
     if(args.length)throw new Error("Unexpected arguments");
     if(command==="fonts-dir") console.log(bundledFontsDirectory());
+    else if(command==="catalog") console.log(readFileSync(fileURLToPath(new URL("../catalog.json",import.meta.url)),"utf8").trimEnd());
+    else if(command==="title-styles") for(const [name,s] of Object.entries(TITLE_STYLES))console.log(`${name}: ${s.font} — ${s.effect}`);
     else for(const name of typographyNames()){const s=typographyStyle(name);console.log(`${name}: ${s.font} — ${s.weight}`);}
     return 0;
   }
   if(!flagSets[command])throw new Error("Unknown command: "+command);
   const {files,options}=parseArgs(command,args);
+  if(command==="title"){
+    if(extname(files[1]).toLowerCase()!==".png")throw new Error("Title output must be a new .png file");
+    const res=options.get("profile")??"720x1280";
+    if(res!=="720x1280"&&res!=="1080x1920")throw new Error("Invalid title profile");
+    const [w,h]=String(res).split("x").map(Number);
+    const result=renderTitle(readInput(files[0]),String(options.get("title-style")??"ember"),w,h);
+    writeOutput(files[1],result.png);
+    console.error(`Title ${result.style}: ${w}x${h}, ${result.fontSize}px, transparent PNG; review before use.`);
+    return 0;
+  }
   const lossy=options.has("allow-lossy");
   const doc=parseSubtitles(readInput(files[0]),files[0],lossy);
   if(command==="compare"){
