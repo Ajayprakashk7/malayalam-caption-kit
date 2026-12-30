@@ -8,7 +8,7 @@ const diagnostics=MCKFeedback.create(({enabled,actions})=>{
 el("feedback-opt-in").checked=false;
 el("feedback-opt-in").addEventListener("change",e=>diagnostics.setEnabled(e.target.checked));
 el("feedback-clear").addEventListener("click",()=>diagnostics.clear());
-el("feedback-download").addEventListener("click",()=>{const report=diagnostics.report();if(report)downloadText("type-studio-feedback-summary.json",JSON.stringify({...report,surface:hosted?"public-gallery":"local-studio",engineVersion:"2.1.0"},null,2)+"\n");});
+el("feedback-download").addEventListener("click",()=>{const report=diagnostics.report();if(report)downloadText("type-studio-feedback-summary.json",JSON.stringify({...report,surface:hosted?"public-gallery":"local-studio",engineVersion:"2.2.0"},null,2)+"\n");});
 
 let catalog,token,kind="font",fontFacet="all",searchSeq=0,titleBlob,captionBlob,packBlob,titleRev=0,captionRev=0,packRev=0;
 const aliases=new Map();

@@ -144,7 +144,18 @@
                       "kinetic",
                       "etched",
                       "risograph",
-                      "lumen"
+                      "lumen",
+                      "rit-ala",
+                      "rit-keram",
+                      "rit-lasya",
+                      "rit-indira",
+                      "rit-thaara",
+                      "rit-lekha",
+                      "rit-ezhuthu",
+                      "rit-kutty",
+                      "rit-sundar",
+                      "rit-uroob",
+                      "rit-keraleeyam"
                     ]
                   }
                 },
@@ -319,7 +330,18 @@
               "kinetic",
               "etched",
               "risograph",
-              "lumen"
+              "lumen",
+              "rit-ala",
+              "rit-keram",
+              "rit-lasya",
+              "rit-indira",
+              "rit-thaara",
+              "rit-lekha",
+              "rit-ezhuthu",
+              "rit-kutty",
+              "rit-sundar",
+              "rit-uroob",
+              "rit-keraleeyam"
             ]
           },
           "captionStyle": {
@@ -597,7 +619,20 @@
               "RIT Panmana",
               "RIT TN Joy",
               "Cocolata",
-              "Nupuram Dots"
+              "Nupuram Dots",
+              "RIT Ala",
+              "RIT Keram",
+              "RIT Lasya",
+              "RIT Indira",
+              "RIT Thaara",
+              "RIT Lekha",
+              "RIT Ezhuthu",
+              "RIT Kutty",
+              "RIT Sundar",
+              "RIT Uroob",
+              "RIT Keraleeyam",
+              "RIT Meera New",
+              "RIT Rachana"
             ]
           },
           "weight": {
@@ -876,7 +911,18 @@
               "kinetic",
               "etched",
               "risograph",
-              "lumen"
+              "lumen",
+              "rit-ala",
+              "rit-keram",
+              "rit-lasya",
+              "rit-indira",
+              "rit-thaara",
+              "rit-lekha",
+              "rit-ezhuthu",
+              "rit-kutty",
+              "rit-sundar",
+              "rit-uroob",
+              "rit-keraleeyam"
             ]
           },
           "profile": {

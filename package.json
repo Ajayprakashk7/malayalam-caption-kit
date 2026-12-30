@@ -1,6 +1,6 @@
 {
   "name": "malayalam-caption-kit",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Offline subtitle QC, grapheme-safe reflow and vertical-caption ASS generation for Malayalam (SRT/WebVTT/ASS). Zero runtime dependencies.",
   "type": "module",
   "license": "MIT",
