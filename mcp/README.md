@@ -148,7 +148,17 @@ host-tested or installed integrations. Substitute absolute Node 20+ and
 reviewed server paths; choose only one relevant project/host config. New
 VS Code uses workspace-root `.mcp.json`; the old editor-managed
 `.vscode/mcp.json` form is deprecated in the Local harness. OpenCode V2
-uses `mcp.servers`, not the V1 nesting. Do not copy configurations into
+uses `mcp.servers`, not the V1 nesting. The installed OpenCode 1.2.26
+uses the older project-local `opencode.json` structure:
+
+```json
+{"mcp":{"mck":{"type":"local","command":["/absolute/path/to/node","/absolute/path/to/malayalam-caption-kit/mcp/server.mjs"],"enabled":true}}}
+```
+
+The 1.2.26 CLI reported this local server connected over stdio under a
+network-denied isolated home, including a symlinked install path. This proves
+host discovery/connection, not an LLM invocation. Newer V2 and other templates
+remain documented candidates, not host-tested integrations. Do not copy configurations into
 every AI client, use auto-approve, or install from unpinned packages.
 
 An Ollama model with tool calls still needs an application-side executor;

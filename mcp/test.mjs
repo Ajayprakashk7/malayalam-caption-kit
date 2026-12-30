@@ -4,8 +4,8 @@ import {Client} from "@modelcontextprotocol/client";
 import {StdioClientTransport} from "@modelcontextprotocol/client/stdio";
 import {fileURLToPath} from "node:url";
 import {createHash} from "node:crypto";
-import {existsSync,readFileSync,mkdtempSync,readdirSync,writeFileSync,rmSync} from "node:fs";
-import {join} from "node:path";
+import {existsSync,readFileSync,mkdtempSync,readdirSync,writeFileSync,rmSync,symlinkSync} from "node:fs";
+import {join,dirname} from "node:path";
 import {tmpdir} from "node:os";
 const server=fileURLToPath(new URL("./server.mjs",import.meta.url));
 const native=existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title",import.meta.url)))&&existsSync(fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url)));
@@ -13,6 +13,18 @@ const sample="1\n00:00:00,000 --> 00:00:04,000\nകേരളത്തിന്�
 const context=async(fn)=>{const client=new Client({name:"mck-regression",version:"1.0.0"});const transport=new StdioClientTransport({command:process.execPath,args:[server]});await client.connect(transport);try{await fn(client);}finally{await client.close();}};
 const call=(c,name,args={})=>c.callTool({name,arguments:args});
 const sha=b=>createHash("sha256").update(b).digest("hex");
+test("stdio entry starts when launched through a symlinked installation directory",async()=>{
+  const root=mkdtempSync(join(tmpdir(),"mck-entry-alias-"));
+  const alias=join(root,"alias");
+  const client=new Client({name:"mck-entry-alias-test",version:"1"});
+  try{
+    symlinkSync(dirname(server),alias,process.platform==="win32"?"junction":"dir");
+    const transport=new StdioClientTransport({command:process.execPath,args:[join(alias,"server.mjs")]});
+    await client.connect(transport);
+    assert.equal((await client.listTools()).tools.length,14);
+    assert.equal((await call(client,"mck_capabilities")).structuredContent.transport,"stdio");
+  }finally{await client.close();rmSync(root,{recursive:true,force:true});}
+});
 test("actual MCP stdio handshake and catalog, strict inputs",()=>context(async c=>{
   const {tools}=await c.listTools();assert.equal(tools.length,14);assert.ok(tools.every(t=>t.annotations.readOnlyHint&&t.annotations.openWorldHint===false));
   const actual=tools.map(({name,title,description,inputSchema,annotations})=>({name,title,description,inputSchema,annotations})).sort((a,b)=>a.name.localeCompare(b.name));

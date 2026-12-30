@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio, StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
@@ -187,7 +187,13 @@ export function createServer(){
     ({includeArchive,...args})=>{const r=editorPack(args);if(r.zip.length>zipLimit)throw Error("Editor pack exceeds MCP archive size limit; use local CLI.");const receipt={filename:"editor-handoff.zip",mimeType:"application/zip",bytes:r.zip.length,sha256:sha(r.zip),manifest:r.manifest,archiveIncluded:includeArchive};if(!includeArchive)return output(receipt);return {structuredContent:receipt,content:[{type:"text",text:JSON.stringify(receipt)},{type:"resource",resource:{uri:"mck://editor/"+receipt.sha256+".zip",mimeType:"application/zip",blob:r.zip.toString("base64")}}]};});
   return server;
 }
-if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
+function isDirectEntry(){
+  // Node resolves the ESM import URL through symlinks, while argv keeps the
+  // caller's path. Compare both canonical paths without starting on import.
+  try{return Boolean(process.argv[1])&&realpathSync(fileURLToPath(import.meta.url))===realpathSync(process.argv[1]);}
+  catch{return false;}
+}
+if(isDirectEntry()){
   const handle=serveStdio(createServer,{transport:new StdioServerTransport(process.stdin,process.stdout,{maxBufferSize:256*1024})});
   // EOF or a normal termination of the local server must not orphan a detached
   // renderer. The regular close callback cleans after the child exits; exit is
