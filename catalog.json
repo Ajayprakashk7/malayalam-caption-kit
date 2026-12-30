@@ -727,6 +727,47 @@
         ],
         "scope": "Bounded Malayalam corpus at normal and bold; not universal Unicode coverage or visual quality certification"
       }
+    },
+    {
+      "family": "Nupuram Dots",
+      "related_family": "Nupuram",
+      "release_status": "beta.2",
+      "files": [
+        {
+          "path": "fonts/Nupuram-Dots.ttf",
+          "sha256": "c6827b79b19d6be6056ed11c66f26c5376aeb7c6a386414d2ec5f9f1a921c5ff",
+          "upstream_url": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Dots.zip",
+          "archive_entry": "fonts/Nupuram-Dots/ttf/Nupuram-Dots.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Nupuram-OFL.txt",
+      "license_sha256": "82c63d52a7d840ec57b76890fe3bdd85171eae405f8cd3d7301ff761ae85f8e2",
+      "license_source": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Dots.zip",
+      "license_archive_entry": "OFL.txt",
+      "source": "https://smc.org.in/fonts/nupuram-dots/",
+      "author_source": "https://gitlab.com/smc/fonts/Nupuram",
+      "version": "1.000",
+      "upstream_archive_sha256": "9673624cb4c2f1341d961ccc558bf62692508ad7dde806bef8b0a55428bdb6f7",
+      "weights": [
+        "normal"
+      ],
+      "use": "related beta variant of Nupuram; geometric dotted display and lettering (not a reading/caption recommendation)",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 570,
+            "max_width_px_at_48": 861
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at native normal weight; dotted beta variant for display, not universal Unicode coverage or visual quality certification"
+      }
     }
   ],
   "caption_styles": [

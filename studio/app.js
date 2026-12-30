@@ -78,7 +78,7 @@ async function refreshPublicSource(){
   try{
     const source=await json("./site-source.json");
     const revision=source.sourceCommit?.slice(0,8)||"unknown";
-    status.textContent="Gallery source: "+revision+" · "+source.fonts+" licensed families";
+    status.textContent="Gallery source: "+revision+" · "+source.fonts+" licensed native faces"+(source.relatedVariants?" ("+source.relatedVariants+" related variant)":"");
     try{
       const r=await fetch("https://api.github.com/repos/Ajayprakashk7/malayalam-caption-kit/releases/latest",{signal:AbortSignal.timeout(5000)});
       if(r.ok){const release=await r.json();if(typeof release.tag_name==="string")status.textContent+=" · latest released package "+release.tag_name.slice(0,70);}

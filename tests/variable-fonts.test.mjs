@@ -44,3 +44,13 @@ test('Cocolata uses the exact official ZIP TTF and unmodified OFL notice',()=>{
  assert.deepEqual(f.axes,[{tag:'wght',min:100,default:400,max:900}]);
  assert.equal(f.capabilities.browser_variable_preview,'verified-chromium');
 });
+test('Nupuram Dots is accurately labeled as a related beta static variant, not color or variable',()=>{
+ const f=catalog.fonts.find(x=>x.family==='Nupuram Dots');
+ assert.equal(f.related_family,'Nupuram');assert.equal(f.release_status,'beta.2');assert.equal(f.version,'1.000');assert.deepEqual(f.weights,['normal']);
+ assert.equal(f.upstream_archive_sha256,'9673624cb4c2f1341d961ccc558bf62692508ad7dde806bef8b0a55428bdb6f7');
+ const b=read(f.files[0].path);assert.equal(hash(b),'c6827b79b19d6be6056ed11c66f26c5376aeb7c6a386414d2ec5f9f1a921c5ff');
+ assert.equal(f.files[0].archive_entry,'fonts/Nupuram-Dots/ttf/Nupuram-Dots.ttf');assert.equal(hash(read(f.license_file)),f.license_sha256);assert.equal(f.license_file,'fonts/licenses/Nupuram-OFL.txt');
+ const tables=new Map();for(let i=0;i<b.readUInt16BE(4);i++){const p=12+i*16;tables.set(b.toString('ascii',p,p+4),b.readUInt32BE(p+8));}
+ assert.ok(tables.has('GSUB')&&tables.has('GPOS'));assert.ok(!tables.has('COLR')&&!tables.has('fvar'));assert.equal(b.readUInt16BE(tables.get('OS/2')+4),400);
+ assert.equal(f.coverage.corpus_sha256,hash(read('fonts/coverage-corpus.txt')));
+});

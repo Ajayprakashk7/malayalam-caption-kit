@@ -156,7 +156,7 @@ test('RIT qualified families cover the full bounded corpus in actual native weig
  const doc=parseSubtitles(cue(corpus.join('\n')),'rit-corpus.srt');
  for(const profile of [VERTICAL_720,VERTICAL_1080]){
   const reports=[];
-  for(const [family,weight] of [['RIT Karuna','bold'],['RIT Panmana','normal'],['RIT TN Joy','normal'],['RIT TN Joy','bold'],['Cocolata','normal'],['Cocolata','bold']]){
+  for(const [family,weight] of [['RIT Karuna','bold'],['RIT Panmana','normal'],['RIT TN Joy','normal'],['RIT TN Joy','bold'],['Cocolata','normal'],['Cocolata','bold'],['Nupuram Dots','normal']]){
    const report=checkShapedWidth(doc,profile,family,weight);
    assert.equal(report.fontIntegrity,'verified-bundled');assert.equal(report.lines.length,46);
    assert.equal(report.missingGlyphs,0,family);assert.equal(report.fallbackLines,0,family);

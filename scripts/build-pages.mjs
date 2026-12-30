@@ -76,5 +76,5 @@ writeFileSync(resolve(dest,'index.html'),html);
 writeFileSync(resolve(dest,'.nojekyll'),'');
 const revision=spawnSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8',timeout:3000});
 const sha=revision.status===0&&/^[a-f0-9]{40}\s*$/u.test(revision.stdout)?revision.stdout.trim():null;
-writeFileSync(resolve(dest,'site-source.json'),JSON.stringify({schema_version:1,project:'malayalam-caption-kit',sourceCommit:sha,builtAt:new Date().toISOString(),catalogVersion:catalog.schema_version,fonts:catalog.fonts.length},null,2)+'\n');
+writeFileSync(resolve(dest,'site-source.json'),JSON.stringify({schema_version:1,project:'malayalam-caption-kit',sourceCommit:sha,builtAt:new Date().toISOString(),catalogVersion:catalog.schema_version,fonts:catalog.fonts.length,relatedVariants:catalog.fonts.filter(f=>f.related_family).length},null,2)+'\n');
 console.log('Static Pages build:',dest);
