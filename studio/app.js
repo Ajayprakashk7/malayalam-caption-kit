@@ -418,9 +418,16 @@ function setupCompare(){
   if(hosted){notice("compare-method","Browser width estimate");notice("compare-scope","Estimates width using packaged browser fonts. Glyph coverage, fallback and native horizontal fit are not verified here. Open the local studio for native Pango evidence.");el("compare-run").textContent="Estimate both widths";}
   el("compare-run").addEventListener("click",runComparison);
 }
+const compactGallery=window.matchMedia("(max-width:760px)");
+function syncFacetSearch({reset=false}={}){
+  const hasQuery=!!el("query").value.trim(),panel=el("facet-search");
+  el("facet-search-state").hidden=!hasQuery;
+  if(!compactGallery.matches||hasQuery)panel.open=true;
+  else if(reset)panel.open=false;
+}
 function setGalleryKind(value){
   if(value!==kind)diagnostics.event("filter_"+(value||"all"));
-  kind=value;fontFacet="all";updateFacet();
+  kind=value;fontFacet="all";updateFacet();syncFacetSearch({reset:true});
   el("heritage-reading-guide").hidden=kind!=="title"&&kind!=="";
   for(const b of el("tabs").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.kind===kind));
   el("gallery-scope").textContent=kind==="title"?"Native reference artwork is fixed; live font specimens are not final rendered titles. Choose a style to create your own.":kind==="caption"?"Caption presets have native export tools; inspect actual fit and footage before publishing.":"Live browser specimen is not native fit evidence. Compare typefaces or choose a style to open it in the studio.";
@@ -511,7 +518,8 @@ async function exportPack(){
   try{if(hosted)catalog=await json("./catalog.json");else [catalog,{token}]=await Promise.all([json("./api/catalog"),json("./api/session")]);
     for(const [id,n] of [["font-count",catalog.fonts.filter(f=>!f.related_family).length],["browser-color-count",(catalog.browser_only_fonts??[]).length],["caption-count",catalog.caption_styles.length],["title-count",catalog.title_styles.length]])el(id).textContent=n;
     for(const [id,records] of [["title-style",catalog.title_styles],["caption-style",catalog.caption_styles]])for(const r of records){const o=node("option","",titleName(r.id)+" · "+r.font);o.value=r.id;el(id).append(o);}
-    await loadFilmTitleRefs();await loadFonts();setupCompare();setupFontFacets();updateFacet();
+    await loadFilmTitleRefs();await loadFonts();setupCompare();setupFontFacets();updateFacet();syncFacetSearch({reset:true});
+    compactGallery.addEventListener("change",()=>syncFacetSearch({reset:true}));
     const related=catalog.fonts.filter(f=>f.related_family).length;el("related-count").textContent=related;el("related-label").textContent=related===1?"related variant":"related variants";el("related-inventory").hidden=!related;
     await search();featureFont(0);updateStage();setupHosted();
     el("prev-font").addEventListener("click",()=>featureFont(-1));el("next-font").addEventListener("click",()=>featureFont(1));
@@ -530,7 +538,7 @@ async function exportPack(){
     for(const id of ['title-style','title-text','title-profile'])el(id).addEventListener('input',()=>{resetTitle();resetPack();updateStage();});
     for(const id of ['caption-style','caption-format','caption-text','caption-profile'])el(id).addEventListener('input',()=>{resetCaption();resetPack();updateStage();});
     el("mood").addEventListener("input",()=>{resetTitle();resetCaption();});
-    el("query").addEventListener("input",()=>{el("quick-query").value=el("query").value;search();});el("specimen").addEventListener("input",()=>{for(const sample of el("cards").querySelectorAll('.specimen'))if(sample.dataset.loaded==='true')sample.textContent=el('specimen').value;});
+    el("query").addEventListener("input",()=>{el("quick-query").value=el("query").value;syncFacetSearch();search();});el("specimen").addEventListener("input",()=>{for(const sample of el("cards").querySelectorAll('.specimen'))if(sample.dataset.loaded==='true')sample.textContent=el('specimen').value;});
     el('specimen-size').addEventListener('input',()=>{const size=el('specimen-size').value;el('size-value').value=size;document.documentElement.style.setProperty('--specimen-size',size+'px');});
     for(const b of document.querySelectorAll('.editor-nav button'))b.addEventListener('click',()=>showEditor(b.dataset.mode));
     for(const b of el("tabs").querySelectorAll("button"))b.addEventListener("click",()=>{setGalleryKind(b.dataset.kind);search();});

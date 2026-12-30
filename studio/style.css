@@ -257,3 +257,34 @@ button[aria-pressed=true]:not(.discovery-path){font-weight:700}
  .discovery-paths .discovery-path strong{font-size:18px}
  .discovery-paths .discovery-path span:last-child{font-size:11px}
 }
+
+/* Mobile specimens lead the product. Short task links retain full accessible
+   names; the secondary result-scope search is opt-in rather than duplicating
+   the global quick search. */
+.discovery-path .path-mobile-label{display:none}
+.facet-search{min-width:0}
+.facet-search>summary{display:none}
+.facet-search #query{display:block}
+@media(max-width:760px){
+ .discovery-intro .masthead-copy{order:0}
+ .discovery-intro .discovery-sample{order:1;min-height:0}
+ .discovery-intro .discovery-paths{order:2;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 0}
+ .discovery-paths .discovery-path,.discovery-paths .discovery-path+.discovery-path{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 3px;gap:0;border-top:0;border-left:0}
+ .discovery-paths .discovery-path+.discovery-path{border-left:1px solid var(--line)}
+ .discovery-path .path-no,.discovery-path strong,.discovery-path span:last-child{display:none}
+ .discovery-path .path-mobile-label{display:block;font-size:13px;line-height:1.3;font-weight:700;color:var(--ink);text-align:center}
+ .discovery-intro .poster-word{font-size:clamp(35px,11vw,49px)}
+ .discovery-library .discovery-controls{gap:6px}
+ .facet-search>summary{display:flex;gap:6px;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;border:1px solid var(--control-line);padding:7px 12px;color:var(--ink);font-size:13px;font-weight:650;list-style:none}
+ .facet-search>summary::-webkit-details-marker{display:none}
+ .facet-search>summary::after{content:"+";font-size:19px;font-weight:500;color:var(--violet)}
+ .facet-search[open]>summary::after{content:"−"}
+ .facet-search>summary:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+ .facet-search>summary span{margin-left:auto;font-size:11px;color:var(--violet-dark)}
+ .facet-search[open] #query{margin-top:6px}
+}
+@media(max-width:360px){.discovery-path .path-mobile-label{font-size:12px}.discovery-intro .poster-word{font-size:35px}}
+@media(max-width:360px){
+ header nav{gap:3px 6px}
+ header nav a{font-size:11px;padding:8px 1px}
+}

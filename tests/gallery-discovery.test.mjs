@@ -16,6 +16,12 @@ test('Gallery entry renders discovery controls, explicit native/browser counts a
   assert.match(html,/id="hero-captions"[^>]*data-task="caption"/);
   assert.match(html,/id="font-facets"[^>]*aria-label="Filter typefaces by use"/);
   assert.match(html,/id="related-count"/);
+  assert.match(html,/<details id="facet-search"[^>]*open>/);
+  assert.match(html,/id="facet-search-state"/);
+  assert.ok(html.indexOf('class="masthead-sample discovery-sample"')<html.indexOf('class="discovery-paths"'));
+  assert.match(html,/data-task="font" aria-label="Choose a typeface, compare and get font files"/);
+  assert.match(html,/data-task="title" aria-label="Design a film title"/);
+  assert.match(html,/data-task="caption" aria-label="Style readable captions"/);
   const catalog=loadCatalog();
   const fonts=await(await fetch(origin+'/api/find?kind=font')).json();
   assert.equal(fonts.length,catalog.fonts.length);
