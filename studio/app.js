@@ -26,9 +26,21 @@ function hostedCommands(){
   el("caption-command").textContent="mck ass "+input+" captions.ass --typography "+caption+" --profile "+cp+" --fit";
   el("pack-command").textContent=tp===cp?"mck pack title.txt "+input+" typography-pack.zip "+title+" "+caption+" "+tp:"Choose the same frame in both editors.";
 }
+async function refreshPublicSource(){
+  const status=el("source-freshness");status.hidden=false;
+  try{
+    const source=await json("./site-source.json");
+    const revision=source.sourceCommit?.slice(0,8)||"unknown";
+    status.textContent="Gallery source: "+revision+" · "+source.fonts+" licensed families";
+    try{
+      const r=await fetch("https://api.github.com/repos/Ajayprakashk7/malayalam-caption-kit/releases/latest",{signal:AbortSignal.timeout(5000)});
+      if(r.ok){const release=await r.json();if(typeof release.tag_name==="string")status.textContent+=" · latest released package "+release.tag_name.slice(0,70);}
+    }catch{/* Current gallery source remains visible if GitHub is unavailable. */}
+  }catch{status.textContent="Gallery source revision unavailable";}
+}
 function setupHosted(){
   if(!hosted)return;
-  el("environment-label").textContent="Public gallery";
+  el("environment-label").textContent="Public gallery";void refreshPublicSource();
   el("host-notice").hidden=false;el("empty-stage").querySelector("p").textContent="Native-rendered example. Download your text and use the local production command to render your own.";
   for(const id of ["native-title-actions","native-caption-actions","pack"])el(id).hidden=true;
   for(const id of ["host-title","host-caption","host-pack"])el(id).hidden=false;

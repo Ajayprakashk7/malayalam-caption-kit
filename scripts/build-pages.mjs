@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
 import {cpSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -32,7 +33,10 @@ const html=readFileSync(resolve(root,'studio/index.html'),'utf8')
   .replaceAll('./api/catalog','./catalog.json')
   .replaceAll('./api/find?q=history&amp;kind=title','./catalog.json')
   .replace('<span id="environment-label">Offline</span>','<span id="environment-label">Public gallery</span>')
-  .replace('<meta name="viewport" content="width=device-width,initial-scale=1">','<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A free, open-source Malayalam typography collection with licensed fonts, cinematic title examples and subtitle production tools."><meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'; style-src \'self\'; font-src \'self\'; img-src \'self\' blob:; connect-src \'self\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">');
+  .replace('<meta name="viewport" content="width=device-width,initial-scale=1">','<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A free, open-source Malayalam typography collection with licensed fonts, cinematic title examples and subtitle production tools."><meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'; style-src \'self\'; font-src \'self\'; img-src \'self\' blob:; connect-src \'self\' https://api.github.com; object-src \'none\'; base-uri \'none\'; form-action \'none\'">');
 writeFileSync(resolve(dest,'index.html'),html);
 writeFileSync(resolve(dest,'.nojekyll'),'');
+const revision=spawnSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8',timeout:3000});
+const sha=revision.status===0&&/^[a-f0-9]{40}\s*$/u.test(revision.stdout)?revision.stdout.trim():null;
+writeFileSync(resolve(dest,'site-source.json'),JSON.stringify({schema_version:1,project:'malayalam-caption-kit',sourceCommit:sha,builtAt:new Date().toISOString(),catalogVersion:catalog.schema_version,fonts:catalog.fonts.length},null,2)+'\n');
 console.log('Static Pages build:',dest);
