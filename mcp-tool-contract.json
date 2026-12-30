@@ -28,6 +28,173 @@
       }
     },
     {
+      "name": "mck_build_editor_pack",
+      "title": "Build portable video editor handoff",
+      "description": "Generate editable UTF-8 SRT preserving exact millisecond cues, transparent native title PNG, verified original font files and licenses, placement and style recipes, and checksummed ZIP. Suitable for documented manual CapCut SRT/PNG imports where available, not a native CapCut project or certified editor rendering. Optional archive resource may contain submitted source text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "legacy"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "ember",
+                      "noir",
+                      "heritage",
+                      "electric",
+                      "graphic",
+                      "ink",
+                      "monsoon",
+                      "press",
+                      "archive",
+                      "brush"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text",
+                  "style"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "lockup"
+                  },
+                  "lockup": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "translation": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "metadata": {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "theme": {
+                        "type": "string",
+                        "enum": [
+                          "monsoon",
+                          "heritage",
+                          "noir"
+                        ]
+                      },
+                      "layout": {
+                        "type": "string",
+                        "enum": [
+                          "center",
+                          "lower-left"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "translation"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "kind",
+                  "lockup"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "captions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "format": {
+            "default": "srt",
+            "type": "string",
+            "enum": [
+              "srt",
+              "vtt"
+            ]
+          },
+          "captionStyle": {
+            "type": "string",
+            "enum": [
+              "classic",
+              "cinema",
+              "modern",
+              "editorial",
+              "high-contrast",
+              "documentary",
+              "classic-text",
+              "traditional"
+            ]
+          },
+          "profile": {
+            "default": "720x1280",
+            "type": "string",
+            "enum": [
+              "720x1280",
+              "1080x1920"
+            ]
+          },
+          "titleStartMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400000
+          },
+          "titleEndMs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400000
+          },
+          "includeAss": {
+            "default": false,
+            "type": "boolean"
+          },
+          "includeArchive": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "captions",
+          "captionStyle"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "mck_build_production_pack",
       "title": "Build a verified editor asset pack",
       "description": "Generate a real title PNG and measured ASS in one ZIP including exact font binaries, licenses and manifest. Default returns receipt only; set includeArchive=true for an embedded binary ZIP resource if the MCP client supports it. No arbitrary destination path.",
@@ -301,6 +468,89 @@
       }
     },
     {
+      "name": "mck_plan_typography",
+      "title": "Plan a stateless typography recipe",
+      "description": "Choose an exact native role/style or font for measurement, or browser-preview family with declared axis values. Outputs a versioned recipe and catalog/font/license digests, never text or a new render/fit claim.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "native",
+              "browser-preview"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "title",
+              "caption"
+            ]
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "style": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "weight": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "bold"
+            ]
+          },
+          "profile": {
+            "default": "720x1280",
+            "type": "string",
+            "enum": [
+              "720x1280",
+              "1080x1920"
+            ]
+          },
+          "axes": {
+            "default": [],
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tag": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9]{4}$"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "tag",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "target",
+          "role"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "mck_query_database",
       "title": "Query normalized typography database",
       "description": "Apply structured AND filters by exact family, declared license, weight, intended use, genre and free text. Each row includes provenance and bounded prior-corpus evidence; prior evidence is not a measurement of new text.",
@@ -464,6 +714,67 @@
         "required": [
           "text",
           "style"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mck_render_title_lockup",
+      "title": "Render bilingual title with measured hierarchy",
+      "description": "Create a transparent native Malayalam title, Latin-script translation and optional episode label, with distinct role sizes, center or lower-left composition, and measured alpha bounds. No footage overlay or final contrast guarantee.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "translation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "metadata": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "theme": {
+            "default": "monsoon",
+            "type": "string",
+            "enum": [
+              "monsoon",
+              "heritage",
+              "noir"
+            ]
+          },
+          "layout": {
+            "default": "center",
+            "type": "string",
+            "enum": [
+              "center",
+              "lower-left"
+            ]
+          },
+          "profile": {
+            "default": "720x1280",
+            "type": "string",
+            "enum": [
+              "720x1280",
+              "1080x1920"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "translation"
         ],
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false
