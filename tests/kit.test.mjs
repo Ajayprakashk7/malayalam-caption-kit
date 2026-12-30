@@ -220,10 +220,64 @@ test("QC: empty-cue checks visible WebVTT text without changing the source", () 
   }
 });
 
+test("QC: SRT empty cues require recognizable formatting, not arbitrary angles", () => {
+  for (const [text, empty] of [
+    ["<b><i> \t</i></b>", true],
+    ['<FONT color="#ffcc00" face="Manjari"> </FONT >', true],
+    ["<font color=red> </font>", true],
+    ["<u>", true],
+    ["<s></s>", true],
+    ["<മഴ>", false],
+    ["<3>", false],
+    ["<unknown></unknown>", false],
+    ["< i>", false],
+    ["<i broken>", false],
+    ["<font color=>", false],
+    ['<font color="unterminated>', false],
+    ["<i>മഴ</i>", false],
+    ["&nbsp;", false],
+  ]) {
+    const input = parseSubtitles(`1\n00:00:00,000 --> 00:00:01,000\n${text}\n`, "sample.srt");
+    const before = structuredClone(input);
+    const issues = checkDocument(input).issues.filter(i => i.rule === "empty-cue");
+    assert.deepEqual(issues.map(i => [i.cue, i.severity]), empty ? [[1, "error"]] : [], text);
+    assert.deepEqual(input, before);
+  }
+});
+
+test("QC: WebVTT visibility uses the single-decoded text without reinterpreting escaped markup", () => {
+  for (const [text, empty] of [
+    ["<c.red></c>", true],
+    ["<00:00.500>", true],
+    ["<i>&nbsp;&#32;&#x20;&lrm;&rlm;</i>", true],
+    ["&lt;i&gt;&lt;/i&gt;", false],
+    ["&amp;nbsp;", false],
+    ["&unknown;", false],
+    ["&#0;", false],
+  ]) {
+    const input = parseSubtitles(`WEBVTT\n\n00:00.000 --> 00:01.000\n${text}\n`, "sample.vtt");
+    const before = structuredClone(input);
+    const report = checkDocument(input);
+    const issues = report.issues.filter(i => i.rule === "empty-cue");
+    assert.deepEqual(issues.map(i => [i.cue, i.severity]), empty ? [[1, "error"]] : [], text);
+    if (text === "&#0;") assert.ok(report.issues.some(i => i.rule === "broken-unicode"));
+    assert.deepEqual(input, before);
+  }
+});
+
 test("QC: angle brackets in ASS dialogue are literal text", () => {
   const ass = "[Events]\nFormat: Start, End, Text\nDialogue: 0:00:00.00,0:00:01.00,<മഴ>\n";
   const report = checkDocument(parseSubtitles(ass, "sample.ass"));
   assert.ok(!report.issues.some(i => i.rule === "empty-cue"));
+});
+
+test("QC: ASS override-only cues are empty, literal bracketed dialogue survives", () => {
+  for (const [text, empty] of [["{\\i1}{\\i0}", true], ["{\\i1}<മഴ>{\\i0}", false]]) {
+    const input = parseSubtitles(`[Events]\nFormat: Start, End, Text\nDialogue: 0:00:00.00,0:00:01.00,${text}\n`, "sample.ass");
+    const before = JSON.stringify(input);
+    assert.equal(checkDocument(input).issues.some(i => i.rule === "empty-cue"), empty);
+    assert.equal(JSON.stringify(input), before);
+  }
 });
 
 test("QC: clean document passes", () => {
