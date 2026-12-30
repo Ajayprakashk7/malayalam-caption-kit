@@ -74,3 +74,5 @@ For any future network service: separate read-only public catalog from authentic
 ## Acceptance evidence
 
 The automated SDK client tests initialize a real subprocess, list tools, call strict validation and catalog search, reject malformed/path-shaped input, render a real PNG and check its dimensions/hash, make measured ASS and verify ZIP signatures/hash. Native tests skip with an explicit reason if helpers are missing.
+
+The machine-readable [tool contract](tool-contract.json) is exported from the actual MCP server's tools/list response and checked during SDK tests. If changing a tool, review compatibility, bump the adapter version when appropriate, and regenerate the contract into a new file before replacing it.

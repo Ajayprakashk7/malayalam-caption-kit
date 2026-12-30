@@ -4,7 +4,7 @@ import {Client} from "@modelcontextprotocol/client";
 import {StdioClientTransport} from "@modelcontextprotocol/client/stdio";
 import {fileURLToPath} from "node:url";
 import {createHash} from "node:crypto";
-import {existsSync} from "node:fs";
+import {existsSync,readFileSync} from "node:fs";
 const server=fileURLToPath(new URL("./server.mjs",import.meta.url));
 const native=existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title",import.meta.url)))&&existsSync(fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url)));
 const sample="1\n00:00:00,000 --> 00:00:04,000\nകേരളത്തിന്റെ കഥകൾ";
@@ -13,6 +13,8 @@ const call=(c,name,args={})=>c.callTool({name,arguments:args});
 const sha=b=>createHash("sha256").update(b).digest("hex");
 test("actual MCP stdio handshake and catalog, strict inputs",()=>context(async c=>{
   const {tools}=await c.listTools();assert.equal(tools.length,10);assert.ok(tools.every(t=>t.annotations.readOnlyHint&&t.annotations.openWorldHint===false));
+  const actual=tools.map(({name,title,description,inputSchema,annotations})=>({name,title,description,inputSchema,annotations})).sort((a,b)=>a.name.localeCompare(b.name));
+  const contract=JSON.parse(readFileSync(new URL("./tool-contract.json",import.meta.url),"utf8"));assert.deepEqual(actual,contract.tools,"MCP contract changed without regenerating the versioned snapshot");
   const caps=await call(c,"mck_capabilities");assert.equal(caps.structuredContent.network,false);
   const r=await call(c,"mck_search_catalog",{query:"history",kind:"title",limit:1});assert.equal(r.structuredContent.matches[0].record.id,"heritage");
   const all=await call(c,"mck_search_catalog",{limit:1});assert.equal(all.structuredContent.nextOffset,1);

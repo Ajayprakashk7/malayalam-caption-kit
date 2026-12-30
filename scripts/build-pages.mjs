@@ -26,6 +26,7 @@ for(const f of catalog.fonts){
   copy(f.license_file);
 }
 for(const file of ['catalog.json','LICENSE','THIRD-PARTY.md','fonts/SHA256SUMS.txt','fonts/README.md','fonts/coverage-corpus.txt'])copy(file);
+copy('mcp/tool-contract.json','mcp-tool-contract.json');
 copy('studio/app.js','app.js');copy('studio/style.css','style.css');
 copy('docs/images/cinematic-title-reference.png','preview.png');
 const html=readFileSync(resolve(root,'studio/index.html'),'utf8')
