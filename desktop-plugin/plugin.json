@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "malayalam-caption-kit",
+  "version": "0.1.0",
+  "description": "Licensed Malayalam typography discovery, measured caption checks, transparent titles and editor assets from a local offline engine.",
+  "author": {"name": "Ajay Prakash", "url": "https://ajayprakash.dev"},
+  "homepage": "https://ajayprakashk7.github.io/malayalam-caption-kit/",
+  "repository": "https://github.com/Ajayprakashk7/malayalam-caption-kit",
+  "license": "MIT",
+  "keywords": ["malayalam", "typography", "captions", "subtitles", "mcp"],
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Malayalam Caption Kit",
+        "shortDescription": "Malayalam typography and caption production tools",
+        "longDescription": "Explore licensed Malayalam type, measure supplied text locally, check subtitle timing and generate native title and subtitle assets when optional render helpers are available.",
+        "developerName": "Ajay Prakash",
+        "category": "Productivity",
+        "capabilities": ["Read"],
+        "websiteURL": "https://ajayprakashk7.github.io/malayalam-caption-kit/"
+      }
+    }
+  }
+}

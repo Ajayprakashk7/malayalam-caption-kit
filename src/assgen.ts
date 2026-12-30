@@ -4,6 +4,7 @@ import { defaultAssStyle, plainToAssText, writeAss } from "./formats.js";
 import { visibleGraphemeCount } from "./grapheme.js";
 import { breakLines } from "./reflow.js";
 import { assTiming } from "./time.js";
+import {typographyStyle,typographyProfile,type FontWeight,type TypographyName} from "./typography.js";
 import { assertCueCount, assertTextBounds, assertProfileValue } from "./limits.js";
 
 export interface VerticalProfile {
@@ -47,6 +48,10 @@ export interface AssOptions {
   profile?: VerticalProfile;
   /** Font stack head. Malayalam needs a font with conjunct shaping. */
   font?: string;
+  typography?: TypographyName;
+  weight?: FontWeight;
+  /** If true the caller already resolved preset size and margins. */
+  resolvedProfile?: boolean;
   /** Word-by-word karaoke (\k) timing estimated from cue timing. */
   karaoke?: boolean;
   reflowProfile?: Profile;
@@ -98,7 +103,11 @@ export function generateAss(doc: SubtitleDocument, options: AssOptions = {}): st
   const metadata=doc.format==="ass" || !!doc.vttBlocks?.length || (doc.vttHeader!==undefined && doc.vttHeader!=="WEBVTT") ||
     doc.cues.some(c=>c.settings||c.style||c.identifier||c.name||c.ass?.rawText);
   if(metadata && !options.allowLossy) throw new Error("Vertical styling would replace source metadata; use --allow-lossy after review");
-  const profile = options.profile ?? VERTICAL_1080;
+  const typography=typographyStyle(options.typography??"classic");
+  const weight=options.weight??typography.weight;
+  if(weight!=="normal"&&weight!=="bold") throw new Error("Invalid font weight");
+  const base=options.profile??VERTICAL_1080;
+  const profile=options.resolvedProfile?base:typographyProfile(options.typography??"classic",base);
   for(const [key,v] of Object.entries(profile)) {
     if(key==="name") continue;
     assertProfileValue(v as number,key,["playResX","playResY","fontSize"].includes(key)?1:0,8192);
@@ -110,7 +119,8 @@ export function generateAss(doc: SubtitleDocument, options: AssOptions = {}): st
      profile.fontSize+padding>=profile.playResY-profile.marginV) throw new Error("Font size and margins leave insufficient caption space");
   const reflow = options.reflowProfile ?? REEL_PROFILE;
   const style = defaultAssStyle({
-    Fontname: options.font ?? "Noto Sans Malayalam",
+    Fontname: options.font ?? typography.font,
+    Bold: weight==="bold"?"-1":"0",
     Fontsize: String(profile.fontSize),
     Outline: String(profile.outline),
     Shadow: String(profile.shadow),
@@ -119,8 +129,8 @@ export function generateAss(doc: SubtitleDocument, options: AssOptions = {}): st
     MarginV: String(profile.marginV),
     Alignment: "2",
     // Karaoke sweep colour (secondary) vs sung colour (primary).
-    PrimaryColour: "&H00FFFFFF",
-    SecondaryColour: "&H00606060",
+    PrimaryColour: typography.primary,
+    SecondaryColour: typography.secondary,
   });
 
   const cues: Cue[] = doc.cues.map((cue) => {

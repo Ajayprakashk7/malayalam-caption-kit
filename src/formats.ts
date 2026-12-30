@@ -159,7 +159,7 @@ export function assTextToPlain(raw: string): string {
 
 export function plainToAssText(text: string): string {
   assertTextBounds(text);
-  if (/[\\{}<>]|&(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);/u.test(text)) throw new Error("ASS plain text contains markup or literal escape characters; review manually");
+  if (/[\\{}<>]|&(?:[A-Za-z][A-Za-z0-9]*|#\d+|#[xX][0-9a-fA-F]+);/u.test(text)) throw new Error("ASS plain text contains markup or literal escape characters; review manually");
   return text.replace(/\n/g, "\\N");
 }
 
@@ -346,7 +346,7 @@ export function writeSubtitles(doc: SubtitleDocument, format: SubtitleFormat,all
     if(hasMetadata && !allowLossy) throw new Error("Conversion would lose formatting/metadata; use --allow-lossy after review");
     // Don't reinterpret a VTT voice as an ASS style. Preserve only wording and timing.
     doc={format,cues:source.map(c=>({index:c.index,startMs:c.startMs,endMs:c.endMs,text:c.text}))};
-    if(doc.cues.some(c=>/[<>]|&(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);/u.test(c.text))) throw new Error("Markup/entity conversion unsupported; remove markup manually");
+    if(doc.cues.some(c=>/[<>]|&(?:[A-Za-z][A-Za-z0-9]*|#\d+|#[xX][0-9a-fA-F]+);/u.test(c.text))) throw new Error("Markup/entity conversion unsupported; remove markup manually");
   }
   if (format === "vtt") return writeVtt(doc);
   if (format === "ass") return writeAss(doc,allowLossy);

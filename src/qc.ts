@@ -29,6 +29,54 @@ export interface QcReport {
   profile: Profile;
 }
 
+const VTT_REFERENCES: Record<string, string> = {
+  "&amp;": "&",
+  "&nbsp;": "\u00a0",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&apos;": "'",
+  "&copy;": "©",
+  "&reg;": "®",
+  "&lrm;": "\u200e",
+  "&rlm;": "\u200f",
+};
+
+// HTML numeric-reference correction table for the Windows-1252 range.
+const NUMERIC_REPLACEMENTS: Record<number, number> = {
+  0x80:0x20ac, 0x82:0x201a, 0x83:0x0192, 0x84:0x201e, 0x85:0x2026,
+  0x86:0x2020, 0x87:0x2021, 0x88:0x02c6, 0x89:0x2030, 0x8a:0x0160,
+  0x8b:0x2039, 0x8c:0x0152, 0x8e:0x017d, 0x91:0x2018, 0x92:0x2019,
+  0x93:0x201c, 0x94:0x201d, 0x95:0x2022, 0x96:0x2013, 0x97:0x2014,
+  0x98:0x02dc, 0x99:0x2122, 0x9a:0x0161, 0x9b:0x203a, 0x9c:0x0153,
+  0x9e:0x017e, 0x9f:0x0178,
+};
+
+/** Bounded QC subset: semicolon-terminated named references above and numeric
+ * references. Never recursively decode or treat the result as markup. */
+function decodeVttReferences(text: string): string {
+  return text.replace(/&(?:amp|nbsp|lt|gt|quot|apos|copy|reg|lrm|rlm|#[0-9]+|#[xX][0-9a-fA-F]+);/gu, ref => {
+    if (!ref.startsWith("&#")) return VTT_REFERENCES[ref];
+    const hex = ref[2].toLowerCase() === "x";
+    const n = Number.parseInt(ref.slice(hex ? 3 : 2, -1), hex ? 16 : 10);
+    if (!Number.isInteger(n) || n === 0 || n > 0x10ffff || (n >= 0xd800 && n <= 0xdfff)) return "\ufffd";
+    return String.fromCodePoint(NUMERIC_REPLACEMENTS[n] ?? n);
+  });
+}
+
+/** Reports never emit terminal control characters or bidi override/isolate
+ * controls from measured cue excerpts. ZWJ/ZWNJ retain Malayalam shaping. */
+function diagnosticText(text: string): string {
+  return text.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu,
+    ch => "\\u" + ch.codePointAt(0)!.toString(16).padStart(4, "0"));
+}
+
+/** Encode punctuation in untrusted table cells as character references.
+ * CommonMark decodes these into text, not syntax or raw HTML. */
+function markdownCell(text: string): string {
+  return diagnosticText(text).replace(/[!-/:-@\[-`{-~]/gu, ch => "&#" + ch.charCodeAt(0) + ";");
+}
+
 export function readingSpeed(cue: Cue): number {
   const seconds = (cue.endMs - cue.startMs) / 1000;
   if (seconds <= 0) return Number.POSITIVE_INFINITY;
@@ -56,23 +104,26 @@ export function checkDocument(
   doc.cues.forEach((cue, idx) => {
     const n = idx + 1;
     assertTextBounds(cue.text);
-    // Strip common cue markup only for measurement and script/spacing detection.
-    const plain=cue.text.replace(/<[^<>]*>/gu,"");
+    // Strip markup before decoding so escaped tags remain visible text.
+    const stripped = cue.text.replace(/<[^<>]*>/gu, "");
+    const plain = doc.format === "vtt"
+      ? decodeVttReferences(stripped).replace(/[\u200e\u200f]/gu, "")
+      : stripped;
     const duration = cue.endMs - cue.startMs;
     const lines = plain.split("\n");
 
     if (!cue.text.trim()) {
       add(n, "empty-cue", "error", "Cue has no text.", "Remove the cue or add the missing line.");
     }
-    if (hasReplacementChar(cue.text)) {
+    if (hasReplacementChar(cue.text) || hasReplacementChar(plain)) {
       add(n, "broken-unicode", "error",
-        "Text contains U+FFFD replacement characters — the source encoding was damaged.",
+        "Text contains U+FFFD replacement characters — check source encoding or invalid character references.",
         "Re-export the source as UTF-8; the original characters cannot be recovered from this file.");
     }
     for (const line of lines) {
       if (line.split(/[ \t]+/u).some(startsWithOrphanSign)) {
         add(n, "orphaned-sign", "error",
-          `Line starts with an orphaned vowel sign/virama: "${line.slice(0, 24)}…" — a grapheme cluster was split.`,
+          `Line starts with an orphaned vowel sign/virama: "${diagnosticText(line.slice(0, 24))}…" — a grapheme cluster was split.`,
           "Correct the broken source cluster manually; the tool cannot infer missing letters.");
         break;
       }
@@ -112,7 +163,7 @@ export function checkDocument(
       const width = graphemeCount(line);
       if (width > profile.maxGraphemesPerLine) {
         add(n, "line-too-long", "warning",
-          `Line is ${width} graphemes (maximum ${profile.maxGraphemesPerLine}): "${line.slice(0, 40)}…"`,
+          `Line is ${width} graphemes (maximum ${profile.maxGraphemesPerLine}): "${diagnosticText(line.slice(0, 40))}…"`,
           "Reflow grapheme-safely; never split a conjunct or chillu.");
         break;
       }
@@ -149,7 +200,7 @@ export function formatReport(report: QcReport, format: "text" | "json" | "markdo
   const { summary, issues, cueCount } = report;
   if (format === "markdown") {
     const rows = issues.map(
-      (i) => `| ${i.cue} | ${i.severity} | ${i.rule} | ${i.message.replace(/\|/g, "\\|")} | ${i.fix.replace(/\|/g, "\\|")} |`,
+      (i) => `| ${i.cue} | ${i.severity} | ${i.rule} | ${markdownCell(i.message)} | ${markdownCell(i.fix)} |`,
     );
     return [
       `# Caption QC report`,

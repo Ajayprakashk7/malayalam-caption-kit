@@ -1,0 +1,1028 @@
+{
+  "schema_version": 1,
+  "product": "malayalam-caption-kit",
+  "encoding": "Unicode Malayalam",
+  "offline": true,
+  "profiles": [
+    "720x1280",
+    "1080x1920"
+  ],
+  "fonts": [
+    {
+      "family": "Noto Sans Malayalam",
+      "files": [
+        {
+          "path": "fonts/NotoSansMalayalam-variable.ttf",
+          "sha256": "312e0e7c3cc15fa09eb42a8f749eeb246b593ed420e3c81aafe8d910c3a6fb56"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Noto-OFL.txt",
+      "license_sha256": "1df18163a0bf60f02131401ba1609df90051f40c4047684dda1c8a2e9586f7f2",
+      "source": "https://github.com/google/fonts/tree/main/ofl/notosansmalayalam",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "clean captions"
+    },
+    {
+      "family": "Noto Serif Malayalam",
+      "files": [
+        {
+          "path": "fonts/NotoSerifMalayalam-variable.ttf",
+          "sha256": "eed354cadb35992df6e8b32fdb7edb399989b165f0f25e7a921009683db26e8e"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Noto-OFL.txt",
+      "license_sha256": "1df18163a0bf60f02131401ba1609df90051f40c4047684dda1c8a2e9586f7f2",
+      "source": "https://github.com/google/fonts/tree/main/ofl/notoserifmalayalam",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "cinema captions"
+    },
+    {
+      "family": "Anek Malayalam",
+      "files": [
+        {
+          "path": "fonts/AnekMalayalam-variable.ttf",
+          "sha256": "319ccd3dc61afce2a5f2e5f3ce16f555c1f385390e80d12af7b9d017dd4993fe"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Anek-OFL.txt",
+      "license_sha256": "de62be758bba267e653a5f457dfebb4680957e2c343eb3e7de15aff4746bed05",
+      "source": "https://github.com/google/fonts/tree/main/ofl/anekmalayalam",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "captions and display",
+      "author_source": "https://github.com/EkType/Anek"
+    },
+    {
+      "family": "Manjari",
+      "files": [
+        {
+          "path": "fonts/Manjari-Regular.ttf",
+          "sha256": "16460924696bfea2a2f71b4201d8786867c6413b548ecbd22bc6bfe55be90f95"
+        },
+        {
+          "path": "fonts/Manjari-Bold.ttf",
+          "sha256": "f19fef695b28e5448ae87451dfbab426676cadf4b59340558a157c0071b69d26"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Manjari-OFL.txt",
+      "license_sha256": "2e144823e28b854ff5e1d41db9a2180fdb1d8e44a71c2ae4fca5c4b2a5adde4c",
+      "source": "https://github.com/smc/manjari",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "editorial captions"
+    },
+    {
+      "family": "Dyuthi",
+      "files": [
+        {
+          "path": "fonts/Dyuthi.ttf",
+          "sha256": "9ae2b8bf5a873eb8fc8a37f98bd340c2b3b7375f743a1bd736a3295a0688dd50"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Dyuthi-LICENSE.txt",
+      "license_sha256": "3c039a91d61ba6b48397d0c1b1af9306686c79cfd0bd0735089b8499955a3e30",
+      "source": "https://github.com/smc/Dyuthi",
+      "weights": [
+        "normal"
+      ],
+      "use": "heavy display lettering",
+      "license_options": "OFL-1.1 or GPL-3.0-or-later with font exception; this distribution selects OFL-1.1"
+    },
+    {
+      "family": "Rachana",
+      "files": [
+        {
+          "path": "fonts/Rachana-Regular.ttf",
+          "sha256": "b20cde573e9a5cba55492915156f715bd75cff9897fd50d220fbc8d52256e90b"
+        },
+        {
+          "path": "fonts/Rachana-Bold.ttf",
+          "sha256": "b4ec5fae2950825a6f807afdd05edf3dd4aaf6519e4641e21c8567cbf1ede7b8"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Rachana-LICENSE.txt",
+      "license_sha256": "8454343e7d16a7b4ee5ddc594ee67761531a4ca84cb47cf2a8196223b3d568ac",
+      "source": "https://github.com/smc/Rachana",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "traditional Malayalam display and text",
+      "license_options": "OFL-1.1 or GPL-3.0-or-later with font exception; this distribution selects OFL-1.1"
+    },
+    {
+      "family": "Chilanka",
+      "files": [
+        {
+          "path": "fonts/Chilanka-Regular.ttf",
+          "sha256": "c6ce47d1a8d387310469c8e355351ff2bd4106030c2a45f1cef0c93215075ed7"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Chilanka-OFL.txt",
+      "license_sha256": "f7516c3dde20383922ee27750d432cc2b95b4ba275204d374b7305ef95ed2d14",
+      "source": "https://github.com/smc/Chilanka",
+      "weights": [
+        "normal"
+      ],
+      "use": "handwritten display"
+    },
+    {
+      "family": "Baloo Chettan 2",
+      "files": [
+        {
+          "path": "fonts/BalooChettan2-variable.ttf",
+          "sha256": "8f0de4f81b40d314a129c55a3a9e58411868ca9a452edb57537488853f46db86"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Baloo-OFL.txt",
+      "license_sha256": "ad09b05dc8bc678c9daf7c4c5f7ef1f55e5726127f4330b2e98e40b9dffcb860",
+      "source": "https://github.com/google/fonts/tree/main/ofl/baloochettan2",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "bold and playful display"
+    },
+    {
+      "family": "Gayathri",
+      "files": [
+        {
+          "path": "fonts/Gayathri-Regular.ttf",
+          "sha256": "8cceba10b46122cda9f1ddcd91e081b95684ee6306d62fd1135e4acf06940261",
+          "upstream_url": "https://smc.org.in/downloads/fonts/gayathri/Gayathri-Regular.ttf"
+        },
+        {
+          "path": "fonts/Gayathri-Bold.ttf",
+          "sha256": "5b73aa43b47d276a5e0e92ac531899786269f695d20afb0ba3f7d0bc7ad8248e",
+          "upstream_url": "https://smc.org.in/downloads/fonts/gayathri/Gayathri-Bold.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Gayathri-OFL.txt",
+      "license_sha256": "172bec6611d75ccd36330ec1e6e24c728bb3151c486d7dfdff904ce517ae648b",
+      "license_source": "https://smc.org.in/downloads/fonts/gayathri/gayathri.zip",
+      "source": "https://smc.org.in/fonts/gayathri/",
+      "author_source": "https://gitlab.com/smc/fonts/gayathri",
+      "version": "1.300",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "clean Malayalam display and headline",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 486,
+            "max_width_px_at_48": 732
+          },
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 501,
+            "max_width_px_at_48": 749
+          }
+        ],
+        "scope": "Explicit bounded Malayalam corpus; not universal Unicode coverage or visual quality certification"
+      },
+      "license_archive_entry": "OFL.txt"
+    },
+    {
+      "family": "Meera",
+      "files": [
+        {
+          "path": "fonts/Meera-Regular.ttf",
+          "sha256": "1e20dc85e4d6e5139d301fe02a52d2ef005c8d97eb6a878b4b0686e4092c5d30",
+          "upstream_url": "https://smc.org.in/downloads/fonts/meera/Meera-Regular.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Meera-LICENSE.txt",
+      "license_sha256": "6e2243d6c1de055b8e625b6c33a6c29880e56df33b601482d9856562ff9b95a1",
+      "license_source": "https://gitlab.com/smc/fonts/meera/-/blob/aebe37081332d93e02a83a8649120401967fc379/LICENSE.txt",
+      "source": "https://smc.org.in/fonts/meera/",
+      "author_source": "https://gitlab.com/smc/fonts/meera",
+      "version": "7.0.0+20221109",
+      "weights": [
+        "normal"
+      ],
+      "use": "traditional Malayalam continuous text",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 443,
+            "max_width_px_at_48": 663
+          }
+        ],
+        "scope": "Explicit bounded Malayalam corpus; not universal Unicode coverage or visual quality certification"
+      },
+      "license_options": "OFL-1.1 or GPL-3.0-or-later with font exception; this distribution selects OFL-1.1"
+    },
+    {
+      "family": "AnjaliOldLipi",
+      "files": [
+        {
+          "path": "fonts/AnjaliOldLipi-Regular.ttf",
+          "sha256": "dc8cf3574c78338d3650d37fa208214fce9d22ecf08ec0a614325a26168bb131",
+          "upstream_url": "https://smc.org.in/downloads/fonts/anjalioldlipi/AnjaliOldLipi-Regular.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/AnjaliOldLipi-LICENSE.txt",
+      "license_sha256": "b3aac4ebf174f704a70a79e6525d496a6afed169da08afd9de4aeed4823c908c",
+      "license_source": "https://gitlab.com/smc/fonts/anjalioldlipi/-/blob/924e6bafca7c636869d2d6163f74ac945cff8e1f/LICENSE.txt",
+      "source": "https://smc.org.in/fonts/anjalioldlipi/",
+      "author_source": "https://gitlab.com/smc/fonts/anjalioldlipi",
+      "version": "7.1.0+20221109",
+      "weights": [
+        "normal"
+      ],
+      "use": "traditional Malayalam old-lipi body text",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 496,
+            "max_width_px_at_48": 742
+          }
+        ],
+        "scope": "Explicit bounded Malayalam corpus; not universal Unicode coverage or visual quality certification"
+      }
+    },
+    {
+      "family": "Karumbi",
+      "files": [
+        {
+          "path": "fonts/Karumbi-Regular.ttf",
+          "sha256": "6c65e35ec32f2c831170561e5c42d02dfffdc8caee553392ba3bccbbcd079e16",
+          "upstream_url": "https://smc.org.in/downloads/fonts/karumbi/Karumbi-Regular.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Karumbi-LICENSE.txt",
+      "license_sha256": "48fe3b4f7d6cee2b51ca9254228edb3128f3e06d04f7743d19400187d18639b5",
+      "license_source": "https://gitlab.com/smc/fonts/karumbi/-/blob/3fd416e6aa0f55a1db00d2c973f04943a398e67f/LICENSE.txt",
+      "source": "https://smc.org.in/fonts/karumbi/",
+      "author_source": "https://gitlab.com/smc/fonts/karumbi",
+      "version": "1.1.0+20221109",
+      "weights": [
+        "normal"
+      ],
+      "use": "handwritten Malayalam display",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 322,
+            "max_width_px_at_48": 484
+          }
+        ],
+        "scope": "Explicit bounded Malayalam corpus; not universal Unicode coverage or visual quality certification"
+      }
+    },
+    {
+      "family": "Malini",
+      "files": [
+        {
+          "path": "fonts/Malini-variable.ttf",
+          "sha256": "bf7b27adf221b7053e1a5c23f0c9f4f394dae69db869928c2d40ad2e0719f03e",
+          "upstream_url": "https://smc.org.in/downloads/fonts/malini/Malini-variable.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Malini-OFL.txt",
+      "license_sha256": "3767d366c05981a4206afe9866f94e0f6f30cd0492a0190c1b0359b4845c46dc",
+      "license_source": "https://smc.org.in/downloads/fonts/malini/Malini.zip",
+      "license_archive_entry": "OFL.txt",
+      "source": "https://smc.org.in/fonts/malini/",
+      "author_source": "https://gitlab.com/smc/fonts/Malini",
+      "version": "1.210",
+      "upstream_archive_sha256": "a2be18af25e9c9db00551b3da8b832c75f64a9bb659bb2da9b415d3bdf75e458",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "body text, editorial, fine optical and width adjustment",
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 100,
+          "default": 400,
+          "max": 900
+        },
+        {
+          "tag": "wdth",
+          "min": 75,
+          "default": 100,
+          "max": 125
+        },
+        {
+          "tag": "slnt",
+          "min": -12,
+          "default": 0,
+          "max": 0
+        },
+        {
+          "tag": "opsz",
+          "min": 10,
+          "default": 12,
+          "max": 48
+        }
+      ],
+      "capabilities": {
+        "browser_variable_preview": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "normal",
+          "bold"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 503,
+            "max_width_px_at_48": 760
+          },
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 518,
+            "max_width_px_at_48": 780
+          }
+        ],
+        "scope": "Explicit bounded Malayalam corpus at normal/bold; not universal Unicode coverage or visual quality certification"
+      }
+    },
+    {
+      "family": "Nupuram",
+      "files": [
+        {
+          "path": "fonts/Nupuram-VF.ttf",
+          "sha256": "86dca64ee5dd1aa42ceb47bff99c0f15ece5c0e44c0fc7577e428217f447b1da",
+          "upstream_url": "https://smc.org.in/downloads/fonts/nupuram/Nupuram/ttf-variable/Nupuram-VF.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Nupuram-OFL.txt",
+      "license_sha256": "82c63d52a7d840ec57b76890fe3bdd85171eae405f8cd3d7301ff761ae85f8e2",
+      "license_source": "https://smc.org.in/downloads/fonts/nupuram/Nupuram.zip",
+      "license_archive_entry": "OFL.txt",
+      "source": "https://smc.org.in/fonts/nupuram/",
+      "author_source": "https://gitlab.com/smc/fonts/Nupuram",
+      "version": "1.000",
+      "upstream_archive_sha256": "7e240529c7ba534c3b0a80fdce4bc7c81785856ffb8d06f319d2dea4ae9af06e",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "cinematic contemporary display, soft or sharp forms",
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 100,
+          "default": 400,
+          "max": 900
+        },
+        {
+          "tag": "wdth",
+          "min": 75,
+          "default": 100,
+          "max": 125
+        },
+        {
+          "tag": "slnt",
+          "min": -15,
+          "default": 0,
+          "max": 0
+        },
+        {
+          "tag": "SOFT",
+          "min": 0,
+          "default": 50,
+          "max": 100
+        }
+      ],
+      "capabilities": {
+        "browser_variable_preview": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "normal",
+          "bold"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 581,
+            "max_width_px_at_48": 868
+          },
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 585,
+            "max_width_px_at_48": 881
+          }
+        ],
+        "scope": "Explicit bounded Malayalam corpus at normal/bold; not universal Unicode coverage or visual quality certification"
+      }
+    },
+    {
+      "family": "Nupuram Calligraphy",
+      "files": [
+        {
+          "path": "fonts/Nupuram-Calligraphy-VF.ttf",
+          "sha256": "e1ba7e79bd33f5abd9c9ef7cbffc825c83bda1e90a66df83f089f0df5eb411b7",
+          "upstream_url": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Calligraphy/ttf-variable/Nupuram-Calligraphy-VF.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Nupuram-OFL.txt",
+      "license_sha256": "82c63d52a7d840ec57b76890fe3bdd85171eae405f8cd3d7301ff761ae85f8e2",
+      "license_source": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Calligraphy.zip",
+      "license_archive_entry": "OFL.txt",
+      "source": "https://smc.org.in/fonts/nupuram-calligraphy/",
+      "author_source": "https://gitlab.com/smc/fonts/Nupuram",
+      "version": "1.000",
+      "upstream_archive_sha256": "f9187ecc72e5a39ec91fa18638b5055312730857c49c08c3ff2a05b84508b4a4",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "calligraphic heritage display and titles",
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 100,
+          "default": 400,
+          "max": 900
+        }
+      ],
+      "capabilities": {
+        "browser_variable_preview": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "normal",
+          "bold"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 613,
+            "max_width_px_at_48": 921
+          },
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 631,
+            "max_width_px_at_48": 947
+          }
+        ],
+        "scope": "Explicit bounded Malayalam corpus at normal/bold; not universal Unicode coverage or visual quality certification"
+      }
+    },
+    {
+      "family": "RIT Karuna",
+      "files": [
+        {
+          "path": "fonts/RIT-Karuna-Bold.ttf",
+          "sha256": "ec34f5524d07db32a7753d5ef94dfd1ac28f91d19496ab2559b33625f086e7e0",
+          "upstream_url": "https://gitlab.com/rit-fonts/karuna/-/jobs/artifacts/1.2.2/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Karuna-Bold.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-karuna-OFL.txt",
+      "license_sha256": "810b7392c418ddf50d5101046da2377ec752259a68eabd3429a119073ffb6b14",
+      "license_source": "https://gitlab.com/rit-fonts/karuna/-/jobs/artifacts/1.2.2/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/karuna",
+      "version": "1.2.2",
+      "upstream_archive_sha256": "d02669d29220de523373fcb4ce6c627cabd85081a2e75ad7abe075e5ee23594e",
+      "weights": [
+        "bold"
+      ],
+      "use": "flowing traditional display calligraphy",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 282,
+            "max_width_px_at_48": 428
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at supported native weights; not universal Unicode coverage or visual quality certification"
+      }
+    },
+    {
+      "family": "RIT Panmana",
+      "files": [
+        {
+          "path": "fonts/RIT-Panmana-Regular.ttf",
+          "sha256": "7553d5f48846c9116c4cfd5c578babacb3a44a4b66aadfe5ddcffc2c9b097d40",
+          "upstream_url": "https://gitlab.com/rit-fonts/Panmana/-/jobs/artifacts/1.4.3/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Panmana-Regular.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Panmana-OFL.txt",
+      "license_sha256": "8a828f1c319d9cb0cbed81882b1523be178888a92714713ee696e5c94a3d2e9e",
+      "license_source": "https://gitlab.com/rit-fonts/Panmana/-/jobs/artifacts/1.4.3/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/Panmana",
+      "version": "1.4.3",
+      "upstream_archive_sha256": "71f68c8da8bfb3d7c6a3f28f7768711b374aeca0e546642310bff362d5ae3258",
+      "weights": [
+        "normal"
+      ],
+      "use": "editorial serif typography and historical narrative captions",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 399,
+            "max_width_px_at_48": 597
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at supported native weights; not universal Unicode coverage or visual quality certification"
+      }
+    },
+    {
+      "family": "RIT TN Joy",
+      "files": [
+        {
+          "path": "fonts/RIT-tnjoy-regular.ttf",
+          "sha256": "8ccab2492791a96052ec04e75b4990010b5bf698a2c76643a603202f51da1ef9",
+          "upstream_url": "https://gitlab.com/rit-fonts/tnjoy/-/jobs/artifacts/1.5/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-tnjoy-regular.ttf"
+        },
+        {
+          "path": "fonts/RIT-tnjoy-bold.ttf",
+          "sha256": "ba0abd64bede43a9833b6fe054322b86eb87c52ab4f8e48e6fbff05de1a91b8c",
+          "upstream_url": "https://gitlab.com/rit-fonts/tnjoy/-/jobs/artifacts/1.5/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-tnjoy-bold.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-tnjoy-OFL.txt",
+      "license_sha256": "14c43faedf6990a0e2b736c95c1649340ceb2907cb561b12197ba7e6631f2774",
+      "license_source": "https://gitlab.com/rit-fonts/tnjoy/-/jobs/artifacts/1.5/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/tnjoy",
+      "version": "1.5",
+      "upstream_archive_sha256": "3a5a9b7290136d32631c468a296978c564c663febda5d74dba6de8ed8ed3430b",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "traditional print, press and archival titles",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 337,
+            "max_width_px_at_48": 503
+          },
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 347,
+            "max_width_px_at_48": 520
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at supported native weights; not universal Unicode coverage or visual quality certification"
+      }
+    },
+    {
+      "family": "Cocolata",
+      "files": [
+        {
+          "path": "fonts/Cocolata-variable.ttf",
+          "sha256": "f8ae9f28d3adceb5513ec5e0e176bb832d8d4d6bb0e20d70b68def1fe82d85d9",
+          "upstream_url": "https://smc.org.in/downloads/fonts/cocolata/Cocolata.zip",
+          "archive_entry": "fonts/Cocolata-variable.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Cocolata-OFL.txt",
+      "license_sha256": "d6254bb45ca8f5150f154e58e50d67fc3353e1f8d17d6d366c7d8374b33342a4",
+      "license_source": "https://smc.org.in/downloads/fonts/cocolata/Cocolata.zip",
+      "license_archive_entry": "OFL.txt",
+      "source": "https://smc.org.in/fonts/cocolata/",
+      "author_source": "https://gitlab.com/smc/fonts/Cocolata",
+      "version": "0.108",
+      "upstream_archive_sha256": "3987c9326ea6a6e4314aa53e9cf77f7ad39f8b2c6b95313c0afa933b0b0b44b2",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "casual handwriting, playful narrative and friendly display",
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 100,
+          "default": 400,
+          "max": 900
+        }
+      ],
+      "capabilities": {
+        "browser_variable_preview": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "normal",
+          "bold"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 488,
+            "max_width_px_at_48": 731
+          },
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 505,
+            "max_width_px_at_48": 754
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at normal and bold; not universal Unicode coverage or visual quality certification"
+      }
+    },
+    {
+      "family": "Nupuram Dots",
+      "related_family": "Nupuram",
+      "release_status": "beta.2",
+      "files": [
+        {
+          "path": "fonts/Nupuram-Dots.ttf",
+          "sha256": "c6827b79b19d6be6056ed11c66f26c5376aeb7c6a386414d2ec5f9f1a921c5ff",
+          "upstream_url": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Dots.zip",
+          "archive_entry": "fonts/Nupuram-Dots/ttf/Nupuram-Dots.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Nupuram-OFL.txt",
+      "license_sha256": "82c63d52a7d840ec57b76890fe3bdd85171eae405f8cd3d7301ff761ae85f8e2",
+      "license_source": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Dots.zip",
+      "license_archive_entry": "OFL.txt",
+      "source": "https://smc.org.in/fonts/nupuram-dots/",
+      "author_source": "https://gitlab.com/smc/fonts/Nupuram",
+      "version": "1.000",
+      "upstream_archive_sha256": "9673624cb4c2f1341d961ccc558bf62692508ad7dde806bef8b0a55428bdb6f7",
+      "weights": [
+        "normal"
+      ],
+      "use": "related beta variant of Nupuram; geometric dotted display and lettering (not a reading/caption recommendation)",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 570,
+            "max_width_px_at_48": 861
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at native normal weight; dotted beta variant for display, not universal Unicode coverage or visual quality certification"
+      }
+    }
+  ],
+  "caption_styles": [
+    {
+      "id": "classic",
+      "font": "Noto Sans Malayalam",
+      "weight": "bold",
+      "description": "Neutral, legible",
+      "command": "mck ass captions.srt captions.ass --typography classic --profile 720x1280 --fit"
+    },
+    {
+      "id": "cinema",
+      "font": "Noto Serif Malayalam",
+      "weight": "normal",
+      "description": "Warm-white storytelling",
+      "command": "mck ass captions.srt captions.ass --typography cinema --profile 720x1280 --fit"
+    },
+    {
+      "id": "modern",
+      "font": "Anek Malayalam",
+      "weight": "bold",
+      "description": "Modern creator",
+      "command": "mck ass captions.srt captions.ass --typography modern --profile 720x1280 --fit"
+    },
+    {
+      "id": "editorial",
+      "font": "Manjari",
+      "weight": "normal",
+      "description": "Editorial Malayalam",
+      "command": "mck ass captions.srt captions.ass --typography editorial --profile 720x1280 --fit"
+    },
+    {
+      "id": "high-contrast",
+      "font": "Noto Sans Malayalam",
+      "weight": "bold",
+      "description": "Larger with stronger outline",
+      "command": "mck ass captions.srt captions.ass --typography high-contrast --profile 720x1280 --fit"
+    },
+    {
+      "id": "documentary",
+      "font": "Gayathri",
+      "weight": "bold",
+      "description": "Documentary and travel clear bold type",
+      "command": "mck ass captions.srt new.ass --typography documentary --profile 720x1280 --fit"
+    },
+    {
+      "id": "classic-text",
+      "font": "Meera",
+      "weight": "normal",
+      "description": "Traditional legible continuous text",
+      "command": "mck ass captions.srt new.ass --typography classic-text --profile 720x1280 --fit"
+    },
+    {
+      "id": "traditional",
+      "font": "AnjaliOldLipi",
+      "weight": "normal",
+      "description": "Traditional Malayalam subtitle typography",
+      "command": "mck ass captions.srt new.ass --typography traditional --profile 720x1280 --fit"
+    }
+  ],
+  "title_styles": [
+    {
+      "id": "ember",
+      "font": "Dyuthi",
+      "weight": "normal",
+      "genre": "mythic/action",
+      "effect": "weathered bronze gradient, layered extrusion",
+      "command": "mck title title.txt ember.png --title-style ember --profile 1080x1920"
+    },
+    {
+      "id": "noir",
+      "font": "Anek Malayalam",
+      "weight": "bold",
+      "genre": "thriller",
+      "effect": "steel-blue gradient, grain and shadow",
+      "command": "mck title title.txt noir.png --title-style noir --profile 1080x1920"
+    },
+    {
+      "id": "heritage",
+      "font": "Rachana",
+      "weight": "bold",
+      "genre": "history/period",
+      "effect": "ivory and brass gradient, subtle dimensional outline",
+      "command": "mck title title.txt heritage.png --title-style heritage --profile 1080x1920"
+    },
+    {
+      "id": "electric",
+      "font": "Anek Malayalam",
+      "weight": "bold",
+      "genre": "action/youth",
+      "effect": "sunset-to-magenta gradient and layered depth",
+      "command": "mck title title.txt electric.png --title-style electric --profile 1080x1920"
+    },
+    {
+      "id": "ink",
+      "font": "Chilanka",
+      "weight": "normal",
+      "genre": "personal/drama",
+      "effect": "handwritten paper-white, delicate outline",
+      "command": "mck title title.txt ink.png --title-style ink --profile 1080x1920"
+    },
+    {
+      "id": "graphic",
+      "font": "Baloo Chettan 2",
+      "weight": "bold",
+      "genre": "feel-good/comedy",
+      "effect": "bold coral-red graphic title",
+      "command": "mck title title.txt graphic.png --title-style graphic --profile 1080x1920"
+    },
+    {
+      "id": "monsoon",
+      "font": "Gayathri",
+      "weight": "bold",
+      "genre": "nature/travel/documentary",
+      "effect": "Sea-glass teal and restrained dimensional depth",
+      "command": "mck title title.txt new.png --title-style monsoon --profile 720x1280"
+    },
+    {
+      "id": "press",
+      "font": "Meera",
+      "weight": "normal",
+      "genre": "editorial/news/nonfiction",
+      "effect": "Flat newsprint ivory with soft shadow",
+      "command": "mck title title.txt new.png --title-style press --profile 720x1280"
+    },
+    {
+      "id": "archive",
+      "font": "AnjaliOldLipi",
+      "weight": "normal",
+      "genre": "archival/biography/period",
+      "effect": "Weathered sepia and a fine outline",
+      "command": "mck title title.txt new.png --title-style archive --profile 720x1280"
+    },
+    {
+      "id": "brush",
+      "font": "Karumbi",
+      "weight": "normal",
+      "genre": "letters/personal/playful",
+      "effect": "Handwritten vermilion with subtle grain",
+      "command": "mck title title.txt new.png --title-style brush --profile 720x1280"
+    },
+    {
+      "id": "kinetic",
+      "font": "Nupuram",
+      "weight": "bold",
+      "genre": "sports/motion/pursuit",
+      "effect": "Condensed slanted heavy type with dual full-glyph registration edges",
+      "command": "mck title title.txt new.png --title-style kinetic --profile 720x1280",
+      "motion_note": "Optional reveal by sliding the intact offset layers together; PNG is static.",
+      "native_variation": "wght=850,wdth=85,slnt=-10,SOFT=0"
+    },
+    {
+      "id": "etched",
+      "font": "Nupuram Calligraphy",
+      "weight": "bold",
+      "genre": "craft/myth/artefact",
+      "effect": "Fine engraved crosshatch and raised contour, fully clipped to the original glyphs",
+      "command": "mck title title.txt new.png --title-style etched --profile 720x1280",
+      "motion_note": "Optional reveal with a light sweep after compositing; PNG is static.",
+      "native_variation": "wght=700"
+    },
+    {
+      "id": "risograph",
+      "font": "Malini",
+      "weight": "bold",
+      "genre": "comedy/graphic print/music",
+      "effect": "Bounded paper strip with navy full-glyph ink, coral registration and controlled dot screen",
+      "command": "mck title title.txt new.png --title-style risograph --profile 720x1280",
+      "motion_note": "Optional paper-strip then ink reveal in an editor; PNG is static.",
+      "native_variation": "wght=800,wdth=110,opsz=48"
+    },
+    {
+      "id": "lumen",
+      "font": "Noto Serif Malayalam",
+      "weight": "bold",
+      "genre": "quiet/intimate/monochrome",
+      "effect": "Restrained monochrome serif and short asymmetric editorial rules",
+      "command": "mck title title.txt new.png --title-style lumen --profile 720x1280",
+      "motion_note": "Optional reveal from rule to text; PNG is static."
+    }
+  ],
+  "workflow": {
+    "discover": "mck catalog",
+    "build_optional": "npm run build:shape",
+    "compare": "mck compare captions.srt --profile 720x1280 --format json",
+    "title_input": "UTF-8 plain text, one to three lines; no more than 80 graphemes",
+    "title_output": "RGBA transparent PNG, generated off-line; no overwrites",
+    "bilingual_lockup": "mck lockup examples/lockup.json output.png 720x1280 (native only; separate measured primary, translation and optional episode metadata)",
+    "validation": "Check actual width, missing/fallback glyphs, and visually inspect every final deliverable. Never claim copied film logos or guaranteed aesthetic match.",
+    "recommend": "mck recommend title.txt title history 720x1280",
+    "pack": "mck pack title.txt captions.srt output.zip heritage classic 720x1280"
+  },
+  "browser_only_fonts": [
+    {
+      "family": "Nupuram Color",
+      "files": [
+        {
+          "path": "browser-fonts/Nupuram-Color.colrv1.woff2",
+          "sha256": "9ecc1d480f010ab537d5e6f7bb64fcc9f0a348981c135b7eaa8d622fc4276857",
+          "upstream_url": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Color.zip",
+          "archive_entry": "fonts/Nupuram-Color/webfonts/Nupuram-Color.colrv1.woff2"
+        }
+      ],
+      "source": "https://smc.org.in/fonts/nupuram-color/",
+      "version": "1.000",
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Nupuram-OFL.txt",
+      "license_sha256": "82c63d52a7d840ec57b76890fe3bdd85171eae405f8cd3d7301ff761ae85f8e2",
+      "license_source": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Color.zip",
+      "license_archive_entry": "OFL.txt",
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 100,
+          "default": 400,
+          "max": 900
+        }
+      ],
+      "upstream_archive_sha256": "968d7488ac9a43faa9d6abee449e3440f9379470d6510ad69b7913c78281ebfe",
+      "use": "COLRv1 multicolor display typography",
+      "capabilities": {
+        "browser_color_preview": "verified-chromium",
+        "native_color_preservation": false,
+        "native_title_supported": false,
+        "native_variable_axes": false
+      },
+      "scope": "Browser proof only; do not offer in native title/export workflows. Existing Pango Cairo outline strips COLR paints."
+    },
+    {
+      "family": "Nupuram Arrows Color",
+      "files": [
+        {
+          "path": "browser-fonts/Nupuram-Arrows-Color.colrv1.woff2",
+          "sha256": "2a6dc5eb8c364be892746c89f3a86245a84314293555199aa63cfc768ab2db7c",
+          "upstream_url": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Arrows-Color.zip",
+          "archive_entry": "fonts/Nupuram-Arrows-Color/webfonts/Nupuram-Arrows-Color.colrv1.woff2"
+        }
+      ],
+      "source": "https://smc.org.in/fonts/nupuram-arrows/",
+      "version": "1.000",
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Nupuram-OFL.txt",
+      "license_sha256": "82c63d52a7d840ec57b76890fe3bdd85171eae405f8cd3d7301ff761ae85f8e2",
+      "license_source": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Arrows-Color.zip",
+      "license_archive_entry": "OFL.txt",
+      "axes": [],
+      "upstream_archive_sha256": "a5954105f59d436bb093312b6994f778ef6092484b8c7b40d929fac8428d822a",
+      "use": "COLRv1 educational stroke tracing",
+      "capabilities": {
+        "browser_color_preview": "verified-chromium",
+        "native_color_preservation": false,
+        "native_title_supported": false,
+        "native_variable_axes": false
+      },
+      "scope": "Browser proof only; do not offer in native title/export workflows. Existing Pango Cairo outline strips COLR paints."
+    }
+  ]
+}
