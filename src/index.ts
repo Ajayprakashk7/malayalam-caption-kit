@@ -16,3 +16,4 @@ export * from "./production.js";
 export * from "./catalog-query.js";
 
 export * from "./title-lockup.js";
+export * from "./editor-pack.js";

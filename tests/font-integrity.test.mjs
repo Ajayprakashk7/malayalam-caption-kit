@@ -20,7 +20,7 @@ test('native operations fail closed on tampering of any declared license, font, 
     writeFileSync(join(fixture,'package.json'),'{"type":"module"}');
     const native=existsSync(join(root,'native/bin/mck-pango-measure'))&&existsSync(join(root,'native/bin/mck-pango-title'));
     if(native)cpSync(join(root,'native/bin'),join(fixture,'native/bin'),{recursive:true});
-    const {checkShapedWidth,renderTitle,fitCaption,recommendTypography,productionPack,compareSpecimen,parseSubtitles,frameProfile}=await import(pathToFileURL(join(fixture,'dist/index.js')).href);
+    const {checkShapedWidth,renderTitle,fitCaption,recommendTypography,productionPack,editorPack,compareSpecimen,parseSubtitles,frameProfile}=await import(pathToFileURL(join(fixture,'dist/index.js')).href);
     const text='കേരളം',sample='1\n00:00:00,000 --> 00:00:04,000\n'+text;
     const p=frameProfile('720x1280'),doc=parseSubtitles(sample,'test.srt');
     const operations=[
@@ -29,6 +29,7 @@ test('native operations fail closed on tampering of any declared license, font, 
       ()=>fitCaption(sample,'srt','classic',p),
       ()=>recommendTypography(text,'title','history',p),
       ()=>productionPack(text,sample,'srt','heritage','classic',p),
+      ()=>editorPack({title:{kind:'legacy',text,style:'heritage'},captions:sample,format:'srt',captionStyle:'classic',profile:'720x1280'}),
     ];
     const assertRefused=()=>{
       for(const run of operations)assert.throws(run,/Bundled font or license integrity failed/);

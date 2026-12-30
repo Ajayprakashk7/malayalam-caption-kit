@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import {loadCatalog,searchCatalog,type CatalogKind} from "./catalog.js";
 import {frameProfile,recommendTypography,productionPack} from "./production.js";
+import {editorPack,type EditorPackInput} from "./editor-pack.js";
 import {startStudio} from "./studio.js";
 import {readFileSync,constants,openSync,closeSync,fstatSync,readSync,writeFileSync,mkdtempSync,linkSync,rmSync} from "node:fs";
 import {fileURLToPath} from "node:url";
@@ -29,6 +30,8 @@ Usage:
   mck studio [port]                          # offline visual studio, loopback only
   mck recommend <input> <title|caption> <mood> [profile]
   mck pack <title.txt> <captions.srt|.vtt> <new.zip> <title-style> <caption-style> [profile]
+  mck editor-pack <title.txt|lockup.json> <captions.srt|.vtt> <new.zip> <title-style|lockup> <caption-style> [profile]
+                  [--include-ass] [--title-start-ms N --title-end-ms N]
   mck title <text.txt> <new-title.png> [--title-style ember|noir|heritage|electric|graphic|ink|monsoon|press|archive|brush]
                                        [--profile 720x1280|1080x1920]
   mck lockup <lockup.json> <new-title.png> [720x1280|1080x1920]
@@ -151,6 +154,28 @@ async function main(argv:string[]):Promise<number>{
     if(args.length<3||args.length>4||!["title","caption"].includes(args[1]))throw Error("Use mck recommend <input> <title|caption> <mood> [profile]");
     const r=recommendTypography(readInput(args[0]),args[1] as "title"|"caption",args[2],frameProfile(args[3]??"720x1280"),extname(args[0]).toLowerCase()===".vtt"?"vtt":"srt");
     console.log(JSON.stringify(r,null,2));return r.results.some(x=>x.viable)?0:1;
+  }
+  if(command==="editor-pack"){
+    if(args.length<5||extname(args[2]).toLowerCase()!==".zip"||![".srt",".vtt"].includes(extname(args[1]).toLowerCase()))
+      throw Error("Use mck editor-pack <title.txt|lockup.json> <captions.srt|.vtt> <new.zip> <title-style|lockup> <caption-style> [profile] [--include-ass] [--title-start-ms N --title-end-ms N]");
+    const [titlePath,captionPath,output,titleStyle,captionStyle,...rest]=args;
+    if(titlePath==="-"||captionPath==="-")throw Error("Explicit title and subtitle files are required");
+    const profile=rest[0]&&!rest[0].startsWith("--")?rest.shift():"720x1280";
+    if(profile!=="720x1280"&&profile!=="1080x1920")throw Error("Invalid editor-pack profile");
+    const options:Pick<EditorPackInput,"includeAss"|"titleStartMs"|"titleEndMs">={};
+    const seen=new Set<string>();
+    for(let i=0;i<rest.length;i++){
+      const flag=rest[i];if(seen.has(flag))throw Error("Duplicate editor-pack flag");seen.add(flag);
+      if(flag==="--include-ass")options.includeAss=true;
+      else if(flag==="--title-start-ms"||flag==="--title-end-ms"){
+        const value=rest[++i];if(!value||!/^\d+$/u.test(value))throw Error("Expected integer title placement milliseconds");
+        options[flag==="--title-start-ms"?"titleStartMs":"titleEndMs"]=Number(value);
+      }else throw Error("Unknown editor-pack flag");
+    }
+    const text=readInput(titlePath);
+    const title:EditorPackInput["title"]=titleStyle==="lockup"?{kind:"lockup",lockup:JSON.parse(text) as TitleLockupInput}:{kind:"legacy",style:titleStyle,text};
+    const result=editorPack({title,captions:readInput(captionPath),format:extname(captionPath).toLowerCase()===".vtt"?"vtt":"srt",captionStyle,profile,...options});
+    writeOutput(output,result.zip);console.error("Portable editor handoff written; destination editor import not tested.");return 0;
   }
   if(command==="pack"){
     if(args.length<5||args.length>6||extname(args[2]).toLowerCase()!==".zip")throw Error("Use mck pack <title.txt> <captions.srt|.vtt> <new.zip> <title-style> <caption-style> [profile]");
