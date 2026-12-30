@@ -60,7 +60,7 @@ function nativeTitleFailure(stderr:string,style:TitleStyle,width:number,height:n
   return new TitleFitError(match[1] as "GLYPH"|"EMPTY_INK"|"FIT"|"ART_BOUNDS",style,width,height,metrics);
 }
 export function renderTitle(text:string,style:string,width=720,height=1280):{png:Buffer;fontSize:number;style:TitleStyle}{
-  if(!Object.hasOwn(TITLE_STYLES,style))throw new Error("Unknown title style: "+style);
+  if(!Object.hasOwn(TITLE_STYLES,style))throw new Error("Unknown title style");
   if(!((width===720&&height===1280)||(width===1080&&height===1920)))throw new Error("Invalid title profile");
   text=text.replace(/\r\n/g,"\n").trim();
   const lines=text.split("\n");

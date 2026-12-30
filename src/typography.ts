@@ -17,7 +17,7 @@ const PRESETS = {
 export type TypographyName = keyof typeof PRESETS;
 export function typographyNames(): TypographyName[]{return Object.keys(PRESETS) as TypographyName[];}
 export function typographyStyle(name:string){
-  if(!Object.hasOwn(PRESETS,name)) throw new Error("Unknown typography preset: "+name);
+  if(!Object.hasOwn(PRESETS,name)) throw new Error("Unknown typography preset");
   return {...PRESETS[name as TypographyName]};
 }
 export function typographyProfile(name:string,base:VerticalProfile):VerticalProfile{

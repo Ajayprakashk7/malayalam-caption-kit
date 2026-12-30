@@ -22,7 +22,7 @@ export function parseSrt(input: string): SubtitleDocument {
     if (/^\d+$/.test(lines[0].trim())) i = 1;
     const timing = lines[i]?.match(TIMING);
     if (timing && lines.slice(i+1).some(line=>TIMING.test(line))) throw new Error("Missing cue separator");
-    if (!timing) throw new Error(`Invalid SRT block: ${block.slice(0, 80)}`);
+    if (!timing) throw new Error("Invalid SRT block structure");
     cues.push({
       index: cues.length + 1,
       startMs: parseTimestamp(timing[1], "srt"),
@@ -77,7 +77,7 @@ export function parseVtt(input: string): SubtitleDocument {
     }
     const timing = lines[i]?.match(TIMING);
     if (timing && lines.slice(i+1).some(line=>TIMING.test(line))) throw new Error("Missing cue separator");
-    if (!timing) throw new Error(`Invalid WebVTT cue: ${trimmed.slice(0, 80)}`);
+    if (!timing) throw new Error("Invalid WebVTT cue structure");
     let body = lines.slice(i + 1).join("\n").trim();
     let style: string | undefined;
     const voice = body.match(/^<v\s+([^>]+)>([\s\S]*?)(?:<\/v>)?$/);
@@ -183,7 +183,7 @@ export function parseAss(input: string, allowLossy = false): SubtitleDocument {
     if (sectionMatch) {
       section = sectionMatch[1].toLowerCase();
       if (section==="events") sawEvents=true;
-      if (!allowedSections.has(section) && !allowLossy) throw new Error("Unsupported ASS section: "+section);
+      if (!allowedSections.has(section) && !allowLossy) throw new Error("Unsupported ASS section");
       continue;
     }
     if (section === "script info") {

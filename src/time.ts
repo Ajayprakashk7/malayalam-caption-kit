@@ -11,7 +11,7 @@ export function parseTimestamp(value: string, format?: SubtitleFormat): number {
     // ASS centiseconds
   } else if ((!format || format === "vtt") && (m = v.match(/^(?:(\d{2}):)?(\d{2}):(\d{2})\.(\d{3})$/))) {
     // WebVTT
-  } else throw new Error(`Invalid ${format ?? ""} timestamp: ${v.slice(0, 32)}`);
+  } else throw new Error(`Invalid ${format ?? ""} timestamp syntax`);
   const [, h, min, sec, frac] = m;
   if (Number(min) >= 60 || Number(sec) >= 60) throw new Error("Timestamp minutes/seconds out of range");
   const ms = ((Number(h ?? 0) * 60 + Number(min)) * 60 + Number(sec)) * 1000 + Number(frac.padEnd(3, "0"));

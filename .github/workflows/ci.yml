@@ -47,6 +47,8 @@ jobs:
       - run: node --test tests/lockup-studio.integration.mjs
       - run: node --test tests/editor-pack.integration.mjs
       - run: node --test tests/cue-overlay.integration.mjs
+      - run: node --test tests/invariants-native.integration.mjs
+      - run: node scripts/verify-invariant-mutants.mjs --native
       - run: node --test tests/editor-studio.integration.mjs
       - run: node --test tests/production.integration.mjs
       - run: node --test tests/catalog-evidence.integration.mjs

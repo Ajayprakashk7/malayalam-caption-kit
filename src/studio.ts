@@ -33,9 +33,11 @@ async function body(req:IncomingMessage):Promise<Record<string,unknown>>{
     size+=chunk.length;if(size>limit)throw Error("Input exceeds 128 KiB");
     chunks.push(Buffer.from(chunk));
   }
-  const v=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks)));
+  let v:unknown;
+  try{v=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks)));}
+  catch{throw Error("Invalid JSON encoding or syntax");}
   if(!v||typeof v!=="object"||Array.isArray(v))throw Error("JSON object required");
-  return v;
+  return v as Record<string,unknown>;
 }
 function editorRequest(data:Record<string,unknown>,catalog:ReturnType<typeof loadCatalog>):EditorPackInput {
   const allowed=(v:unknown,fields:string[]):v is Record<string,unknown>=>
@@ -170,6 +172,8 @@ export async function startStudio(port=0){
       if(!["/api/title","/api/captions","/api/recommend","/api/pack","/api/compare","/api/lockup","/api/editor-pack","/api/cue-overlays"].includes(url.pathname)){json(res,404,{error:"Not found"});return;}
       const data=await body(req).catch(error=>{if(url.pathname==="/api/editor-pack")throw Error("Invalid or oversized editor-pack JSON request");throw error;});
 
+      const simpleFields:Record<string,string[]>={"/api/title":["text","style","profile"],"/api/captions":["text","style","profile","format","mode"],"/api/recommend":["kind","text","mood","profile","format"],"/api/pack":["titleText","captions","format","titleStyle","captionStyle","profile"]};
+      if(Object.hasOwn(simpleFields,url.pathname)&&Object.keys(data).some(k=>!simpleFields[url.pathname].includes(k)))throw Error("Unexpected request field");
       const profile=data.profile==="1080x1920"?VERTICAL_1080:data.profile==="720x1280"?VERTICAL_720:null;
       if(!profile)throw Error("Unsupported frame profile");
       if(url.pathname==="/api/cue-overlays"){
