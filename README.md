@@ -9,6 +9,8 @@ Offline subtitle QC, grapheme-safe reflow, and vertical-caption ASS
 generation for **Malayalam** creators. CLI + library, TypeScript,
 zero runtime dependencies, Node ≥ 20.
 
+[Browse the live typography library](https://ajayprakashk7.github.io/malayalam-caption-kit/) · [Try the variable-font Axis Lab](https://ajayprakashk7.github.io/malayalam-caption-kit/#variation) · [Connect an MCP client locally](mcp/README.md). Native production features are in this review branch until merged.
+
 ## The problem
 
 Generic caption tools measure and cut text by characters or bytes.
@@ -61,7 +63,7 @@ Not yet published to npm — clone and run (Node ≥ 20, zero runtime dependenci
 ```bash
 git clone https://github.com/Ajayprakashk7/malayalam-caption-kit.git
 cd malayalam-caption-kit
-npm install && npm run build
+npm ci --ignore-scripts && npm run build
 node dist/cli.js check examples/sample.srt   # QC report; exit 1 on errors
 node dist/cli.js fix examples/sample-fixed.srt /tmp/sample-reflowed.srt
 ```
@@ -84,7 +86,7 @@ it will have once published to npm.
 ```bash
 mck check captions.srt                      # QC report (exit 1 on errors)
 mck check captions.srt --format markdown    # or json
-mck fix captions.srt captions.fixed.srt     # reflow/split/merge/repair + change log
+mck fix captions.srt captions.fixed.srt     # conservative reflow + change log; no silent retiming
 mck convert captions.srt captions.vtt       # SRT ⇄ WebVTT ⇄ ASS
 mck ass captions.srt captions.ass           # 1080×1920 burned-in ASS
 mck ass captions.srt captions.ass --profile 720x1280 --karaoke
@@ -158,14 +160,14 @@ A Malayalam-only synthetic comparison of 12 simple ക clusters and 12
 only the simple-cluster line fitted the same width.
 See [upstream acknowledgments](THIRD-PARTY.md) for licenses and attribution.
 
-## Five typography presets, four bundled fonts
+## Eight caption presets
 
 Choose genuine existing Malayalam typefaces, all distributed unchanged with
 their original [OFL licenses and source hashes](fonts/README.md). The
 bundled fonts are used by the Pango preflight without system installation.
 No glyphs are synthesised by the kit.
 
-![Five actual Pango font previews](docs/images/typography-reference.png)
+![Five original preset Pango previews](docs/images/typography-reference.png)
 
 The reference sheet shows shaped glyphs, font size, weight and foreground
 colour; it is not an ASS-video burn-in proof.
@@ -177,6 +179,9 @@ colour; it is not an ASS-video burn-in proof.
 | `modern` | Anek Malayalam | Bolder, slightly larger creator style |
 | `editorial` | Manjari | Regular Malayalam lettering |
 | `high-contrast` | Noto Sans Malayalam | Larger bold text and stronger outline |
+| `documentary` | Gayathri | Clear nonfiction captions |
+| `classic-text` | Meera | Traditional reading texture |
+| `traditional` | AnjaliOldLipi | Malayalam editorial style |
 
 ```bash
 mck styles
@@ -279,9 +284,13 @@ and existing output paths. Build the optional native helpers first
 | electric | Anek Malayalam | action / youth |
 | ink | Chilanka | personal, drama |
 | graphic | Baloo Chettan 2 | feel-good / comedy |
+| monsoon | Gayathri | nature / travel / documentary |
+| press | Meera | editorial / news / nonfiction |
+| archive | AnjaliOldLipi | archival / biography / period |
+| brush | Karumbi | personal / playful display |
 
-The reusable [machine-readable catalog](catalog.json) contains eight
-font families, 11 selectable caption/title styles, source URLs, licenses,
+The reusable [machine-readable catalog](catalog.json) contains 15 native font families, two separately licensed browser-only
+color font records, 18 selectable caption/title styles, source URLs, licenses,
 file hashes, recommended genres, supported profiles and exact commands.
 An AI agent can fetch or read the JSON, choose a style suitable for a
 scene, run the relevant command and validate the artifact instead of
@@ -341,10 +350,10 @@ MIT
 
 ### Public typography gallery
 
-The GitHub Pages gallery uses the same versioned catalog, original licensed font files and native-rendered reference art as the offline studio. It is a static browser collection: search, font specimens, downloads and production command preparation work without a backend; exact Pango/Cairo title rendering, shape-fit checks and production ZIP creation require the local CLI/studio. Build the public gallery into a new directory with `node scripts/build-pages.mjs <new-output-directory>`.
+The GitHub Pages gallery uses the same versioned catalog, original licensed font files and native-rendered reference art as the offline studio. It is a static browser collection: search, font specimens, side-by-side comparison (browser estimates), live variable axes, color-font previews, downloads and production command preparation work without a backend; exact Pango/Cairo title rendering, shape-fit checks and production ZIP creation require the local CLI/studio. Build the public gallery into a new directory with `node scripts/build-pages.mjs <new-output-directory>`.
 
 ### Use Malayalam Caption Kit with AI agents
 
 The optional [local MCP adapter](mcp/README.md) exposes the same licensed font catalog, measured typography recommendation, subtitle QC, PNG/ASS and production-pack tools over standard stdio MCP. The separate SDK dependency lock keeps the core CLI dependency-free. See client configuration examples, supported outputs, and explicit remote-connector limits. No live external AI integration is claimed until tested in that host.
 
-The expanded collection includes 12 font families, eight caption presets and ten original title treatments. Monsoon, Press, Archive and Brush use the newly qualified SMC families. Brush is display lettering, not recommended for long spoken captions. The reference sheet was generated with the native renderer via `scripts/render-title-specimens.py` (optional Pillow).
+The expanded collection includes 15 native font families, eight caption presets and ten original title treatments. The separately licensed Nupuram Color and Nupuram Arrows Color WOFF2 fonts are preview-only in the browser Axis Lab; native Pango/Cairo title output cannot preserve their color paints. Native measurement supports normal and bold selection, not arbitrary axis combinations. Browser control ranges are cataloged from real font metadata. No global font installation is required. Monsoon, Press, Archive and Brush use the newly qualified SMC families. Brush is display lettering, not recommended for long spoken captions. The reference sheet was generated with the native renderer via `scripts/render-title-specimens.py` (optional Pillow).

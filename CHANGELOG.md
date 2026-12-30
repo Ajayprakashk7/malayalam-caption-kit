@@ -32,3 +32,7 @@ Initial Malayalam subtitle QC, reflow and vertical ASS prototype. No registry pu
 - Five typography presets, four unchanged licensed Malayalam font families, comparison and bounded optional fit gate.
 - Six original display-title effects and transparent PNG exports, eight OFL font families, and machine-readable catalog for agents.
 - Unified offline Studio with searchable catalog API, real previews/exports, measured recommendations and verified editor ZIP packs.
+
+- Expand the catalog to 15 native families, two separate browser-only COLRv1 fonts, eight caption presets and ten original title treatments with versioned provenance.
+- Add real native two-family comparison, browser estimate mode, variable-axis specimen lab, and a static GitHub Pages catalog.
+- Add optional stdio MCP adapter with actual render/fit/asset receipt tests, bounded native workers and operation-owned temporary output cleanup.
