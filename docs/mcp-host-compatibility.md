@@ -1,6 +1,6 @@
 # Local MCP host interoperability
 
-One stdio server, eleven tools, no credentials, no provider-specific SDK in the adapter. Build the source checkout first:
+One stdio server, 16 tools in the unreleased 2.2.0 candidate (14 in published 2.1.0), no credentials, no provider-specific SDK in the adapter. Build the reviewed source checkout first:
 
 ```sh
 npm ci --ignore-scripts
@@ -14,11 +14,11 @@ Replace `/absolute/path/to/node` with the installed Node 20+ executable and `/ab
 
 ## Compatibility and observed results
 
-Mac qualification (30 December 2026): source branch with the eleven-tool contract. Host discovery used fresh temporary configurations, a network-denied process sandbox and no login or inference requests. No persistent configuration or app installation was changed.
+Historical Mac host-discovery qualification (30 December 2026): earlier source branch with the eleven-tool contract; this table is not a fresh 16-tool host qualification. Host discovery used fresh temporary configurations, a network-denied process sandbox and no login or inference requests. No persistent configuration or app installation was changed.
 
 | Host | Documented route | Actual qualification |
 |---|---|---|
-| Codex CLI / local app-server | Stdio via `mcp_servers` | Installed 0.180.0; isolated CLI lists server enabled. Actual local app-server initialized and `mcpServerStatus/list` discovered all 11 tools and advertised capabilities. No model/tool-selection trial. |
+| Codex CLI / local app-server | Stdio via `mcp_servers` | Installed 0.180.0; isolated CLI lists server enabled. Actual local app-server initialized and `mcpServerStatus/list` discovered all 11 tools and advertised capabilities. No model/tool-selection trial in that historical check. Later project-scoped Codex sessions selected native title and cue-overlay tools; see the root README. This does not certify other hosts or every tool. |
 | Claude Code | Local stdio / project or local scope | Installed 2.1.241; project config correctly pending approval. Isolated local-scope configuration: actual health check connected. No model/tool-selection trial. |
 | Gemini CLI | Project `.gemini/settings.json` and `mcpServers` | Installed 0.46.0 recognized the stdio server; untrusted test project correctly disabled it. Connection not certified. Gemini CLI is moving to Antigravity. |
 | Google Antigravity | Workspace `.agents/mcp_config.json`, or user profile | Desktop 2.43.1 installed; no `agy` on PATH. Documentation verified; host connection not tested. |

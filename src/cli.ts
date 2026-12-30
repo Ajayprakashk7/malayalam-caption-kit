@@ -19,8 +19,8 @@ import {renderTitleLockup,type TitleLockupInput} from "./title-lockup.js";
 import {breakLines} from "./reflow.js";
 import {checkShapedWidth,inspectGlyphs} from "./shape.js";
 import {MAX_DOCUMENT_BYTES,assertProfileValue} from "./limits.js";
-const VERSION="2.0.1";
-const HELP=`malayalam-caption-kit — offline Malayalam subtitle QC, conservative reflow and vertical ASS
+const VERSION:string=JSON.parse(readFileSync(new URL("../package.json",import.meta.url),"utf8")).version;
+const HELP=`malayalam-caption-kit — offline Malayalam Type Studio, title artwork and subtitle production
 Usage:
   mck check <input.srt|.vtt|.ass> [--format text|json|markdown] [profile flags]
   mck fix <in> <new-out> [profile flags] [--allow-lossy]
@@ -35,7 +35,7 @@ Usage:
   mck editor-pack <title.txt|lockup.json> <captions.srt|.vtt> <new.zip> <title-style|lockup> <caption-style> [profile]
                   [--include-ass] [--title-start-ms N --title-end-ms N]
   mck cue-overlays <captions.srt|.vtt> <new.zip> <caption-style> <720x1280|1080x1920> <fps> <duration-ms>
-  mck title <text.txt> <new-title.png> [--title-style ember|noir|heritage|electric|graphic|ink|monsoon|press|archive|brush|kinetic|etched|risograph|lumen]
+  mck title <text.txt> <new-title.png> [--title-style ${Object.keys(TITLE_STYLES).join("|")}]
                                        [--profile 720x1280|1080x1920]
   mck lockup <lockup.json> <new-title.png> [720x1280|1080x1920]
   mck compare <input.srt|.vtt> [--profile 720x1280|1080x1920] [--format text|json]

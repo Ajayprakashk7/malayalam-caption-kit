@@ -4,7 +4,7 @@ One local, provider-neutral Model Context Protocol server for the same Unicode f
 
 ## Install from the reviewed source
 
-Clone the repository and check out the v2.1.0 release tag or a newer reviewed version containing this adapter.
+These instructions and the 16-tool list describe the **unreleased 2.2.0 candidate, adapter 0.3.0**. The published [2.1.0 tagged documentation](https://github.com/Ajayprakashk7/malayalam-caption-kit/blob/v2.1.0/mcp/README.md) covers the 14-tool stable adapter and does not expose Glyph Clinic or cue overlays. Use the exact reviewed candidate checkout when following the new examples.
 
 ```sh
 npm ci --ignore-scripts

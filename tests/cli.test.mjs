@@ -47,3 +47,14 @@ test("cli help and unknown command", () => {
   assert.match(execFileSync(process.execPath, [CLI, "--help"], { encoding: "utf8" }), /malayalam-caption-kit/);
   assert.equal(spawnSync(process.execPath, [CLI, "bogus"], { encoding: "utf8" }).status, 2);
 });
+
+test("cli version and title help match the actual package and compiled catalog", () => {
+  const pkg=JSON.parse(readFileSync(new URL("../package.json",import.meta.url),"utf8"));
+  const catalog=JSON.parse(readFileSync(new URL("../catalog.json",import.meta.url),"utf8"));
+  const run=(...args)=>execFileSync(process.execPath,[CLI,...args],{encoding:"utf8"});
+  assert.equal(run("--version").trim(),pkg.version);
+  const styles=run("title-styles").trim().split("\n").map(line=>line.split(":")[0]);
+  const ids=catalog.title_styles.map(s=>s.id);
+  assert.deepEqual([...styles].sort(),[...ids].sort());
+  assert.ok(run("--help").includes("--title-style "+styles.join("|")));
+});
