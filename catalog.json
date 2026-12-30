@@ -536,6 +536,135 @@
         ],
         "scope": "Explicit bounded Malayalam corpus at normal/bold; not universal Unicode coverage or visual quality certification"
       }
+    },
+    {
+      "family": "RIT Karuna",
+      "files": [
+        {
+          "path": "fonts/RIT-Karuna-Bold.ttf",
+          "sha256": "ec34f5524d07db32a7753d5ef94dfd1ac28f91d19496ab2559b33625f086e7e0",
+          "upstream_url": "https://gitlab.com/rit-fonts/karuna/-/jobs/artifacts/1.2.2/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Karuna-Bold.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-karuna-OFL.txt",
+      "license_sha256": "810b7392c418ddf50d5101046da2377ec752259a68eabd3429a119073ffb6b14",
+      "license_source": "https://gitlab.com/rit-fonts/karuna/-/jobs/artifacts/1.2.2/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/karuna",
+      "version": "1.2.2",
+      "upstream_archive_sha256": "d02669d29220de523373fcb4ce6c627cabd85081a2e75ad7abe075e5ee23594e",
+      "weights": [
+        "bold"
+      ],
+      "use": "flowing traditional display calligraphy",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 282,
+            "max_width_px_at_48": 428
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at supported native weights; not universal Unicode coverage or visual quality certification"
+      }
+    },
+    {
+      "family": "RIT Panmana",
+      "files": [
+        {
+          "path": "fonts/RIT-Panmana-Regular.ttf",
+          "sha256": "7553d5f48846c9116c4cfd5c578babacb3a44a4b66aadfe5ddcffc2c9b097d40",
+          "upstream_url": "https://gitlab.com/rit-fonts/Panmana/-/jobs/artifacts/1.4.3/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Panmana-Regular.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Panmana-OFL.txt",
+      "license_sha256": "8a828f1c319d9cb0cbed81882b1523be178888a92714713ee696e5c94a3d2e9e",
+      "license_source": "https://gitlab.com/rit-fonts/Panmana/-/jobs/artifacts/1.4.3/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/Panmana",
+      "version": "1.4.3",
+      "upstream_archive_sha256": "71f68c8da8bfb3d7c6a3f28f7768711b374aeca0e546642310bff362d5ae3258",
+      "weights": [
+        "normal"
+      ],
+      "use": "editorial serif typography and historical narrative captions",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 399,
+            "max_width_px_at_48": 597
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at supported native weights; not universal Unicode coverage or visual quality certification"
+      }
+    },
+    {
+      "family": "RIT TN Joy",
+      "files": [
+        {
+          "path": "fonts/RIT-tnjoy-regular.ttf",
+          "sha256": "8ccab2492791a96052ec04e75b4990010b5bf698a2c76643a603202f51da1ef9",
+          "upstream_url": "https://gitlab.com/rit-fonts/tnjoy/-/jobs/artifacts/1.5/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-tnjoy-regular.ttf"
+        },
+        {
+          "path": "fonts/RIT-tnjoy-bold.ttf",
+          "sha256": "ba0abd64bede43a9833b6fe054322b86eb87c52ab4f8e48e6fbff05de1a91b8c",
+          "upstream_url": "https://gitlab.com/rit-fonts/tnjoy/-/jobs/artifacts/1.5/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-tnjoy-bold.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-tnjoy-OFL.txt",
+      "license_sha256": "14c43faedf6990a0e2b736c95c1649340ceb2907cb561b12197ba7e6631f2774",
+      "license_source": "https://gitlab.com/rit-fonts/tnjoy/-/jobs/artifacts/1.5/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/tnjoy",
+      "version": "1.5",
+      "upstream_archive_sha256": "3a5a9b7290136d32631c468a296978c564c663febda5d74dba6de8ed8ed3430b",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "traditional print, press and archival titles",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 337,
+            "max_width_px_at_48": 503
+          },
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 347,
+            "max_width_px_at_48": 520
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at supported native weights; not universal Unicode coverage or visual quality certification"
+      }
     }
   ],
   "caption_styles": [

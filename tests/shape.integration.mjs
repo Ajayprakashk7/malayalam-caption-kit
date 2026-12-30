@@ -149,3 +149,20 @@ test('studio native compare measures two exact bundled families and reports unsu
     assert.ok(unsupported.results.every(x=>x.coverage!=='supported-for-specimen'));
   }finally{server.closeAllConnections();await new Promise(r=>server.close(r));}
 });
+
+test('RIT qualified families cover the full bounded corpus in actual native weights',async()=>{
+ const {checkShapedWidth,parseSubtitles,VERTICAL_720,VERTICAL_1080}=await import('../dist/index.js');
+ const corpus=readFileSync(fileURLToPath(new URL('../fonts/coverage-corpus.txt',import.meta.url)),'utf8').trimEnd().split('\n');
+ const doc=parseSubtitles(cue(corpus.join('\n')),'rit-corpus.srt');
+ for(const profile of [VERTICAL_720,VERTICAL_1080]){
+  const reports=[];
+  for(const [family,weight] of [['RIT Karuna','bold'],['RIT Panmana','normal'],['RIT TN Joy','normal'],['RIT TN Joy','bold']]){
+   const report=checkShapedWidth(doc,profile,family,weight);
+   assert.equal(report.fontIntegrity,'verified-bundled');assert.equal(report.lines.length,46);
+   assert.equal(report.missingGlyphs,0,family);assert.equal(report.fallbackLines,0,family);
+   assert.ok(report.lines.every(l=>l.widthPx>0&&l.heightPx>0&&l.fits),family);
+   reports.push(report);console.log(family,weight,profile.name,Math.max(...report.lines.map(l=>l.widthPx)));
+  }
+  assert.ok(reports[2].lines.some((l,i)=>l.widthPx!==reports[3].lines[i].widthPx),'TN Joy normal/bold must resolve distinct face metrics');
+ }
+});

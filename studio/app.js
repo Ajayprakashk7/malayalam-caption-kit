@@ -134,7 +134,7 @@ async function loadFonts(){
     const name="mckFont"+index;aliases.set(font.family,name);
     for(const weight of ["normal","bold"]){
       if(!font.weights.includes(weight))continue;
-      const f=font.files.find(x=>x.path.includes(weight==="bold"?"-Bold":"-Regular"))??font.files[0];
+      const f=font.files.find(x=>x.path.toLowerCase().includes(weight==="bold"?"-bold":"-regular"))??font.files[0];
       try{const face=new FontFace(name,`url("./${f.path}")`,{weight:weight==="bold"?"700":"400"});await face.load();document.fonts.add(face);}
       catch{aliases.delete(font.family);break;}
     }

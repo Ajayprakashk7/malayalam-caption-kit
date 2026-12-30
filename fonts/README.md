@@ -93,3 +93,18 @@ Three additional SMC families are bundled as exact upstream TTF downloads, not g
 The separate `browser-fonts/` directory and `browser_only_fonts` catalog field contain SMC's [Nupuram Color](https://smc.org.in/fonts/nupuram-color/) and [Nupuram Arrows Color](https://smc.org.in/fonts/nupuram-arrows/) official WOFF2 color files. Both retain OFL notices. They are **not** native bundled families or eligible for native title rendering; the current outline-path implementation removes COLR paint. Browser-only renderer integration is separate and must honor these flags.
 
 See [variable-font research](../docs/variable-font-research.md) for limitations, verified rendering observations and scope.
+
+## Rachana Institute of Typography expansion
+
+Three distinct native families add original traditional display, serif and press-style lettering.
+Only the exact upstream TTF binaries for supported weights are bundled; no conversions, renamed faces, synthetic bold or global installations. Full original license notices are retained. The source tag and archive SHA-256 identify the release; tag commit SHA was not independently resolved.
+
+| Family / version | Official artifact | Reserved Font Name (exact upstream notice) | License | Archive SHA-256 |
+| --- | --- | --- | --- | --- |
+| RIT Karuna 1.2.2 | [karuna tagged artifact](https://gitlab.com/rit-fonts/karuna/-/jobs/artifacts/1.2.2/download?job=build-tag) | Karuna | [RIT-karuna-OFL.txt](licenses/RIT-karuna-OFL.txt) | `d02669d29220de523373fcb4ce6c627cabd85081a2e75ad7abe075e5ee23594e` |
+| RIT Panmana 1.4.3 | [Panmana tagged artifact](https://gitlab.com/rit-fonts/Panmana/-/jobs/artifacts/1.4.3/download?job=build-tag) | Panmana | [RIT-Panmana-OFL.txt](licenses/RIT-Panmana-OFL.txt) | `71f68c8da8bfb3d7c6a3f28f7768711b374aeca0e546642310bff362d5ae3258` |
+| RIT TN Joy 1.5 | [tnjoy tagged artifact](https://gitlab.com/rit-fonts/tnjoy/-/jobs/artifacts/1.5/download?job=build-tag) | TN Joy | [RIT-tnjoy-OFL.txt](licenses/RIT-tnjoy-OFL.txt) | `3a5a9b7290136d32631c468a296978c564c663febda5d74dba6de8ed8ed3430b` |
+
+RIT TN Joy Extra Bold (800) is not bundled because the native interface selects normal or bold only. Bahadur and Chingam remain unbundled research candidates: each reported fallback on one line of the existing 46-line corpus. Independent `hb-shape --no-glyph-names` confirms Bahadur Bold lacks chillu K (U+0D7F) and Chingam Regular lacks vocalic RR (U+0D60), each represented by glyph ID 0. The archive licenses permit unchanged redistribution, but that does not certify shaping.
+
+The qualified native variants measured all 46 corpus lines at 32 and 48 px, no missing glyphs or fallback. RIT Karuna Bold max widths 282/428 px; RIT Panmana Regular 399/597 px; RIT TN Joy Regular 337/503 px and Bold 347/520 px. These are local Pango measurements, not universal coverage or film-title quality certification.
