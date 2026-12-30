@@ -14,7 +14,11 @@ test('studio serves catalog, search, font bytes; refuses remote or unauthorised 
   const {server,origin}=await startStudio();
   try{
     const home=await fetch(origin);assert.equal(home.status,200);
-    assert.match(await home.text(),/Malayalam Typography Library/);
+    const html=await home.text();assert.match(html,/Malayalam Typography Library/);
+    for(const id of ['theme-toggle','specimen-size','panel-title','panel-caption','panel-pack','title-image','render','caption-check','pack'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))??[]).length,1);
+    const sheet=await fetch(origin+'/preview.png');assert.equal(sheet.status,200);assert.equal(sheet.headers.get('content-type'),'image/png');
+    assert.ok((await sheet.arrayBuffer()).byteLength>1000);
+    assert.match(await (await fetch(origin+'/style.css')).text(),/prefers-reduced-motion/);
     const data=await (await fetch(origin+'/api/catalog')).json();
     assert.equal(data.fonts.length,catalog.fonts.length);
     const records=await (await fetch(origin+'/api/find?q=history&kind=title')).json();

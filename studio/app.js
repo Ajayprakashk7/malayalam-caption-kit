@@ -1,14 +1,42 @@
 const el=id=>document.getElementById(id);
 const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
-let catalog,token,kind="",searchSeq=0,titleBlob,captionBlob,packBlob;
+let catalog,token,kind="",searchSeq=0,titleBlob,captionBlob,packBlob,titleRev=0,captionRev=0,packRev=0;
 const aliases=new Map();
 const safeLink=(href,text)=>{const a=node("a","",text);a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a;};
 function notice(id,text){el(id).textContent=text;}
 async function json(url){const r=await fetch(url);if(!r.ok)throw Error("Unable to load library");return r.json();}
 function titleName(s){return s.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());}
+function setTheme(dark){
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  el('theme-toggle').setAttribute('aria-pressed',String(dark));
+  el('theme-toggle').textContent=dark?'Light mode':'Dark mode';
+}
+function resetTitle(){
+  titleRev++;
+  el('title-result').hidden=true;
+  el('recommend-title-result').hidden=true;
+  notice('title-status','');
+  if(titleBlob){URL.revokeObjectURL(titleBlob);titleBlob=undefined;}
+}
+function resetCaption(){
+  captionRev++;
+  el('caption-report').hidden=true;el('caption-download').hidden=true;
+  notice('caption-status','');
+  if(captionBlob){URL.revokeObjectURL(captionBlob);captionBlob=undefined;}
+}
+function resetPack(){
+  packRev++;
+  el('pack-download').hidden=true;notice('pack-status','');
+  if(packBlob){URL.revokeObjectURL(packBlob);packBlob=undefined;}
+}
+function showEditor(mode){
+  for(const b of document.querySelectorAll('.editor-nav button'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  for(const m of ['title','caption','pack'])el('panel-'+m).hidden=m!==mode;
+}
 function selectStyle(kind,id){
-  if(kind==="title"){el("title-style").value=id;el("title-style").focus();}
-  if(kind==="caption"){el("caption-style").value=id;el("caption-style").focus();}
+  showEditor(kind);
+  if(kind==="title"){el("title-style").value=id;resetTitle();resetPack();el("title-style").focus();}
+  if(kind==="caption"){el("caption-style").value=id;resetCaption();resetPack();el("caption-style").focus();}
 }
 async function loadFonts(){
   for(const [index,font] of catalog.fonts.entries()){
@@ -24,10 +52,16 @@ async function loadFonts(){
 function addCard(match){
   const {kind,record:r}=match,family=kind==="font"?r.family:r.font;
   const font=catalog.fonts.find(f=>f.family===family);
-  const card=node("article","card"),head=node("div","card-top"),label=node("h3","",kind==="font"?r.family:titleName(r.id));
+  const card=node("article","card");card.dataset.kind=kind;const head=node("div","card-top"),label=node("h3","",kind==="font"?r.family:titleName(r.id));
   head.append(label,node("span","tag",kind));card.append(head);
+  if(kind==="title"&&["ember","noir","heritage","electric","ink","graphic"].includes(r.id)){
+    const reference=node("div","title-thumb");
+    reference.dataset.title=r.id;reference.setAttribute("role","img");
+    reference.setAttribute("aria-label",titleName(r.id)+" native-rendered example using sample text");
+    card.append(reference);
+  }
   const sample=node("div","specimen",el("specimen").value);sample.lang="ml";
-  if(aliases.has(family)){sample.style.fontFamily=aliases.get(family);sample.style.fontWeight=r.weight==="bold"?"700":"400";}
+  if(aliases.has(family)){sample.dataset.loaded="true";sample.style.fontFamily=aliases.get(family);sample.style.fontWeight=r.weight==="bold"?"700":"400";}
   else sample.textContent="Font preview unavailable";
   card.append(sample);
   const body=node("div","card-body");
@@ -43,7 +77,7 @@ async function search(){
   const current=++searchSeq;
   try{const q=new URLSearchParams({q:el("query").value});if(kind)q.set("kind",kind);
     const results=await json("/api/find?"+q);
-    if(current!==searchSeq)return;el("cards").replaceChildren();el("result-count").textContent=results.length+" results";
+    if(current!==searchSeq)return;el("cards").replaceChildren();el("result-count").textContent=results.length+(results.length===1?" result":" results");
     for(const r of results)addCard(r);
     if(!results.length)el("cards").append(node("p","","No matching fonts or styles. Try a different term."));
   }catch(e){if(current===searchSeq)notice("result-count",e.message);}
@@ -54,48 +88,62 @@ async function post(path,payload){
   return response;
 }
 async function renderTitle(){
-  const button=el("render");button.disabled=true;el("title-result").hidden=true;notice("title-status","Rendering locally…");
+  const rev=++titleRev,button=el("render");button.disabled=true;el("title-result").hidden=true;notice("title-status","Rendering locally…");
   try{const r=await post("/api/title",{text:el("title-text").value,style:el("title-style").value,profile:el("title-profile").value});
-    if(titleBlob)URL.revokeObjectURL(titleBlob);titleBlob=URL.createObjectURL(await r.blob());
+    const blob=await r.blob();if(rev!==titleRev)return;
+    if(titleBlob)URL.revokeObjectURL(titleBlob);titleBlob=URL.createObjectURL(blob);
     el("title-image").src=titleBlob;el("title-download").href=titleBlob;el("title-result").hidden=false;notice("title-status","Actual PNG generated. Review before using in video.");
-  }catch(e){notice("title-status",e.message);}finally{button.disabled=false;}
+  }catch(e){if(rev===titleRev)notice("title-status",e.message);}finally{button.disabled=false;}
 }
 async function caption(mode){
+  const rev=++captionRev;
   for(const id of ["caption-check","caption-export"])el(id).disabled=true;el("caption-report").hidden=true;el("caption-download").hidden=true;notice("caption-status","Checking locally…");
   try{const r=await post("/api/captions",{mode,text:el("caption-text").value,style:el("caption-style").value,format:el("caption-format").value,profile:el("caption-profile").value});
-    if(mode==="check"){const report=await r.json();notice("caption-status",`${report.cueCount} cues · ${report.summary.error} errors · ${report.summary.warning} warnings`);el("caption-report").textContent=JSON.stringify(report,null,2);el("caption-report").hidden=false;}
-    else{if(captionBlob)URL.revokeObjectURL(captionBlob);captionBlob=URL.createObjectURL(await r.blob());el("caption-download").href=captionBlob;el("caption-download").hidden=false;notice("caption-status","Measured ASS export ready. Check final renderer output.");}
-  }catch(e){notice("caption-status",e.message);}finally{for(const id of ["caption-check","caption-export"])el(id).disabled=false;}
+    if(mode==="check"){const report=await r.json();if(rev!==captionRev)return;notice("caption-status",`${report.cueCount} cues · ${report.summary.error} errors · ${report.summary.warning} warnings`);el("caption-report").textContent=JSON.stringify(report,null,2);el("caption-report").hidden=false;}
+    else{const blob=await r.blob();if(rev!==captionRev)return;if(captionBlob)URL.revokeObjectURL(captionBlob);captionBlob=URL.createObjectURL(blob);el("caption-download").href=captionBlob;el("caption-download").hidden=false;notice("caption-status","Measured ASS export ready. Check final renderer output.");}
+  }catch(e){if(rev===captionRev)notice("caption-status",e.message);}finally{for(const id of ["caption-check","caption-export"])el(id).disabled=false;}
 }
 async function recommend(kind){
+  const rev=kind==="title"?++titleRev:++captionRev;
   const id=kind==="title"?"recommend-title":"recommend-caption",button=el(id),
     resultId=kind==="title"?"recommend-title-result":"caption-report";
   button.disabled=true;el(resultId).hidden=true;
   try{
     const r=await post("/api/recommend",{kind,text:el(kind==="title"?"title-text":"caption-text").value,
       mood:el("mood").value,profile:el(kind==="title"?"title-profile":"caption-profile").value,format:el("caption-format").value});
-    const j=await r.json(),candidate=j.results.find(x=>x.viable);
-    if(candidate)el(kind==="title"?"title-style":"caption-style").value=candidate.style;
+    const j=await r.json();if(rev!==(kind==="title"?titleRev:captionRev))return;const candidate=j.results.find(x=>x.viable);
+    if(candidate){const select=el(kind==="title"?"title-style":"caption-style");if(select.value!==candidate.style){if(kind==="title")resetTitle();else resetCaption();resetPack();select.value=candidate.style;}}
     el(resultId).textContent=j.results.map(x=>`${x.viable?"✓":"×"} ${titleName(x.style)} · ${x.font} · ${x.viable?x.fontSize+"px":""} ${x.reason}`).join("\n");
     el(resultId).hidden=false;
   }catch(e){el(resultId).textContent=e.message;el(resultId).hidden=false;}finally{button.disabled=false;}
 }
 async function exportPack(){
-  const b=el("pack");b.disabled=true;el("pack-download").hidden=true;
+  const rev=++packRev,b=el("pack");b.disabled=true;el("pack-download").hidden=true;
   if(el("title-profile").value!==el("caption-profile").value){notice("pack-status","Choose the same frame for title and caption.");b.disabled=false;return;}
   notice("pack-status","Building and verifying pack locally…");
   try{const r=await post("/api/pack",{titleText:el("title-text").value,captions:el("caption-text").value,
       titleStyle:el("title-style").value,captionStyle:el("caption-style").value,format:el("caption-format").value,profile:el("title-profile").value});
-    if(packBlob)URL.revokeObjectURL(packBlob);packBlob=URL.createObjectURL(await r.blob());
+    const blob=await r.blob();if(rev!==packRev)return;if(packBlob)URL.revokeObjectURL(packBlob);packBlob=URL.createObjectURL(blob);
     el("pack-download").href=packBlob;el("pack-download").hidden=false;notice("pack-status","Verified ZIP ready. Review final video before publishing.");
-  }catch(e){notice("pack-status",e.message);}finally{b.disabled=false;}
+  }catch(e){if(rev===packRev)notice("pack-status",e.message);}finally{b.disabled=false;}
 }
 (async()=>{
   try{[catalog,{token}]=await Promise.all([json("/api/catalog"),json("/api/session")]);
     for(const [id,n] of [["font-count",catalog.fonts.length],["caption-count",catalog.caption_styles.length],["title-count",catalog.title_styles.length]])el(id).textContent=n;
     for(const [id,records] of [["title-style",catalog.title_styles],["caption-style",catalog.caption_styles]])for(const r of records){const o=node("option","",titleName(r.id)+" · "+r.font);o.value=r.id;el(id).append(o);}
     await loadFonts();await search();
-    el("query").addEventListener("input",search);el("specimen").addEventListener("input",search);
+    setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
+    el('theme-toggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme!=='dark'));
+    for(const b of document.querySelectorAll('.preview-options button'))b.addEventListener('click',()=>{
+      el('title-image').dataset.bg=b.dataset.bg;
+      for(const other of document.querySelectorAll('.preview-options button'))other.setAttribute('aria-pressed',String(other===b));
+    });
+    for(const id of ['title-style','title-text','title-profile'])el(id).addEventListener('input',()=>{resetTitle();resetPack();});
+    for(const id of ['caption-style','caption-format','caption-text','caption-profile'])el(id).addEventListener('input',()=>{resetCaption();resetPack();});
+    el("mood").addEventListener("input",()=>{resetTitle();resetCaption();});
+    el("query").addEventListener("input",search);el("specimen").addEventListener("input",()=>{for(const sample of el("cards").querySelectorAll('.specimen'))if(sample.dataset.loaded==='true')sample.textContent=el('specimen').value;});
+    el('specimen-size').addEventListener('input',()=>{const size=el('specimen-size').value;el('size-value').value=size;document.documentElement.style.setProperty('--specimen-size',size+'px');});
+    for(const b of document.querySelectorAll('.editor-nav button'))b.addEventListener('click',()=>showEditor(b.dataset.mode));
     for(const b of el("tabs").querySelectorAll("button"))b.addEventListener("click",()=>{kind=b.dataset.kind;for(const other of el("tabs").querySelectorAll("button"))other.setAttribute("aria-pressed",String(other===b));search();});
     el("render").addEventListener("click",renderTitle);el("recommend-title").addEventListener("click",()=>recommend("title"));el("recommend-caption").addEventListener("click",()=>recommend("caption"));el("pack").addEventListener("click",exportPack);el("caption-check").addEventListener("click",()=>caption("check"));el("caption-export").addEventListener("click",()=>caption("export"));
   }catch(e){notice("result-count",e.message);}
