@@ -30,7 +30,7 @@ try{
   const observed=tools.map(({name,title,description,inputSchema,annotations})=>({name,title,description,inputSchema,annotations})).sort((a,b)=>a.name.localeCompare(b.name));
   assert.deepEqual(observed,contract.tools);
   assert.deepEqual(observed.map(t=>t.name),receipt.toolNames);
-  assert.equal(observed.length,11);
+  assert.equal(observed.length,12);
   const call=(name,args={})=>c.callTool({name,arguments:args});
   const caps=(await call('mck_capabilities')).structuredContent;
   assert.equal(caps.network,false);
@@ -47,10 +47,11 @@ try{
     const ass=(await call('mck_export_captions',{subtitles:sample,style:'classic'})).structuredContent;
     assert.equal(sha(Buffer.from(ass.ass)),ass.sha256);
     assert.equal(ass.report.fontIntegrity,'verified-bundled');
-    console.log('PACKAGED NATIVE PNG & ASS PASS');
+    const bilingual=await call('mck_render_title_lockup',{title:'കേരളം',translation:'KERALA',metadata:'CHAPTER 01'});assert.equal(bilingual.isError??false,false);const lockup=Buffer.from(bilingual.content.find(x=>x.type==='image').data,'base64');assert.equal(sha(lockup),bilingual.structuredContent.sha256);assert.equal(bilingual.structuredContent.roles.length,3);
+    console.log('PACKAGED NATIVE PNG, LOCKUP & ASS PASS');
   } else {
     assert.ok(result.isError);
     console.log('PACKAGED TEXT/CATALOG PASS; native rendering correctly unavailable');
   }
-  console.log('PACKAGED MANIFEST, LOCK, 11 TOOL CONTRACT AND STDIO PASS');
+  console.log('PACKAGED MANIFEST, LOCK, 12 TOOL CONTRACT AND STDIO PASS');
 }finally{await c.close();}

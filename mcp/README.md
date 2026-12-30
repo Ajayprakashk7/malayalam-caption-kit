@@ -30,6 +30,7 @@ Launch locally with `node /absolute/path/to/malayalam-caption-kit/mcp/server.mjs
 | mck_check_captions | Timing and grapheme-based QC for SRT/VTT |
 | mck_recommend_typography | Actual render/fit results ranked by catalog mood |
 | mck_render_title | Actual transparent PNG image + size and SHA-256 |
+| mck_render_title_lockup | Measured bilingual transparent PNG, role bounds and SHA-256 |
 | mck_export_captions | Complete measured ASS text + receipt |
 | mck_build_production_pack | Actual ZIP receipt and opt-in embedded archive |
 

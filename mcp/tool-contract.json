@@ -476,6 +476,67 @@
       }
     },
     {
+      "name": "mck_render_title_lockup",
+      "title": "Render bilingual title with measured hierarchy",
+      "description": "Create a transparent native Malayalam title, Latin-script translation and optional episode label, with distinct role sizes, center or lower-left composition, and measured alpha bounds. No footage overlay or final contrast guarantee.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "translation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "metadata": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "theme": {
+            "default": "monsoon",
+            "type": "string",
+            "enum": [
+              "monsoon",
+              "heritage",
+              "noir"
+            ]
+          },
+          "layout": {
+            "default": "center",
+            "type": "string",
+            "enum": [
+              "center",
+              "lower-left"
+            ]
+          },
+          "profile": {
+            "default": "720x1280",
+            "type": "string",
+            "enum": [
+              "720x1280",
+              "1080x1920"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "translation"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "mck_search_catalog",
       "title": "Search licensed fonts and styles",
       "description": "Search the canonical catalog by genre, font family, effect or use. Result includes exact font provenance or style commands. Page with offset and limit.",

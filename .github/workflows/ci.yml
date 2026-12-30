@@ -42,7 +42,10 @@ jobs:
           MCK_TEST_FONT: Noto Sans Malayalam
       - run: node --test tests/render.integration.mjs
       - run: node --test tests/title.integration.mjs
+      - run: node --test tests/title-lockup.integration.mjs
       - run: node --test tests/production.integration.mjs
       - run: node --test tests/catalog-evidence.integration.mjs
       - run: npm ci --prefix mcp --ignore-scripts --no-audit --no-fund
       - run: npm test --prefix mcp
+      - run: node scripts/build-desktop-plugin.mjs "$RUNNER_TEMP/mck-plugin" --native
+      - run: node scripts/test-desktop-plugin.mjs "$RUNNER_TEMP/mck-plugin"
