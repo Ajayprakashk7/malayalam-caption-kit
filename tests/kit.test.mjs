@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   parseSubtitles, writeSubtitles, convert, graphemes, graphemeCount,
   graphemeSlice, startsWithOrphanSign, breakLines, splitTextBalanced,
-  checkDocument, fixDocument, generateAss, karaokeText, REEL_PROFILE, VERTICAL_1080, VERTICAL_720,
+  checkDocument, formatReport, fixDocument, generateAss, karaokeText, REEL_PROFILE, VERTICAL_1080, VERTICAL_720,
   parseTimestamp, formatSrtTime, formatAssTime,
 } from "../dist/index.js";
 
@@ -64,7 +64,40 @@ test("WebVTT QC decodes references once after removing markup", () => {
   const profile = { ...REEL_PROFILE, maxGraphemesPerLine: 10 };
   const [issue] = checkDocument(doc, profile).issues;
   assert.equal(issue.rule, "line-too-long");
-  assert.ok(issue.message.includes("<b>\u00a0&lt; &copy; &amp"));
+  assert.ok(issue.message.includes("<b>\u00a0&lt; © &amp"));
+});
+
+test("WebVTT numeric QC references are bounded, one-pass and do not rewrite source", () => {
+  const text = "മഴ &#38; കാറ്റ് &#x26; &#X26; &lrm; &rlm; &copy; &#128;";
+  const doc = parseSubtitles("WEBVTT\n\n00:00.000 --> 00:03.000\n" + text, "a.vtt");
+  const before = structuredClone(doc);
+  const plain = checkDocument(doc, {...REEL_PROFILE,maxGraphemesPerLine: 1});
+  assert.ok(plain.issues[0].message.includes("മഴ & കാറ്റ് & &   © €"));
+  assert.ok(!plain.issues.some(i => i.rule === "mixed-script"));
+  assert.deepEqual(doc,before);
+  assert.equal(parseSubtitles(writeSubtitles(doc,"vtt"),"a.vtt").cues[0].text,text);
+  const malformed = "&unknown; &#xZ; &#; &#38 &amp;#38; &#0; &#xD800; &#999999999999999999999999;";
+  const invalid = parseSubtitles("WEBVTT\n\n00:00.000 --> 00:03.000\n" + malformed, "a.vtt");
+  const report = checkDocument(invalid,{...REEL_PROFILE,maxGraphemesPerLine:1});
+  assert.ok(report.issues.some(i => i.rule === "broken-unicode"));
+  assert.ok(report.issues.some(i => i.message.includes("&unknown; &#xZ; &#; &#38 &#38;")));
+});
+
+test("QC Markdown escapes decoded markup and syntax, JSON remains literal text", () => {
+  const text = "&lt;b&gt;literal&lt;/b&gt; | [x](https://example.invalid) &#27;";
+  const doc = parseSubtitles("WEBVTT\n\n00:00.000 --> 00:03.000\n" + text, "a.vtt");
+  const report = checkDocument(doc,{...REEL_PROFILE,maxGraphemesPerLine:1});
+  const md = formatReport(report,"markdown");
+  assert.ok(md.includes("&#60;b&#62;literal&#60;&#47;b&#62;"));
+  assert.ok(!md.includes("<b>"));
+  assert.ok(!md.includes("[x]("));
+  assert.ok(md.includes("&#124;"));
+  const json = JSON.parse(formatReport(report,"json"));
+  assert.ok(json.issues.some(i => i.message.includes("<b>literal</b>")));
+  const control = parseSubtitles("WEBVTT\n\n00:00.000 --> 00:03.000\n&#27;[31m", "a.vtt");
+  const controlReport = checkDocument(control,{...REEL_PROFILE,maxGraphemesPerLine:1});
+  assert.ok(!formatReport(controlReport,"text").includes("\x1b"));
+  assert.ok(formatReport(controlReport,"text").includes("\\u001b"));
 });
 
 test("SRT and ASS QC keep literal WebVTT references", () => {
