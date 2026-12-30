@@ -60,7 +60,11 @@
                       "monsoon",
                       "press",
                       "archive",
-                      "brush"
+                      "brush",
+                      "kinetic",
+                      "etched",
+                      "risograph",
+                      "lumen"
                     ]
                   }
                 },
@@ -231,7 +235,11 @@
               "monsoon",
               "press",
               "archive",
-              "brush"
+              "brush",
+              "kinetic",
+              "etched",
+              "risograph",
+              "lumen"
             ]
           },
           "captionStyle": {
@@ -699,7 +707,11 @@
               "monsoon",
               "press",
               "archive",
-              "brush"
+              "brush",
+              "kinetic",
+              "etched",
+              "risograph",
+              "lumen"
             ]
           },
           "profile": {

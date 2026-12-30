@@ -42,6 +42,7 @@ jobs:
           MCK_TEST_FONT: Noto Sans Malayalam
       - run: node --test tests/render.integration.mjs
       - run: node --test tests/title.integration.mjs
+      - run: node --test tests/film-treatments.integration.mjs
       - run: node --test tests/title-lockup.integration.mjs
       - run: node --test tests/lockup-studio.integration.mjs
       - run: node --test tests/editor-pack.integration.mjs
