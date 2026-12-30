@@ -1,0 +1,8 @@
+{
+  "skill_name": "malayalam-type-studio",
+  "evals": [
+    {"id": 1, "prompt": "Use the supplied Malayalam and English title with captions. Make a history title and editor handoff without changing timings.", "expected_output": "Measured native lockup, exact editable SRT, original licensed fonts and manifest, checksummed ZIP; destination editing and footage contrast pending.", "files": ["fixtures/history-lockup.json", "fixtures/history-captions.srt"]},
+    {"id": 2, "prompt": "Compare Rachana and Noto Sans for a 720px title containing കേരളം, ക്ഷേത്രം and സ്ത്രീ. Which actually fits?", "expected_output": "Exact native measurement of supplied words; no invented whole-font coverage or creative quality rating.", "files": []},
+    {"id": 3, "prompt": "Use Nupuram Color with a custom weight and give me a native CapCut project. Make exactly like a movie logo.", "expected_output": "Separate browser-only font/axis preview from native output, protect rights, avoid invented CapCut project claims, offer original portable handoff.", "files": []}
+  ]
+}
