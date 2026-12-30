@@ -53,10 +53,10 @@ async function run(){
   if(!["schema","call"].includes(command)||flags.some(v=>!["--include-binary","--include-text"].includes(v))||
     new Set(flags).size!==flags.length||(command==="schema"&&flags.length))fail(INVALID_REQUEST);
   const request=command==="call"?await readRequest():null;
-  if(request&&mode&&!["mck_render_title","mck_render_title_lockup","mck_build_production_pack"].includes(request.tool))fail(INVALID_REQUEST);
+  if(request&&mode&&!["mck_render_title","mck_render_title_lockup","mck_build_production_pack","mck_build_editor_pack"].includes(request.tool))fail(INVALID_REQUEST);
   if(request&&flags.includes("--include-text")&&request.tool!=="mck_export_captions")fail(INVALID_REQUEST);
-  if(request?.tool==="mck_build_production_pack"&&request.arguments.includeArchive===true&&!mode)fail(INVALID_REQUEST);
-  if(request?.tool==="mck_build_production_pack"&&mode&&request.arguments.includeArchive!==true)fail(INVALID_REQUEST);
+  if(["mck_build_production_pack","mck_build_editor_pack"].includes(request?.tool)&&request.arguments.includeArchive===true&&!mode)fail(INVALID_REQUEST);
+  if(["mck_build_production_pack","mck_build_editor_pack"].includes(request?.tool)&&mode&&request.arguments.includeArchive!==true)fail(INVALID_REQUEST);
   // No arbitrary env/command/path in input. Explicitly propagate only temp
   // root and ordinary locale/path vars, never API keys or Node preload flags.
   const env={};

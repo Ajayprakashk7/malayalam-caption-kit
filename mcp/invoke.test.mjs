@@ -54,6 +54,13 @@ test("real native assets verified, receipt only by default, explicit PNG/ASS/ZIP
   const zip=call("mck_build_production_pack",{...args,includeArchive:true},"--include-binary");
   const content=Buffer.from(zip.artifact.base64,"base64");assert.equal(content.readUInt32LE(0),0x04034b50);
   assert.equal(sha(content),zip.result.sha256);assert.equal(zip.result.sha256,pack.result.sha256);
+  const editorArgs={title:{kind:"legacy",text:"കേരളം",style:"heritage"},captions:sample,captionStyle:"classic"};
+  const editorReceipt=call("mck_build_editor_pack",editorArgs);assert.equal(editorReceipt.result.archiveIncluded,false);
+  const editorZip=call("mck_build_editor_pack",{...editorArgs,includeArchive:true},"--include-binary");
+  assert.equal(sha(Buffer.from(editorZip.artifact.base64,"base64")),editorZip.result.sha256);
+  assert.equal(editorZip.result.sha256,editorReceipt.result.sha256);
+  const denied=raw(JSON.stringify({tool:"mck_build_editor_pack",arguments:{...editorArgs,includeArchive:true}}));assert.ok(denied.status>0);assert.equal(JSON.parse(denied.stdout).ok,false);
+
 });
 test("one-shot cancellation leaves only unrelated temp sentinel",{skip:!native||process.platform==="win32"},async()=>{
   const root=mkdtempSync(join(tmpdir(),"mck-invoke-cancel-"));writeFileSync(join(root,"keep"),"safe");
