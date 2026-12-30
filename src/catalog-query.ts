@@ -1,6 +1,7 @@
 /** Structured discovery and bounded evidence for the existing versioned catalog. */
 import {withVerifiedFontSet,type VerifiedFontSet} from "./font-integrity.js";
-import { loadCatalog, type Catalog, type CatalogKind, type FontRecord } from "./catalog.js";
+import { loadCatalog, type Catalog, type CatalogKind, type FontRecord, type TitleRecord } from "./catalog.js";
+import { fixedNativeTitleAxes, type FixedNativeAxis } from "./native-variation.js";
 import { checkShapedWidth, type ShapeReport } from "./shape.js";
 import { VERTICAL_720, VERTICAL_1080 } from "./assgen.js";
 import type { FontWeight } from "./typography.js";
@@ -24,6 +25,8 @@ export interface CatalogEntry {
   weights: FontWeight[];
   axes: FontRecord["axes"];
   capabilities: FontRecord["capabilities"];
+  fixedNativeAxes: FixedNativeAxis[];
+  arbitraryNativeAxisOverrides: false;
   use: string;
   genre: string | null;
   description: string;
@@ -112,15 +115,16 @@ export function normalizeCatalog(catalog: Catalog = loadCatalog()): CatalogEntry
       const genre = "genre" in style ? style.genre : null;
       const description = "effect" in style ? style.effect : style.description;
       requireValue(boundedString(description) && (genre === null || boundedString(genre)), "invalid style metadata");
-      entries.push(toEntry(kind, style.id, f, style.weight, genre, description, style.command));
+      const variation=kind==="title"?fixedNativeTitleAxes(style as TitleRecord,f):[];
+      entries.push(toEntry(kind, style.id, f, style.weight, genre, description, style.command,variation));
     }
   }
   return entries;
 }
 function toEntry(kind: CatalogKind, id: string, f: FontRecord, weight: FontWeight | null, genre: string | null,
-                 description: string, command: string | null): CatalogEntry {
+                 description: string, command: string | null, fixedNativeAxes: FixedNativeAxis[] = []): CatalogEntry {
   return {
-    kind, id, family:f.family, weight, weights:weight ? [weight] : [...f.weights],axes:f.axes??[],capabilities:f.capabilities,
+    kind, id, family:f.family, weight, weights:weight ? [weight] : [...f.weights],axes:f.axes??[],capabilities:f.capabilities,fixedNativeAxes,arbitraryNativeAxisOverrides:false,
     use:f.use, genre, description, command,
     provenance:{declaredLicense:f.license, declaredLicenseOptions:f.license_options ?? null,
       upstream:f.source,authorUpstream:f.author_source ?? null,licensePath:f.license_file,

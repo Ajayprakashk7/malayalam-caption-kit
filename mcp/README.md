@@ -117,7 +117,13 @@ the host or model keeps your input or results local.
 and optional browser axis selections. Exact case-sensitive axis tags,
 finite values, declared range and duplicate-axis checks are enforced.
 Unknown fields and paths are rejected. A native style fixes its declared
-family and weight; arbitrary native axes are rejected. Native family-only
+family and named weight. Recipe v2 exposes fixed native axes for Kinetic,
+Etched and Risograph, with the numeric wght overriding the nominal bold
+label; unlisted native axes are not measured or asserted. Arbitrary native
+axis overrides remain rejected. The older native_variable_axes=false
+metadata means arbitrary customization, not absence of these fixed presets.
+Capability, font details and title-render receipts show fixed preset axes.
+Native family-only
 recipes support measurement, not arbitrary native output rendering. Browser
 plans return declared axis defaults and requested overrides; color display
 fonts are browser-preview only and not spoken-caption/ASS/native outputs.

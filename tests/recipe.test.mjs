@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
-import {planTypographyRecipe} from "../dist/index.js";
+import {planTypographyRecipe,loadCatalog,normalizeCatalog,TITLE_STYLES} from "../dist/index.js";
 test("native role and exact named style resolve to bounded native tool without fit claim",()=>{
   const r=planTypographyRecipe({target:"native",role:"title",style:"heritage"});
   assert.equal(r.family,"Rachana");assert.equal(r.effectiveWeight,"bold");
@@ -38,4 +38,44 @@ test("invalid role, family, axis, controls, weight collision and arbitrary file 
     {...b,family:"Nupuram Color",role:"caption"},{...b,profile:"900x1600"},
     {...b,style:"heritage"},{...b,axes:[{tag:"wght",value:700,css:"bad"}]}
   ])assert.throws(()=>planTypographyRecipe(invalid));
+});
+
+test("fixed native title instances report explicit axes and no false named effective weight",()=>{
+  const expected={
+    kinetic:[{tag:"SOFT",value:0},{tag:"slnt",value:-10},{tag:"wdth",value:85},{tag:"wght",value:850}],
+    etched:[{tag:"wght",value:700}],
+    risograph:[{tag:"opsz",value:48},{tag:"wdth",value:110},{tag:"wght",value:800}]
+  };
+  const catalog=loadCatalog();
+  const rows=normalizeCatalog(catalog);
+  for(const [style,axes] of Object.entries(expected)){
+    const r=planTypographyRecipe({target:"native",role:"title",style},catalog);
+    assert.equal(r.recipeVersion,2);assert.equal(r.capability,"native-fixed-style-available");
+    assert.equal(r.axisMode,"fixed-title-preset");assert.equal(r.arbitraryNativeAxisOverrides,false);
+    assert.deepEqual(r.requestedAxes,[]);assert.deepEqual(r.effectiveAxes,axes);
+    assert.equal(r.effectiveWeight,null);assert.equal(r.requestedWeight,"bold");
+    assert.equal(r.family,TITLE_STYLES[style].font);assert.equal(r.coverage,"unmeasured");
+    assert.match(r.scope,/unlisted axes are not measured/);
+    assert.deepEqual(rows.find(row=>row.id===style&&row.kind==="title").fixedNativeAxes,axes);
+    assert.equal(r.catalogSerializedSha256,createHash("sha256").update(JSON.stringify(catalog)).digest("hex"));
+    assert.throws(()=>planTypographyRecipe({target:"native",role:"title",style,axes:[axes[0]]}));
+  }
+  const lumen=planTypographyRecipe({target:"native",role:"title",style:"lumen"});
+  assert.equal(lumen.capability,"native-style-available");assert.equal(lumen.effectiveWeight,"bold");
+  assert.deepEqual(lumen.effectiveAxes,[]);assert.equal(lumen.axisMode,"named-weight-only");
+});
+test("fixed native variation declarations cannot drift from compiled preset or declared axis ranges",()=>{
+  for(const mutate of [
+    c=>delete c.title_styles.find(f=>f.id==="kinetic").native_variation,
+    c=>c.title_styles.find(f=>f.id==="kinetic").native_variation="wght=850,wdth=85,slnt=-10,SOFT=0,SOFT=50",
+    c=>c.title_styles.find(f=>f.id==="kinetic").native_variation="wght=9999",
+    c=>c.title_styles.find(f=>f.id==="lumen").native_variation="wght=700",
+    c=>c.fonts.find(f=>f.family==="Nupuram").axes=c.fonts.find(f=>f.family==="Nupuram").axes.filter(a=>a.tag!=="SOFT"),
+    c=>c.fonts.find(f=>f.family==="Malini").axes.find(a=>a.tag==="opsz").max=47,
+    c=>c.title_styles.find(f=>f.id==="kinetic").font="Malini",
+  ]){
+    const c=loadCatalog();mutate(c);
+    assert.throws(()=>normalizeCatalog(c),/Invalid catalog/);
+    assert.throws(()=>planTypographyRecipe({target:"native",role:"title",style:"kinetic"},c),/Invalid catalog/);
+  }
 });

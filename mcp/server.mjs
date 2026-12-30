@@ -9,7 +9,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadCatalog, searchCatalog, frameProfile, parseSubtitles, checkDocument, REEL_PROFILE,
   checkShapedWidth, renderTitle, recommendTypography, fitCaption, productionPack, BUNDLED_FONTS,
-  typographyNames, TITLE_STYLES, graphemeCount, queryTypography, compareSpecimen, renderTitleLockup, LOCKUP_THEMES, editorPack, planTypographyRecipe } from "../dist/index.js";
+  typographyNames, TITLE_STYLES, graphemeCount, queryTypography, compareSpecimen, renderTitleLockup, LOCKUP_THEMES, editorPack, planTypographyRecipe, fixedNativeTitleAxes } from "../dist/index.js";
 const catalog=loadCatalog();
 const annotations={readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false};
 const profile=z.enum(["720x1280","1080x1920"]).default("720x1280");
@@ -39,10 +39,20 @@ function plainDoc(text,fmt){
 function previewReport(report){
   return {...report,lines:report.lines.slice(0,200),lineCount:report.lines.length,linesTruncated:report.lines.length>200};
 }
+function fixedStyleInfo(style){
+  const title=catalog.title_styles.find(s=>s.id===style);
+  const font=catalog.fonts.find(f=>f.family===title?.font);
+  if(!title||!font)throw Error("Catalog title preset unavailable");
+  const axes=fixedNativeTitleAxes(title,font);
+  return {style:title.id,family:title.font,axes};
+}
+function fixedStyleList(family){
+  return catalog.title_styles.filter(s=>!family||s.font===family).map(s=>fixedStyleInfo(s.id)).filter(s=>s.axes.length);
+}
 function fontDetails(family){
   const f=catalog.fonts.find(x=>x.family===family);
   if(!f||!BUNDLED_FONTS.includes(family))throw Error("Use an exact bundled font family from mck_search_catalog.");
-  return f;
+  return {...f,arbitraryNativeAxisOverrides:false,nativeFixedTitleStyles:fixedStyleList(family)};
 }
 const handlers=new Map();
 const heavy=new Set(["mck_compare_fonts","mck_recommend_typography","mck_render_title","mck_render_title_lockup","mck_export_captions","mck_build_production_pack","mck_build_editor_pack"]);
@@ -118,6 +128,7 @@ export function createServer(){
     "Check the catalog version, supported frame sizes, and whether optional native helpers are present. Presence is not a render test.",
     z.strictObject({}),()=>output({adapterVersion:version,catalogVersion:catalog.schema_version,transport:"stdio",network:false,
       profiles:catalog.profiles,fonts:catalog.fonts.length,browserOnlyFonts:catalog.browser_only_fonts?.length??0,titleStyles:catalog.title_styles.length,captionStyles:catalog.caption_styles.length,
+      nativeCustomization:{namedWeights:["normal","bold"],arbitraryAxisOverrides:false,fixedTitleStyles:fixedStyleList(),scope:"Fixed axes are built into named title presets; no arbitrary native axes or new render evidence from capability listing."},
       nativeHelpersPresent:{measure:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url))),title:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title",import.meta.url))),lockup:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title-lockup",import.meta.url)))},
       limitations:"No arbitrary file input/output, no network, no publishing. Native checks require the local build."}));
   register(server,"mck_search_catalog","Search licensed fonts and styles",
@@ -135,7 +146,7 @@ export function createServer(){
     "Look up one bundled Unicode Malayalam family (exact family from catalog); returns original asset SHA-256, source, license file, available weights, and any measured coverage in the catalog.",
     z.strictObject({family:z.string().min(1).max(128)}),({family})=>output(fontDetails(family)));
   register(server,"mck_plan_typography","Plan a stateless typography recipe",
-    "Choose an exact native role/style or font for measurement, or browser-preview family with declared axis values. Outputs a versioned recipe and catalog/font/license digests, never text or a new render/fit claim.",
+    "Choose exact native role/style (including fixed title presets) or font for named-weight measurement, or a browser-preview family with declared axis values. Arbitrary native overrides are refused. Outputs versioned recipe and digests, never a new render/fit claim.",
     z.strictObject({target:z.enum(["native","browser-preview"]),role:type,family:z.string().min(1).max(128).optional(),style:z.string().min(1).max(64).optional(),weight:z.enum(["normal","bold"]).optional(),profile,axes:z.array(z.strictObject({tag:z.string().regex(/^[A-Za-z0-9]{4}$/),value:z.number().finite()})).max(16).default([])}),
     args=>output(planTypographyRecipe(args,catalog)));
   register(server,"mck_compare_fonts","Measure Malayalam text across fonts",
@@ -157,7 +168,7 @@ export function createServer(){
   register(server,"mck_render_title","Render a genuine transparent title PNG",
     "Render one to three short Unicode Malayalam lines in a native Pango/Cairo cinematic title style. Returns actual PNG image content, SHA-256 and frame dimensions. It does not write files to user paths.",
     z.strictObject({text:title,style:titleStyle,profile}),
-    ({text,style,profile})=>{const p=frameProfile(profile),r=renderTitle(text,style,p.playResX,p.playResY);if(r.png.length>pngLimit)throw Error("PNG exceeds MCP image size limit; use local CLI export.");const receipt={style:r.style,fontSize:r.fontSize,width:p.playResX,height:p.playResY,mimeType:"image/png",sha256:sha(r.png),bytes:r.png.length,filename:"title.png"};return {structuredContent:receipt,content:[{type:"text",text:JSON.stringify(receipt)},{type:"image",mimeType:"image/png",data:r.png.toString("base64")}]};});
+    ({text,style,profile})=>{const fixed=fixedStyleInfo(style),p=frameProfile(profile),r=renderTitle(text,style,p.playResX,p.playResY);if(r.png.length>pngLimit)throw Error("PNG exceeds MCP image size limit; use local CLI export.");const receipt={style:r.style,fontSize:r.fontSize,nativeVariation:{mode:fixed.axes.length?"fixed-title-preset":"named-weight-only",appliedPresetAxes:fixed.axes,scope:"Preset-declared axes; no independent runtime axis measurement."},width:p.playResX,height:p.playResY,mimeType:"image/png",sha256:sha(r.png),bytes:r.png.length,filename:"title.png"};return {structuredContent:receipt,content:[{type:"text",text:JSON.stringify(receipt)},{type:"image",mimeType:"image/png",data:r.png.toString("base64")}]};});
   register(server,"mck_render_title_lockup","Render bilingual title with measured hierarchy",
     "Create a transparent native Malayalam title, Latin-script translation and optional episode label, with distinct role sizes, center or lower-left composition, and measured alpha bounds. No footage overlay or final contrast guarantee.",
     z.strictObject({title:z.string().min(1).max(240),translation:z.string().min(1).max(240),metadata:z.string().max(120).optional(),theme:z.enum(Object.keys(LOCKUP_THEMES)).default("monsoon"),layout:z.enum(["center","lower-left"]).default("center"),profile}),

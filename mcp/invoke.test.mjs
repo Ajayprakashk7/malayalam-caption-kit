@@ -76,3 +76,22 @@ test("one-shot cancellation leaves only unrelated temp sentinel",{skip:!native||
     assert.deepEqual(readdirSync(root),["keep"]);
   }finally{if(p.exitCode===null){p.kill("SIGTERM");await ended;}rmSync(root,{recursive:true,force:true});}
 });
+
+test("fixed film instances through one-shot capability, recipe and native title PNG",{skip:!native},()=>{
+  const caps=call("mck_capabilities").result;
+  assert.equal(caps.titleStyles,14);assert.equal(caps.nativeCustomization.arbitraryAxisOverrides,false);
+  assert.deepEqual(caps.nativeCustomization.fixedTitleStyles.map(s=>s.style).sort(),["etched","kinetic","risograph"]);
+  const font=call("mck_font_details",{family:"Malini"}).result;
+  assert.ok(font.nativeFixedTitleStyles.some(s=>s.style==="risograph"));
+  for(const style of ["kinetic","etched","risograph","lumen"]){
+    const recipe=call("mck_plan_typography",{target:"native",role:"title",style}).result;
+    const rendered=call("mck_render_title",{text:"കേരളം",style},"--include-binary");
+    assert.equal(recipe.recipeVersion,2);
+    assert.deepEqual(recipe.effectiveAxes,rendered.result.nativeVariation.appliedPresetAxes);
+    assert.equal(recipe.axisMode,rendered.result.nativeVariation.mode);
+    assert.equal(sha(Buffer.from(rendered.artifact.base64,"base64")),rendered.result.sha256);
+    assert.equal(rendered.result.width,720);
+  }
+  const denied=raw(JSON.stringify({tool:"mck_plan_typography",arguments:{target:"native",role:"title",style:"kinetic",axes:[{tag:"wght",value:700}]}}));
+  assert.equal(denied.status,1);assert.equal(JSON.parse(denied.stdout).ok,false);
+});
