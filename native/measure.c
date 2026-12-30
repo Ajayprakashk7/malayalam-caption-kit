@@ -12,7 +12,8 @@
 #include <errno.h>
 
 int main(int argc, char **argv) {
-    if (argc != 5 || !argv[1][0] || (strcmp(argv[3], "normal") && strcmp(argv[3], "bold"))) return 2;
+    int clinic = argc == 6 && !strcmp(argv[5], "--clusters");
+    if ((!clinic && argc != 5) || !argv[1][0] || (strcmp(argv[3], "normal") && strcmp(argv[3], "bold"))) return 2;
     char *end = NULL;
     errno = 0;
     long size = strtol(argv[2], &end, 10);
@@ -58,21 +59,42 @@ int main(int argc, char **argv) {
         PangoRectangle ink, logical;
         pango_layout_get_pixel_extents(layout, &ink, &logical);
         int fallback = 0;
+        int min = MIN(ink.x, logical.x);
+        int max = MAX(ink.x + ink.width, logical.x + logical.width);
+        /* Keep the original 4-metric protocol unless the caller opts in. */
+        if (clinic) printf("%d\t%d\t%d", max-min, logical.height, pango_layout_get_unknown_glyphs_count(layout));
         PangoLayoutIter *iter = pango_layout_get_iter(layout);
         do {
             PangoLayoutRun *run = pango_layout_iter_get_run_readonly(iter);
             if (run && run->item && run->item->analysis.font) {
                 PangoFontDescription *actual = pango_font_describe(run->item->analysis.font);
                 const char *family = pango_font_description_get_family(actual);
-                if (!family || g_ascii_strcasecmp(family, argv[1])) fallback = 1;
+                int substituted = !family || g_ascii_strcasecmp(family, argv[1]);
+                if (substituted) fallback = 1;
+                if (clinic) {
+                    /* Pango gives absolute UTF-8 byte offsets into layout text.
+                       RTL cluster glyph ranges run backwards. */
+                    PangoGlyphItemIter ci;
+                    for (gboolean more = pango_glyph_item_iter_init_start(&ci, run, line); more;
+                         more = pango_glyph_item_iter_next_cluster(&ci)) {
+                        int unknown = 0;
+                        int step = ci.start_glyph < ci.end_glyph ? 1 : -1;
+                        for (int g = ci.start_glyph; g != ci.end_glyph; g += step)
+                            if (run->glyphs->glyphs[g].glyph & PANGO_GLYPH_UNKNOWN_FLAG) unknown++;
+                        if (substituted || unknown) {
+                            printf("\t%d:%d:%d:%d:", ci.start_index, ci.end_index, unknown, substituted);
+                            /* Family names encoded as hex, never raw caption text. */
+                            if (family) for (const unsigned char *p=(const unsigned char *)family; *p; p++) printf("%02x", *p);
+                        }
+                    }
+                }
                 pango_font_description_free(actual);
             }
         } while (pango_layout_iter_next_run(iter));
         pango_layout_iter_free(iter);
-        int min = MIN(ink.x, logical.x);
-        int max = MAX(ink.x + ink.width, logical.x + logical.width);
-        printf("%d\t%d\t%d\t%d\n", max-min, logical.height,
-               pango_layout_get_unknown_glyphs_count(layout), fallback);
+        if (clinic) printf("\t%d\n", fallback);
+        else printf("%d\t%d\t%d\t%d\n", max-min, logical.height,
+                    pango_layout_get_unknown_glyphs_count(layout), fallback);
     }
     if (ferror(stdin) || ferror(stdout)) result = 2;
     pango_font_description_free(desc);

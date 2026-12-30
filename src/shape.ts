@@ -1,10 +1,11 @@
 import {withVerifiedFontSet} from "./font-integrity.js";
 import {spawnSync} from "node:child_process";
-import {BUNDLED_FONTS,bundledFontsDirectory} from "./typography.js";
+import {BUNDLED_FONTS,bundledFontsDirectory,typographyNames,typographyStyle} from "./typography.js";
 import {fileURLToPath} from "node:url";
 import type {SubtitleDocument} from "./types.js";
 import type {VerticalProfile} from "./assgen.js";
-import {graphemeCount} from "./grapheme.js";
+import {graphemeCount,graphemes} from "./grapheme.js";
+import {loadCatalog} from "./catalog.js";
 import {assertProfileValue,assertCueCount,assertTextBounds} from "./limits.js";
 
 export interface ShapedLine {
@@ -15,7 +16,21 @@ export interface ShapeReport {
   engine: "pango"; font: string; fontSource:"bundled"|"system"; fontIntegrity:"verified-bundled"|"unverified-system"; weight:"normal"|"bold"; fontSizePx: number; usableWidthPx: number;
   lines: ShapedLine[]; overflow: number; missingGlyphs: number; fallbackLines: number;
 }
-export function checkShapedWidth(doc:SubtitleDocument, profile:VerticalProfile, font:string,weight:"normal"|"bold"="bold"):ShapeReport {
+export interface GlyphClusterIssue {
+  startByte:number; endByte:number; graphemeStart:number; graphemeEnd:number;
+  unknownGlyphs:number; substituted:boolean; actualFamily:string|null;
+  /** Explicit local disclosure only. */
+  sourceText?:string; codepoints?:string[];
+}
+export interface GlyphClinicLine extends ShapedLine { issues:GlyphClusterIssue[] }
+export interface GlyphClinicReport extends ShapeReport {
+  offsetScope:"parsed-line-utf8"; lines:GlyphClinicLine[];
+  alternatives:{font:string;weight:"normal"|"bold";maxWidthPx:number}[];
+}
+interface ClusterInfo {startByte:number;endByte:number;unknownGlyphs:number;substituted:boolean;actualFamily:string|null}
+function checkShapedWidthInternal(doc:SubtitleDocument,profile:VerticalProfile,font:string,weight:"normal"|"bold",clinic:true,includeText:boolean):ShapeReport & {lines:GlyphClinicLine[]};
+function checkShapedWidthInternal(doc:SubtitleDocument,profile:VerticalProfile,font:string,weight:"normal"|"bold",clinic:false,includeText:boolean):ShapeReport;
+function checkShapedWidthInternal(doc:SubtitleDocument, profile:VerticalProfile, font:string,weight:"normal"|"bold",clinic:boolean,includeText:boolean):ShapeReport {
   if(weight!=="normal"&&weight!=="bold") throw new Error("Invalid font weight");
   if(doc.format==="ass" || doc.vttBlocks?.length || doc.cues.some(c=>c.style||c.settings||c.ass?.rawText))
     throw new Error("Shape check supports plain SRT or unstyled VTT only");
@@ -38,11 +53,11 @@ export function checkShapedWidth(doc:SubtitleDocument, profile:VerticalProfile, 
       if(!text.trim()) continue;
       if(/[\x00-\x1f\x7f\u2028\u2029]/u.test(text) || Buffer.byteLength(text)>8192)
         throw new Error("Unsupported control character or oversized line in shape check");
-      if(lines.length>=4096) throw new Error("Shape check exceeds 4096 lines; split the document");
+      if(lines.length>=(clinic?256:4096)) throw new Error("Shape check line limit exceeded; split the document");
       lines.push({cue:cue.index,line:i+1,text});
       if(!unique.has(text)){
         bytes+=Buffer.byteLength(text)+1;
-        if(bytes>262144) throw new Error("Shape check exceeds 256 KiB of unique text; split the document");
+        if(bytes>(clinic?16384:262144)) throw new Error("Shape check unique text limit exceeded; split the document");
         unique.set(text,unique.size);
       }
     }
@@ -52,25 +67,93 @@ export function checkShapedWidth(doc:SubtitleDocument, profile:VerticalProfile, 
   // caption text stays on stdin, and there is no automatic installation.
   const helper=fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url));
   const bundled=BUNDLED_FONTS.some(f=>f.toLowerCase()===font.toLowerCase());
-  const measure=()=>spawnSync(helper,[font,String(fontSize),weight,bundled?bundledFontsDirectory():""],{input:[...unique.keys()].join("\n")+"\n",
+  const measure=()=>spawnSync(helper,[font,String(fontSize),weight,bundled?bundledFontsDirectory():"",...(clinic?["--clusters"]:[])],{input:[...unique.keys()].join("\n")+"\n",
     encoding:"utf8",timeout:30_000,maxBuffer:1024*1024,windowsHide:true});
   const result=bundled?withVerifiedFontSet(measure):measure();
   if(result.error || result.status!==0) throw new Error("Pango measurement failed; run npm run build:shape and check the local font");
   const rows=result.stdout.trimEnd().split("\n");
   if(rows.length!==unique.size) throw new Error("Incomplete Pango measurement; no fit verdict");
   const metrics=rows.map(row=>{
-    if(!/^\d+\t\d+\t\d+\t[01]$/u.test(row)) throw new Error("Invalid Pango output");
-    const nums=row.split("\t").map(Number);
-    if(nums.some(n=>!Number.isSafeInteger(n)||n>10_000_000)) throw new Error("Invalid Pango metric");
-    return nums;
+    const fields=row.split("\t");
+    const rawClusters=clinic?fields.slice(3,-1):[];
+    const nums=[...fields.slice(0,3),fields.at(-1)!];
+    if((!clinic&&fields.length!==4)||fields.length<4||!nums.slice(0,3).every(n=>/^\d+$/u.test(n))||!/^[01]$/u.test(nums[3])) throw new Error("Invalid Pango output");
+    const [widthPx,heightPx,unknownGlyphs,fallback]=nums.map(Number);
+    if([widthPx,heightPx,unknownGlyphs].some(n=>!Number.isSafeInteger(n)||n>10_000_000)) throw new Error("Invalid Pango metric");
+    const clusters:ClusterInfo[]=rawClusters.map(raw=>{
+      const m=/^(\d+):(\d+):(\d+):([01]):((?:[0-9a-f]{2}){0,512})$/u.exec(raw);
+      if(!m)throw new Error("Invalid Pango cluster output");
+      const [startByte,endByte,unknown]=m.slice(1,4).map(Number);
+      if(![startByte,endByte,unknown].every(Number.isSafeInteger)||startByte>=endByte||(!unknown&&m[4]==="0"))throw new Error("Invalid Pango cluster span");
+      const actualFamily=m[5]?new TextDecoder("utf-8",{fatal:true}).decode(Buffer.from(m[5],"hex")):null;
+      if(actualFamily&&/[\x00-\x1f\x7f]/u.test(actualFamily))throw new Error("Invalid Pango cluster family");
+      return {startByte,endByte,unknownGlyphs:unknown,substituted:m[4]==="1",actualFamily};
+    }).sort((a,b)=>a.startByte-b.startByte||a.endByte-b.endByte);
+    if(clinic&&(clusters.reduce((sum,c)=>sum+c.unknownGlyphs,0)!==unknownGlyphs||clusters.some(c=>c.substituted)!==!!fallback))throw new Error("Incomplete Pango cluster evidence");
+    return {widthPx,heightPx,unknownGlyphs,fallback:!!fallback,clusters};
   });
   const measured=lines.map(({cue,line,text})=>{
-    const [widthPx,heightPx,unknownGlyphs,fallback]=metrics[unique.get(text)!];
-    return {cue,line,graphemes:graphemeCount(text),widthPx,heightPx,unknownGlyphs,fallback:!!fallback,
-      fits:widthPx<=usableWidthPx && !unknownGlyphs && !fallback};
+    const {widthPx,heightPx,unknownGlyphs,fallback,clusters}=metrics[unique.get(text)!];
+    const issues:GlyphClusterIssue[]=[];
+    if(clinic){
+      const boundaries=new Set<number>([0]);let n=0;
+      for(const cp of text){n+=Buffer.byteLength(cp);boundaries.add(n);}
+      let next=0;
+      const graphemeSpans=graphemes(text).map(s=>{const start=next;next+=Buffer.byteLength(s);return {start,end:next};});
+      let last=0;
+      for(const c of clusters){
+        if(!boundaries.has(c.startByte)||!boundaries.has(c.endByte)||c.startByte<last)throw new Error("Invalid Pango source boundaries");
+        last=c.endByte;
+        const graphemeStart=graphemeSpans.findIndex(s=>s.end>c.startByte);
+        const lastGrapheme=graphemeSpans.findIndex(s=>s.end>=c.endByte);
+        if(graphemeStart<0||lastGrapheme<graphemeStart)throw new Error("Unmapped Pango cluster");
+        const issue:GlyphClusterIssue={...c,graphemeStart,graphemeEnd:lastGrapheme+1};
+        if(includeText){
+          const sourceText=Buffer.from(text).subarray(c.startByte,c.endByte).toString("utf8");
+          issue.sourceText=sourceText;
+          issue.codepoints=[...sourceText].map(cp=>"U+"+cp.codePointAt(0)!.toString(16).toUpperCase().padStart(4,"0"));
+        }
+        issues.push(issue);
+      }
+    }
+    return {cue,line,graphemes:graphemeCount(text),widthPx,heightPx,unknownGlyphs,fallback,
+      fits:widthPx<=usableWidthPx && !unknownGlyphs && !fallback,...(clinic?{issues}:{})} as GlyphClinicLine;
   });
   return {engine:"pango",font,fontSource:bundled?"bundled":"system",fontIntegrity:bundled?"verified-bundled":"unverified-system",weight,fontSizePx:fontSize,usableWidthPx,lines:measured,
     overflow:measured.filter(l=>l.widthPx>usableWidthPx).length,
     missingGlyphs:measured.filter(l=>l.unknownGlyphs>0).length,
     fallbackLines:measured.filter(l=>l.fallback).length};
+}
+
+
+/** Original horizontal shape report; no source text or cluster evidence. */
+export function checkShapedWidth(doc:SubtitleDocument,profile:VerticalProfile,font:string,weight:"normal"|"bold"="bold"):ShapeReport {
+  return checkShapedWidthInternal(doc,profile,font,weight,false,false);
+}
+
+/** Local, bounded diagnostic based on actual Pango glyph clusters, not cmap guesses.
+ * Offsets refer to normalized parsed cue lines, not bytes in the subtitle file.
+ * Recommendations prove this exact text fits horizontally using caption-preset families.
+ * Neither native coverage nor fit establishes linguistic or final-video approval. */
+export function inspectGlyphs(doc:SubtitleDocument,profile:VerticalProfile,font:string,weight:"normal"|"bold"="bold",options:{includeText?:boolean}={}):GlyphClinicReport {
+  if(!BUNDLED_FONTS.some(f=>f===font))throw new Error("Glyph Clinic requires an exact bundled font family");
+  return withVerifiedFontSet(()=>{
+    const report=checkShapedWidthInternal(doc,profile,font,weight,true,options.includeText===true);
+    const alternatives:GlyphClinicReport["alternatives"]=[];
+    if(report.missingGlyphs||report.fallbackLines||report.overflow){
+      const seen=new Set<string>([font]);
+      const catalog=loadCatalog();
+      for(const name of typographyNames()){
+        const candidate=typographyStyle(name).font;
+        if(seen.has(candidate))continue;seen.add(candidate);
+        if(!catalog.fonts.find(f=>f.family===candidate)?.weights.includes(weight))continue;
+        const measured=checkShapedWidth(doc,profile,candidate,weight);
+        if(!measured.missingGlyphs&&!measured.fallbackLines&&!measured.overflow){
+          alternatives.push({font:candidate,weight,maxWidthPx:Math.max(...measured.lines.map(l=>l.widthPx))});
+          if(alternatives.length===3)break;
+        }
+      }
+    }
+    return {...report,offsetScope:"parsed-line-utf8",alternatives};
+  });
 }

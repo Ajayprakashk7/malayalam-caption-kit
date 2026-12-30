@@ -17,7 +17,7 @@ import {typographyNames,typographyStyle,typographyProfile,bundledFontsDirectory,
 import {renderTitle,TITLE_STYLES,TitleFitError} from "./title.js";
 import {renderTitleLockup,type TitleLockupInput} from "./title-lockup.js";
 import {breakLines} from "./reflow.js";
-import {checkShapedWidth} from "./shape.js";
+import {checkShapedWidth,inspectGlyphs} from "./shape.js";
 import {MAX_DOCUMENT_BYTES,assertProfileValue} from "./limits.js";
 const VERSION="2.0.1";
 const HELP=`malayalam-caption-kit — offline Malayalam subtitle QC, conservative reflow and vertical ASS
@@ -45,6 +45,8 @@ Usage:
                              [--font-size N] [--margin-x N] [--margin-bottom N] [--allow-lossy]
   mck shape <input.srt|.vtt> [--typography STYLE] [--font NAME] [--reflow] [--profile 1080x1920|720x1280]
                              [--font-size N] [--margin-x N] [--weight normal|bold] [--format text|json]
+  mck glyph-clinic <input.srt|.vtt> [--profile 720x1280|1080x1920] [--font NAME]
+                                    [--font-size N] [--weight normal|bold] [--include-text]
   mck stats <file> [profile flags]
   mck --version
 Profile flags: --profile reel|broadcast, --max-line N, --max-lines N, --max-cps N,
@@ -58,6 +60,7 @@ const values=new Set([...profileFlags,...verticalFlags,"format","font","weight",
 const flagSets:Record<string,Set<string>>={
   check:new Set([...profileFlags,"format"]),stats:new Set(profileFlags),
   shape:new Set([...profileFlags,"font","font-size","margin-x","weight","format","typography","reflow"]),
+  "glyph-clinic":new Set(["profile","font","font-size","margin-x","weight","include-text"]),
   compare:new Set([...profileFlags,"font-size","margin-x","format"]),
   title:new Set(["profile","title-style"]),
   fix:new Set([...profileFlags,"allow-lossy","no-split","no-merge"]),
@@ -77,7 +80,7 @@ function parseArgs(command:string,args:string[]){
       }else options.set(f,true);
     }else files.push(a);
   }
-  const required=command==="check"||command==="stats"||command==="shape"||command==="compare"?1:2;
+  const required=command==="check"||command==="stats"||command==="shape"||command==="compare"||command==="glyph-clinic"?1:2;
   if(files.length!==required)throw new Error("Wrong number of input/output arguments");
   return {files,options};
 }
@@ -220,7 +223,12 @@ async function main(argv:string[]):Promise<number>{
     return 0;
   }
   const lossy=options.has("allow-lossy");
-  const doc=parseSubtitles(readInput(files[0]),files[0],lossy);
+  const doc=(()=>{
+    if(command!=="glyph-clinic")return parseSubtitles(readInput(files[0]),files[0],lossy);
+    // Parser failures may quote source lines; this local diagnostic never writes them to stderr.
+    try{return parseSubtitles(readInput(files[0]),files[0],false);}
+    catch{throw new Error("Invalid subtitle input; Glyph Clinic requires plain SRT or unstyled VTT");}
+  })();
   if(command==="compare"){
     const p=profileFrom(options,true);
     const measured={...doc,cues:doc.cues.map(c=>({...c,text:breakLines(c.text,p).join("\n")}))};
@@ -235,6 +243,14 @@ async function main(argv:string[]):Promise<number>{
     else if(fmt==="text")for(const r of results)console.log(`${r.typography}: ${r.font} ${r.weight} ${r.fontSizePx}px — ${r.overflow} overflow, ${r.missingGlyphs} missing-glyph, ${r.fallbackLines} fallback lines`);
     else throw new Error("Compare report format must be text or json");
     return results.some(r=>!r.overflow&&!r.missingGlyphs&&!r.fallbackLines)?0:1;
+  }
+  if(command==="glyph-clinic"){
+    profileFrom(options,true);
+    const weight=options.get("weight")??"bold";
+    if(weight!=="normal"&&weight!=="bold")throw new Error("Invalid --weight");
+    const report=inspectGlyphs(doc,verticalProfileFrom(options),String(options.get("font")??"Noto Sans Malayalam"),weight,{includeText:options.has("include-text")});
+    console.log(JSON.stringify(report,null,2));
+    return report.overflow||report.missingGlyphs||report.fallbackLines?1:0;
   }
   if(command==="shape"){
     const p=profileFrom(options,true);
