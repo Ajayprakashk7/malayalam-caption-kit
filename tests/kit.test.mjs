@@ -50,6 +50,31 @@ test("WebVTT round-trip preserves identifier, voice, settings, NOTE", () => {
   assert.equal(parseSubtitles(out, "a.vtt").cues[0].text, "മഴ പെയ്യുന്നു.");
 });
 
+test("WebVTT QC measures visible ampersands without changing the cue", () => {
+  const text = "മഴ &amp; കാറ്റ് മഴ &amp; കാറ്റ് മഴ &amp; കാറ്റ്";
+  const doc = parseSubtitles("WEBVTT\n\n00:00.000 --> 00:01.300\n" + text, "a.vtt");
+  const before = structuredClone(doc);
+  assert.deepEqual(checkDocument(doc).issues, []);
+  assert.deepEqual(doc, before);
+});
+
+test("WebVTT QC decodes references once after removing markup", () => {
+  const text = "<i>&lt;b&gt;</i>&nbsp;&amp;lt; &copy; &amp";
+  const doc = parseSubtitles("WEBVTT\n\n00:00.000 --> 00:03.000\n" + text, "a.vtt");
+  const profile = { ...REEL_PROFILE, maxGraphemesPerLine: 10 };
+  const [issue] = checkDocument(doc, profile).issues;
+  assert.equal(issue.rule, "line-too-long");
+  assert.ok(issue.message.includes("<b>\u00a0&lt; &copy; &amp"));
+});
+
+test("SRT and ASS QC keep literal WebVTT references", () => {
+  for (const format of ["srt", "ass"]) {
+    const cues = [{ index: 1, startMs: 0, endMs: 3000, text: "&amp;" }];
+    const report = checkDocument({ format, cues }, { ...REEL_PROFILE, maxGraphemesPerLine: 4 });
+    assert.deepEqual(report.issues.map(i => i.rule), ["line-too-long"]);
+  }
+});
+
 test("ASS round-trip preserves styles, script info, override tags", () => {
   const ass = `[Script Info]\nTitle: Test\nPlayResX: 720\nPlayResY: 1280\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,Noto Sans Malayalam,44,&H00FFFFFF,&H0000FFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,4,2,2,48,48,228,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:00.00,0:00:03.00,Default,അമ്മ,0,0,0,,{\\pos(360,1000)}മഴ പെയ്യുന്നു.\\Nവീട്ടിൽ പോകാം.\n`;
   const doc = parseSubtitles(ass, "a.ass");

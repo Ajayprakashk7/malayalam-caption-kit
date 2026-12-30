@@ -29,6 +29,13 @@ export interface QcReport {
   profile: Profile;
 }
 
+const VTT_REFERENCES: Record<string, string> = {
+  "&amp;": "&",
+  "&nbsp;": "\u00a0",
+  "&lt;": "<",
+  "&gt;": ">",
+};
+
 export function readingSpeed(cue: Cue): number {
   const seconds = (cue.endMs - cue.startMs) / 1000;
   if (seconds <= 0) return Number.POSITIVE_INFINITY;
@@ -56,8 +63,11 @@ export function checkDocument(
   doc.cues.forEach((cue, idx) => {
     const n = idx + 1;
     assertTextBounds(cue.text);
-    // Strip common cue markup only for measurement and script/spacing detection.
-    const plain=cue.text.replace(/<[^<>]*>/gu,"");
+    // Strip markup before decoding so escaped tags remain visible text.
+    const stripped = cue.text.replace(/<[^<>]*>/gu, "");
+    const plain = doc.format === "vtt"
+      ? stripped.replace(/&(?:amp|nbsp|lt|gt);/gu, ref => VTT_REFERENCES[ref])
+      : stripped;
     const duration = cue.endMs - cue.startMs;
     const lines = plain.split("\n");
 
