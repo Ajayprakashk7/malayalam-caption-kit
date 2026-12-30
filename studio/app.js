@@ -100,10 +100,10 @@ function setupHosted(){
   el("host-notice").hidden=false;
   for(const id of ["native-title-actions","native-caption-actions","pack"])el(id).hidden=true;
   for(const id of ["host-title","host-caption","host-pack"])el(id).hidden=false;
-  el("save-title-input").addEventListener("click",()=>downloadText("title.txt",el("title-text").value));
-  el("save-caption-input").addEventListener("click",()=>downloadText("captions."+el("caption-format").value,el("caption-text").value));
+  el("save-title-input").addEventListener("click",()=>{diagnostics.event("download_input");downloadText("title.txt",el("title-text").value);});
+  el("save-caption-input").addEventListener("click",()=>{diagnostics.event("download_input");downloadText("captions."+el("caption-format").value,el("caption-text").value);});
   for(const [button,command] of [["copy-title-command","title-command"],["copy-caption-command","caption-command"],["copy-pack-command","pack-command"]])el(button).addEventListener("click",async()=>{
-    try{await navigator.clipboard.writeText(el(command).textContent);notice(button,"Copied");}catch{notice(button,"Copy unavailable");}
+    try{await navigator.clipboard.writeText(el(command).textContent);diagnostics.event("copy_local_command");notice(button,"Copied");}catch{notice(button,"Copy unavailable");}
   });
   document.querySelectorAll('a[href="./api/catalog"]').forEach(a=>a.href="./catalog.json");
   const jsonLink=document.querySelector('a[href^="./api/find"], .ai a');if(jsonLink){jsonLink.href="./catalog.json";jsonLink.textContent="Open catalog JSON";}
@@ -134,8 +134,9 @@ function resetPack(){
   if(packBlob){URL.revokeObjectURL(packBlob);packBlob=undefined;}
 }
 function routeView(){return location.hash==="#editor"?"editor":location.hash==="#compare"?"compare":location.hash==="#variation"?"variation":"library";}
+let lastVisibleView=null;
 function showView(view){
-  diagnostics.event("view_"+view);
+  if(view!==lastVisibleView){diagnostics.event("view_"+view);lastVisibleView=view;}
   el("collection-intro").hidden=view!=="library";
   el("library-view").hidden=view!=="library";
   el("editor-view").hidden=view!=="editor";
@@ -175,7 +176,7 @@ function featureFont(step){
   else poster.textContent="Preview unavailable";
 }
 function showEditor(mode){
-  diagnostics.event("mode_"+mode);
+  if(mode!==activeMode)diagnostics.event("mode_"+mode);
   activeMode=mode;
   if(mode==="handoff"&&!handoffReady){handoffReady=true;setupEditorHandoff();}
   if(mode==="lockup"&&!lockupReady){lockupReady=true;setupLockup();}
@@ -217,7 +218,7 @@ function addCard(match){
   const actions=node("div","actions");
   if(kind==="font"){const compare=node("button","outline","Compare");compare.setAttribute("aria-label","Compare "+r.family);compare.addEventListener("click",()=>startCompareFromCard(r.family));actions.append(compare);const src=new URL(r.source);if(src.protocol==="https:")actions.append(safeLink(src.href,"Source ↗"));actions.append(safeLink("./"+r.license_file,"License ↗"));for(const f of r.files){const a=safeLink("./"+f.path,"Font ↓");a.download=f.path.split("/").pop();actions.append(a);}}
   else{const choose=node("button","outline","Use "+kind);choose.addEventListener("click",()=>selectStyle(kind,r.id));actions.append(choose);
-    const copy=node("button","outline","Copy CLI");copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(r.command);copy.textContent="Copied";}catch{copy.textContent="Copy unavailable";}});actions.append(copy);if(kind==="title"&&filmTitleRefs.has(r.id))actions.append(safeLink("./title-references/"+filmTitleRefs.get(r.id).file,"Native PNG ↗"));if(font)actions.append(safeLink("./"+font.license_file,"License ↗"));}
+    const copy=node("button","outline","Copy CLI");copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(r.command);diagnostics.event("copy_local_command");copy.textContent="Copied";}catch{copy.textContent="Copy unavailable";}});actions.append(copy);if(kind==="title"&&filmTitleRefs.has(r.id))actions.append(safeLink("./title-references/"+filmTitleRefs.get(r.id).file,"Native PNG ↗"));if(font)actions.append(safeLink("./"+font.license_file,"License ↗"));}
   body.append(actions);card.append(body);el("cards").append(card);
 }
 // The two panels share text, profile and size. Browser previews use loaded
@@ -376,7 +377,7 @@ function setupCompare(){
   el("compare-run").addEventListener("click",runComparison);
 }
 function setGalleryKind(value){
-  diagnostics.event("filter_"+(value||"all"));
+  if(value!==kind)diagnostics.event("filter_"+(value||"all"));
   kind=value;
   el("heritage-reading-guide").hidden=kind!=="title"&&kind!=="";
   for(const b of el("tabs").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.kind===kind));
@@ -660,7 +661,7 @@ function setupLockup(){
     el("lockup-preview").dataset.bg=b.dataset.lockupBg;
     for(const peer of document.querySelectorAll("[data-lockup-bg]"))peer.setAttribute("aria-pressed",String(peer===b));
   });
-  el("lockup-config").addEventListener("click",()=>downloadText("lockup.json",JSON.stringify(lockupConfig(),null,2)+"\n"));
+  el("lockup-config").addEventListener("click",()=>{diagnostics.event("download_input");downloadText("lockup.json",JSON.stringify(lockupConfig(),null,2)+"\n");});
   for(const [id,value] of [["lockup-copy-cli",()=>el("lockup-command").textContent],["lockup-copy-mcp",()=>JSON.stringify(lockupArgs(),null,2)]])el(id).addEventListener("click",async()=>{
     try{await navigator.clipboard.writeText(value());notice("lockup-handoff-status","Copied.");}catch{notice("lockup-handoff-status","Clipboard unavailable; select the command or download the config.");}
   });
@@ -782,8 +783,8 @@ function setupEditorHandoff(){
   el("handoff-title-style").value="heritage";el("handoff-caption-style").value="classic";
   if(hosted){el("handoff-native-actions").hidden=true;notice("handoff-local-note","Public gallery cannot run native validation or build your ZIP. Download the input files and use the exact local CLI or installed MCP tool. Your text stays in the browser.");notice("handoff-status","Public gallery: fixed sample available; custom bundles require the local engine.");}
   for(const id of ["handoff-title-kind","handoff-lockup-title","handoff-translation","handoff-metadata","handoff-theme","handoff-layout","handoff-title-text","handoff-title-style","handoff-start","handoff-end","handoff-format","handoff-caption-style","handoff-captions","handoff-ass","handoff-profile"])el(id).addEventListener("input",invalidateHandoff);
-  el("handoff-title-file").addEventListener("click",()=>{const title=handoffTitle();downloadText(title.kind==="lockup"?"lockup.json":"title.txt",title.kind==="lockup"?JSON.stringify(title.lockup,null,2)+"\n":title.text);});
-  el("handoff-caption-file").addEventListener("click",()=>downloadText("captions."+el("handoff-format").value,el("handoff-captions").value));
+  el("handoff-title-file").addEventListener("click",()=>{diagnostics.event("download_input");const title=handoffTitle();downloadText(title.kind==="lockup"?"lockup.json":"title.txt",title.kind==="lockup"?JSON.stringify(title.lockup,null,2)+"\n":title.text);});
+  el("handoff-caption-file").addEventListener("click",()=>{diagnostics.event("download_input");downloadText("captions."+el("handoff-format").value,el("handoff-captions").value);});
   for(const [id,value] of [["handoff-cli-copy",handoffCommand],["handoff-mcp-copy",()=>JSON.stringify({...handoffArgs(),includeArchive:true},null,2)]])el(id).addEventListener("click",async()=>{try{await navigator.clipboard.writeText(value());notice("handoff-copy-status","Copied.");}catch(e){notice("handoff-copy-status",e.message||"Clipboard unavailable.");}});
   el("handoff-build").addEventListener("click",buildHandoff);el("handoff-sample-download").addEventListener("click",downloadHandoffSample);handoffPlan();
   json("./editor-sample/manifest.json").then(r=>{

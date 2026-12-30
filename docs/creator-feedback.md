@@ -20,3 +20,5 @@ Three pilot responses are learning signals, not statistically valid adoption or 
 ## Optional local diagnostic summary
 
 The footer's optional diagnostic panel is **off by default**. If enabled, the browser counts only a fixed allowlist of views, explicit search submissions (not the query), filters, and operation attempts/outcomes. Counts remain in page memory, saturate at 999, and are cleared on disable or reload. It records no text, files, error strings, timing of individual events, device IDs, cookies or browsing activity. Downloading the JSON is a local action, and sharing it is entirely separate and manual. Attempts without recorded outcomes are not proof that someone abandoned a task. Public gallery estimates and local renderer operations are different surfaces, labeled in the report. Review voluntarily submitted reports weekly; do not infer active users or adoption from them.
+
+View counts reflect route transitions, not repeated re-renders of the same view. “Success” means the requested operation returned a result (for example, a caption QC report may contain rejected cues); it does not certify creative quality, fit, or final editor output.
