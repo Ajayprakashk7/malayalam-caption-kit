@@ -98,3 +98,12 @@ test('fit gates protect outputs and adaptive sizing preserves timing',()=>{
   assert.deepEqual(output.cues.map(c=>[c.startMs,c.endMs]),original.cues.map(c=>[c.startMs,c.endMs]));
   assert.deepEqual(output.cues.map(c=>c.text.replace(/\s+/g,' ')),original.cues.map(c=>c.text.replace(/\s+/g,' ')));
 });
+test('bundled variable fonts have measurable normal versus bold glyph widths',async()=>{
+  const {checkShapedWidth,parseSubtitles,VERTICAL_720}=await import('../dist/index.js');
+  const d=parseSubtitles(cue('കേരളത്തിന്റെ ചരിത്രം'),'sample.srt');
+  for(const font of ['Noto Sans Malayalam','Anek Malayalam','Noto Serif Malayalam']){
+    const a=checkShapedWidth(d,VERTICAL_720,font,'normal'),b=checkShapedWidth(d,VERTICAL_720,font,'bold');
+    assert.ok(a.lines[0].fits&&b.lines[0].fits);
+    assert.notEqual(a.lines[0].widthPx,b.lines[0].widthPx,font);
+  }
+});

@@ -52,12 +52,13 @@
       ],
       "license": "OFL-1.1",
       "license_file": "fonts/licenses/Anek-OFL.txt",
-      "source": "https://github.com/EkType/Anek",
+      "source": "https://github.com/google/fonts/tree/main/ofl/anekmalayalam",
       "weights": [
         "normal",
         "bold"
       ],
-      "use": "captions and display"
+      "use": "captions and display",
+      "author_source": "https://github.com/EkType/Anek"
     },
     {
       "family": "Manjari",
@@ -94,7 +95,8 @@
       "weights": [
         "normal"
       ],
-      "use": "heavy display lettering"
+      "use": "heavy display lettering",
+      "license_options": "OFL-1.1 or GPL-3.0-or-later with font exception; this distribution selects OFL-1.1"
     },
     {
       "family": "Rachana",
@@ -115,7 +117,8 @@
         "normal",
         "bold"
       ],
-      "use": "traditional Malayalam display and text"
+      "use": "traditional Malayalam display and text",
+      "license_options": "OFL-1.1 or GPL-3.0-or-later with font exception; this distribution selects OFL-1.1"
     },
     {
       "family": "Chilanka",
@@ -244,6 +247,8 @@
     "compare": "mck compare captions.srt --profile 720x1280 --format json",
     "title_input": "UTF-8 plain text, one to three lines; no more than 80 graphemes",
     "title_output": "RGBA transparent PNG, generated off-line; no overwrites",
-    "validation": "Check actual width, missing/fallback glyphs, and visually inspect every final deliverable. Never claim copied film logos or guaranteed aesthetic match."
+    "validation": "Check actual width, missing/fallback glyphs, and visually inspect every final deliverable. Never claim copied film logos or guaranteed aesthetic match.",
+    "recommend": "mck recommend title.txt title history 720x1280",
+    "pack": "mck pack title.txt captions.srt output.zip heritage classic 720x1280"
   }
 }

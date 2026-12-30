@@ -9,3 +9,6 @@ export * from "./assgen.js";
 export * from "./shape.js";
 export * from "./typography.js";
 export * from "./title.js";
+export * from "./catalog.js";
+export * from "./studio.js";
+export * from "./production.js";

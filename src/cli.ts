@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+import {loadCatalog,searchCatalog,type CatalogKind} from "./catalog.js";
+import {frameProfile,recommendTypography,productionPack} from "./production.js";
+import {startStudio} from "./studio.js";
 import {readFileSync,constants,openSync,closeSync,fstatSync,readSync,writeFileSync,mkdtempSync,linkSync,rmSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {extname,dirname,join,resolve} from "node:path";
@@ -21,6 +24,10 @@ Usage:
   mck styles                                 # list typography presets
   mck title-styles                           # list display-title effects
   mck catalog                                # machine-readable font/style catalog
+  mck find <query> [font|caption|title]         # machine-readable search results
+  mck studio [port]                          # offline visual studio, loopback only
+  mck recommend <input> <title|caption> <mood> [profile]
+  mck pack <title.txt> <captions.srt|.vtt> <new.zip> <title-style> <caption-style> [profile]
   mck title <text.txt> <new-title.png> [--title-style ember|noir|heritage|electric|graphic|ink]
                                        [--profile 720x1280|1080x1920]
   mck compare <input.srt|.vtt> [--profile 720x1280|1080x1920] [--format text|json]
@@ -120,14 +127,36 @@ function formatOf(path:string):SubtitleFormat{
   if(ext===".srt")return "srt";
   throw new Error("Unsupported output extension");
 }
-function main(argv:string[]):number{
+async function main(argv:string[]):Promise<number>{
   const [command,...args]=argv;
   if(command===undefined||command==="--help"||command==="-h"||command==="help"){console.log(HELP);return 0;}
   if(command==="--version"){if(args.length)throw new Error("Unexpected arguments");console.log(VERSION);return 0;}
+  if(command==="studio"){
+    if(args.length>1||args.length===1&&!/^\d+$/u.test(args[0]))throw Error("Use mck studio [port]");
+    const {origin}=await startStudio(args.length?Number(args[0]):0);
+    console.log(`Malayalam Typography Studio: ${origin} (local only; Ctrl+C to stop)`);
+    return 0;
+  }
+  if(command==="recommend"){
+    if(args.length<3||args.length>4||!["title","caption"].includes(args[1]))throw Error("Use mck recommend <input> <title|caption> <mood> [profile]");
+    const r=recommendTypography(readInput(args[0]),args[1] as "title"|"caption",args[2],frameProfile(args[3]??"720x1280"),extname(args[0]).toLowerCase()===".vtt"?"vtt":"srt");
+    console.log(JSON.stringify(r,null,2));return r.results.some(x=>x.viable)?0:1;
+  }
+  if(command==="pack"){
+    if(args.length<5||args.length>6||extname(args[2]).toLowerCase()!==".zip")throw Error("Use mck pack <title.txt> <captions.srt|.vtt> <new.zip> <title-style> <caption-style> [profile]");
+    const format=extname(args[1]).slice(1).toLowerCase();
+    const result=productionPack(readInput(args[0]),readInput(args[1]),format,args[3],args[4],frameProfile(args[5]??"720x1280"));
+    writeOutput(args[2],result.zip);console.error("Production pack verified and written.");return 0;
+  }
+  if(command==="find"){
+    if(args.length<1||args.length>2)throw Error("Use mck find <query> [font|caption|title]");
+    console.log(JSON.stringify(searchCatalog(args[0],args[1] as CatalogKind|undefined),null,2));
+    return 0;
+  }
   if(command==="styles"||command==="fonts-dir"||command==="catalog"||command==="title-styles"){
     if(args.length)throw new Error("Unexpected arguments");
     if(command==="fonts-dir") console.log(bundledFontsDirectory());
-    else if(command==="catalog") console.log(readFileSync(fileURLToPath(new URL("../catalog.json",import.meta.url)),"utf8").trimEnd());
+    else if(command==="catalog") console.log(JSON.stringify(loadCatalog(),null,2));
     else if(command==="title-styles") for(const [name,s] of Object.entries(TITLE_STYLES))console.log(`${name}: ${s.font} — ${s.effect}`);
     else for(const name of typographyNames()){const s=typographyStyle(name);console.log(`${name}: ${s.font} — ${s.weight}`);}
     return 0;
@@ -230,5 +259,4 @@ function main(argv:string[]):number{
     karaoke:options.has("karaoke"),font:options.get("font") as string|undefined,reflowProfile:p,allowLossy:lossy}));
   return 0;
 }
-try{process.exitCode=main(process.argv.slice(2));}
-catch(e){console.error(e instanceof Error?e.message:String(e));process.exitCode=2;}
+main(process.argv.slice(2)).then(code=>{process.exitCode=code;}).catch(e=>{console.error(e instanceof Error?e.message:String(e));process.exitCode=2;});

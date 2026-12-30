@@ -51,7 +51,8 @@
     "docs/images/typography-reference.png",
     "catalog.json",
     "native/title.c",
-    "docs/images/cinematic-title-reference.png"
+    "docs/images/cinematic-title-reference.png",
+    "studio"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

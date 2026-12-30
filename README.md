@@ -208,6 +208,44 @@ ffmpeg -i input.mp4 -vf "subtitles=captions.ass:fontsdir=fonts" -c:a copy output
 The package is not a video encoder and does not download/install FFmpeg.
 Check that the required filter is available on your machine.
 
+## One-place offline Typography Studio
+
+```bash
+npm ci
+npm run build
+npm run build:shape
+node dist/cli.js studio 8776
+```
+
+Open `http://127.0.0.1:8776/` on the same computer. Search all fonts
+and styles, preview your own text in bundled fonts, inspect upstream sources
+and licenses, generate transparent PNG titles, check and export measured
+ASS captions, and download the combined production pack. Search and render
+use the same underlying catalog and toolkit functions as the CLI.
+The local server listens only on IPv4 loopback and requires a same-origin
+session token for rendering; text is not stored or uploaded externally.
+This is a local development/creative tool, not a hardened public multi-user
+hosting service. Stop the process with Ctrl+C.
+
+For an AI agent or automation:
+
+```bash
+mck find history title
+mck recommend title.txt title history 720x1280
+mck recommend captions.srt caption editorial 720x1280
+mck pack title.txt captions.srt output.zip heritage classic 720x1280
+```
+
+`find` queries the machine-readable catalog. `recommend` actually tries
+each native style and rejects unavailable or unfit glyphs, ranks viable
+styles with matching catalog genre/mood first, and explains the result.
+It is deterministic and does not claim to assess artistic taste or
+guarantee high engagement. `pack` atomically creates a new ZIP (no
+overwrite) containing a real transparent title PNG, a width-checked
+ASS, the exact selected font family files and original licenses,
+editor instructions, and a manifest with per-file SHA-256 checksums.
+Review final footage in your actual renderer before publishing.
+
 ## Cinematic title cards and AI-readable typography catalog
 
 The original display-title treatments are **separate from spoken captions**:

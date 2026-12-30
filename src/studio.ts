@@ -1,0 +1,112 @@
+import {createServer,type IncomingMessage,type ServerResponse} from "node:http";
+import {readFileSync} from "node:fs";
+import {fileURLToPath} from "node:url";
+import {join} from "node:path";
+import {randomBytes} from "node:crypto";
+import {fitCaption,recommendTypography,productionPack} from "./production.js";
+import {loadCatalog,searchCatalog,type CatalogKind} from "./catalog.js";
+import {renderTitle} from "./title.js";
+import {parseSubtitles} from "./formats.js";
+import {checkDocument} from "./qc.js";
+import {breakLines} from "./reflow.js";
+import {generateAss,VERTICAL_1080,VERTICAL_720} from "./assgen.js";
+import {typographyNames,typographyStyle,typographyProfile,type TypographyName} from "./typography.js";
+import {checkShapedWidth} from "./shape.js";
+import {REEL_PROFILE} from "./types.js";
+const root=fileURLToPath(new URL("..",import.meta.url));
+const limit=128*1024;
+const json=(res:ServerResponse,status:number,value:unknown)=>send(res,status,"application/json; charset=utf-8",JSON.stringify(value));
+function send(res:ServerResponse,status:number,type:string,data:string|Buffer){
+  res.writeHead(status,{"Content-Type":type,"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",
+    "Content-Security-Policy":"default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "Referrer-Policy":"no-referrer","Cross-Origin-Resource-Policy":"same-origin"});
+  res.end(data);
+}
+async function body(req:IncomingMessage):Promise<Record<string,unknown>>{
+  const chunks:Buffer[]=[];let size=0;
+  if(Number(req.headers["content-length"]??0)>limit)throw Error("Input exceeds 128 KiB");
+  for await(const chunk of req){
+    size+=chunk.length;if(size>limit)throw Error("Input exceeds 128 KiB");
+    chunks.push(Buffer.from(chunk));
+  }
+  const v=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks)));
+  if(!v||typeof v!=="object"||Array.isArray(v))throw Error("JSON object required");
+  return v;
+}
+export async function startStudio(port=0){
+  if(!Number.isInteger(port)||port<0||port>65535)throw Error("Invalid studio port");
+  const catalog=loadCatalog(),token=randomBytes(24).toString("hex");
+  const assets=new Map<string,{file:string;type:string}>();
+  for(const [url,file,type] of [["/","studio/index.html","text/html; charset=utf-8"],
+    ["/app.js","studio/app.js","text/javascript; charset=utf-8"],
+    ["/style.css","studio/style.css","text/css; charset=utf-8"],
+    ["/preview.png","docs/images/cinematic-title-reference.png","image/png"]]){
+    assets.set(url,{file,type});
+  }
+  for(const f of catalog.fonts){
+    for(const asset of f.files){
+      if(!/^fonts\/[A-Za-z0-9_-]+\.ttf$/u.test(asset.path))throw Error("Unsafe catalog font path");
+      assets.set("/"+asset.path,{file:asset.path,type:"font/ttf"});
+    }
+    if(!/^fonts\/licenses\/[A-Za-z0-9_-]+\.txt$/u.test(f.license_file))throw Error("Unsafe catalog license path");
+    assets.set("/"+f.license_file,{file:f.license_file,type:"text/plain; charset=utf-8"});
+  }
+  let origin="";
+  const server=createServer(async(req,res)=>{
+    try{
+      if(req.headers.host!==origin.slice("http://".length)){json(res,403,{error:"Local host required"});return;}
+      const url=new URL(req.url??"/",origin);
+      if(url.origin!==origin){json(res,403,{error:"Local origin required"});return;}
+      if(req.method==="GET"){
+        if(url.pathname==="/api/catalog"){json(res,200,catalog);return;}
+        if(url.pathname==="/api/session"){json(res,200,{token});return;}
+        if(url.pathname==="/api/find"){
+          const kind=url.searchParams.get("kind")??undefined;
+          json(res,200,searchCatalog(url.searchParams.get("q")??"",kind as CatalogKind|undefined,catalog));return;
+        }
+        const asset=assets.get(url.pathname);
+        if(asset){send(res,200,asset.type,readFileSync(join(root,asset.file)));return;}
+        json(res,404,{error:"Not found"});return;
+      }
+      if(req.method!=="POST"){json(res,405,{error:"Method not allowed"});return;}
+      if(req.headers.origin!==origin||req.headers["x-mck-token"]!==token||
+          req.headers["content-type"]!=="application/json"){
+        json(res,403,{error:"Local studio session required"});return;
+      }
+      if(!["/api/title","/api/captions","/api/recommend","/api/pack"].includes(url.pathname)){json(res,404,{error:"Not found"});return;}
+      const data=await body(req);
+
+      const profile=data.profile==="1080x1920"?VERTICAL_1080:data.profile==="720x1280"?VERTICAL_720:null;
+      if(!profile)throw Error("Unsupported frame profile");
+      if(url.pathname==="/api/recommend"){
+        if(typeof data.text!=="string"||typeof data.mood!=="string"||
+          (data.kind!=="title"&&data.kind!=="caption"))throw Error("Text, mood and kind required");
+        json(res,200,recommendTypography(data.text,data.kind,data.mood,profile,String(data.format??"srt")));return;
+      }
+      if(url.pathname==="/api/pack"){
+        if(typeof data.titleText!=="string"||typeof data.captions!=="string"||typeof data.titleStyle!=="string"||typeof data.captionStyle!=="string")throw Error("Title, captions and styles required");
+        const r=productionPack(data.titleText,data.captions,String(data.format),data.titleStyle,data.captionStyle,profile);
+        send(res,200,"application/zip",r.zip);return;
+      }
+      if(typeof data.text!=="string"||typeof data.style!=="string")throw Error("Text and style required");
+
+      if(url.pathname==="/api/title"){
+        const r=renderTitle(data.text,data.style,profile.playResX,profile.playResY);
+        send(res,200,"image/png",r.png);return;
+      }
+      if(!typographyNames().includes(data.style as TypographyName))throw Error("Unknown caption typography");
+      if(data.format!=="srt"&&data.format!=="vtt")throw Error("Plain SRT or VTT required");
+      const doc=parseSubtitles(data.text,"input."+data.format);
+      const qc=checkDocument(doc,REEL_PROFILE);
+      if(data.mode==="check"){json(res,200,qc);return;}
+      if(data.mode!=="export")throw Error("Unsupported caption operation");
+      const fitted=fitCaption(data.text,data.format,data.style,profile);
+      send(res,200,"text/plain; charset=utf-8",fitted.ass);
+    }catch(e){if(!res.headersSent)json(res,400,{error:e instanceof Error?e.message:"Request failed"});else res.end();}
+  });
+  server.requestTimeout=15_000;server.headersTimeout=10_000;server.maxRequestsPerSocket=20;
+  await new Promise<void>((resolve,reject)=>{server.once("error",reject);server.listen(port,"127.0.0.1",()=>{server.off("error",reject);resolve();});});
+  const address=server.address();if(!address||typeof address==="string")throw Error("Invalid studio address");
+  origin=`http://127.0.0.1:${address.port}`;
+  return {server,origin};
+}

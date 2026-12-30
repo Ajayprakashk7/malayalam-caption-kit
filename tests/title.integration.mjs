@@ -42,3 +42,18 @@ test('1080 profile and invalid text/style/unsupported glyphs',()=>{
   }
   assert.throws(()=>renderTitle('കേരളം','__proto__'));
 });
+test('all six 1080p styles are decodable with nonempty alpha inside frame',()=>{
+  for(const style of Object.keys(TITLE_STYLES)){
+    const out=join(dir,style+'-1080.png');
+    writeFileSync(out,renderTitle('നിഴലിന്റെ\nദേശങ്ങൾ',style,1080,1920).png);
+    const r=spawnSync('ffmpeg',['-v','error','-i',out,'-frames:v','1','-pix_fmt','rgba','-f','rawvideo','-'],{maxBuffer:10*1024*1024,timeout:20_000});
+    assert.equal(r.status,0,r.stderr?.toString());
+    assert.equal(r.stdout.length,1080*1920*4);
+    let visible=0, minX=1080,maxX=-1,minY=1920,maxY=-1;
+    for(let y=0;y<1920;y++)for(let x=0;x<1080;x++){
+      if(r.stdout[(y*1080+x)*4+3]>32){visible++;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+    }
+    assert.ok(visible>6000&&visible<1080*1920*.35,style);
+    assert.ok(minX>=80&&maxX<=1000&&minY>=510&&maxY<=1410,`${style}: ${minX},${minY},${maxX},${maxY}`);
+  }
+});

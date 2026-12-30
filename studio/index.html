@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Malayalam Typography Library</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body>
+<header><div class="brand"><span class="mark" lang="ml">മ</span><div><strong>Malayalam Typography</strong><span>CAPTION KIT · OFFLINE STUDIO</span></div></div><a href="/api/catalog" download="malayalam-typography-catalog.json" class="outline">Download AI catalog ↓</a></header>
+<main>
+<section class="hero"><div><div class="eyebrow"><span></span> ONE OFFLINE LIBRARY</div><h1>Type with character.<br><em>Render with confidence.</em></h1><p>Discover licensed Malayalam fonts, choose a caption or cinematic title treatment, and export real assets without sending your text anywhere.</p></div><div class="stats"><div><strong id="font-count">–</strong><span>Font families</span></div><div><strong id="caption-count">–</strong><span>Caption styles</span></div><div><strong id="title-count">–</strong><span>Title treatments</span></div></div></section>
+<div class="layout">
+<section class="browse" aria-labelledby="browse-title"><div class="section-head"><div><div class="eyebrow">DISCOVER</div><h2 id="browse-title">The library</h2></div><p id="result-count" aria-live="polite"></p></div>
+<label for="query" class="sr">Search library</label><input id="query" type="search" placeholder="Search fonts, genres, effects, e.g. history">
+<div id="tabs" role="group" aria-label="Filter library"><button data-kind="" aria-pressed="true">All</button><button data-kind="font" aria-pressed="false">Fonts</button><button data-kind="caption" aria-pressed="false">Captions</button><button data-kind="title" aria-pressed="false">Titles</button></div>
+<label for="specimen" class="field-label">Live font specimen</label><textarea id="specimen" rows="2" maxlength="180" lang="ml">കേരളത്തിന്റെ കഥകൾ
+കാലം മറന്നിട്ടില്ല.</textarea>
+<div id="cards" class="cards" aria-live="polite"><p>Loading verified catalog…</p></div></section>
+<aside aria-labelledby="work-title"><div class="section-head"><div><div class="eyebrow">CREATE</div><h2 id="work-title">Render studio</h2></div><span class="badge">LOCAL</span></div>
+<div class="tool"><h3>01 · Cinematic title</h3><p>Transparent full-frame PNG, using the actual native renderer.</p>
+<label for="title-style">Title treatment</label><select id="title-style"></select>
+<label for="title-text">Original title (1–3 lines)</label><textarea id="title-text" maxlength="180" rows="3" lang="ml">നിഴലിന്റെ
+ദേശങ്ങൾ</textarea>
+<label for="title-profile">Frame</label><select id="title-profile"><option>720x1280</option><option>1080x1920</option></select>
+<label for="mood">Mood / genre</label><input id="mood" value="history" maxlength="100" placeholder="e.g. mythic, thriller, history">
+<div class="actions"><button id="recommend-title" class="outline">Recommend title</button><button id="render" class="primary">Render transparent PNG</button></div><pre id="recommend-title-result" hidden></pre><div id="title-status" role="status"></div><div id="title-result" class="preview-result" hidden><img id="title-image" alt="Actual generated transparent title artwork"><a id="title-download" class="outline" download="title.png">Download PNG ↓</a></div>
+</div>
+<div class="tool"><h3>02 · Caption quality & export</h3><p>Check timing and Malayalam readability, then export a measured ASS fit.</p>
+<label for="caption-style">Caption typography</label><select id="caption-style"></select>
+<label for="caption-format">Input format</label><select id="caption-format"><option value="srt">SRT</option><option value="vtt">WebVTT</option></select>
+<label for="caption-text">Paste plain subtitles</label><textarea id="caption-text" maxlength="100000" rows="6" spellcheck="false">1
+00:00:00,000 --> 00:00:04,000
+കേരളത്തിന്റെ കഥകൾ</textarea>
+<label for="caption-profile">Frame</label><select id="caption-profile"><option>720x1280</option><option>1080x1920</option></select>
+<div class="actions"><button id="caption-check" class="outline">Check QC</button><button id="recommend-caption" class="outline">Recommend style</button><button id="caption-export" class="primary">Export ASS</button></div><div id="caption-status" role="status"></div><pre id="caption-report" hidden></pre><a id="caption-download" class="outline" download="captions.ass" hidden>Download ASS ↓</a>
+</div>
+<div class="tool"><h3>03 · Production pack</h3><p>Title PNG, fit-checked ASS, exact font files, original licenses and SHA-256 manifest in one ZIP. Use the same frame for both.</p><button id="pack" class="primary">Build editor ZIP</button><div id="pack-status" role="status"></div><a id="pack-download" class="outline" download="typography-pack.zip" hidden>Download pack ↓</a></div>
+<div class="tool ai"><div class="eyebrow">FOR AI AGENTS</div><h3>Same library, structured data</h3><p>Query the catalog without the interface. Each record carries provenance, genre, font files and the exact render command.</p><code>mck find history title</code><a href="/api/find?q=history&amp;kind=title" target="_blank" rel="noopener">View JSON example ↗</a></div>
+</aside></div></main>
+<footer>Malayalam Caption Kit · Original licensed fonts and effects. Review the final video before publishing.</footer>
+</body></html>
