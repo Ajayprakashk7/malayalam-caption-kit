@@ -2,7 +2,7 @@ import {createServer,type IncomingMessage,type ServerResponse} from "node:http";
 import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {join} from "node:path";
-import {randomBytes} from "node:crypto";
+import {createHash,randomBytes} from "node:crypto";
 import {fitCaption,recommendTypography,productionPack} from "./production.js";
 import {loadCatalog,searchCatalog,type CatalogKind} from "./catalog.js";
 import {compareSpecimen} from "./catalog-query.js";
@@ -51,6 +51,20 @@ export async function startStudio(port=0){
     }
     if(!/^fonts\/licenses\/[A-Za-z0-9_-]+\.txt$/u.test(f.license_file))throw Error("Unsafe catalog license path");
     assets.set("/"+f.license_file,{file:f.license_file,type:"text/plain; charset=utf-8"});
+  }
+  // Browser-only COLRv1 assets must never enter fonts/ or native font discovery.
+  const allowedColorPaths=new Set(["browser-fonts/Nupuram-Color.colrv1.woff2","browser-fonts/Nupuram-Arrows-Color.colrv1.woff2"]);
+  for(const f of catalog.browser_only_fonts??[]){
+    if(f.capabilities.native_title_supported!==false||f.capabilities.native_color_preservation!==false)
+      throw Error("Browser-only font marked native");
+    if(!/^fonts\/licenses\/[A-Za-z0-9_-]+\.txt$/u.test(f.license_file))throw Error("Unsafe browser font license path");
+    if(createHash("sha256").update(readFileSync(join(root,f.license_file))).digest("hex")!==f.license_sha256)throw Error("Browser font license integrity failed");
+    assets.set("/"+f.license_file,{file:f.license_file,type:"text/plain; charset=utf-8"});
+    for(const asset of f.files){
+      if(!allowedColorPaths.delete(asset.path))throw Error("Unsafe or duplicate browser font path");
+      if(createHash("sha256").update(readFileSync(join(root,asset.path))).digest("hex")!==asset.sha256)throw Error("Browser font integrity failed");
+      assets.set("/"+asset.path,{file:asset.path,type:"font/woff2"});
+    }
   }
   let origin="";
   const server=createServer(async(req,res)=>{

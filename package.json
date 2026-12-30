@@ -48,6 +48,7 @@
     "scripts/build-shape.mjs",
     "THIRD-PARTY.md",
     "fonts",
+    "browser-fonts",
     "docs/images/typography-reference.png",
     "catalog.json",
     "native/title.c",

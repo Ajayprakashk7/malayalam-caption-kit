@@ -25,6 +25,20 @@ for(const f of catalog.fonts){
   if(!/^fonts\/licenses\/[A-Za-z0-9_-]+\.txt$/u.test(f.license_file))throw Error('Invalid license asset');
   copy(f.license_file);
 }
+// Exact approved COLRv1 assets, never copied wholesale and never in native fonts/.
+const allowedColorPaths=new Set(["browser-fonts/Nupuram-Color.colrv1.woff2","browser-fonts/Nupuram-Arrows-Color.colrv1.woff2"]);
+for(const f of catalog.browser_only_fonts??[]){
+  if(f.capabilities.native_title_supported!==false||f.capabilities.native_color_preservation!==false)throw Error('Browser-only font marked native');
+  if(!/^fonts\/licenses\/[A-Za-z0-9_-]+\.txt$/u.test(f.license_file))throw Error('Invalid browser font license asset');
+  if(createHash('sha256').update(readFileSync(resolve(root,f.license_file))).digest('hex')!==f.license_sha256)throw Error('Browser font license integrity failed');
+  copy(f.license_file);
+  for(const asset of f.files){
+    if(!allowedColorPaths.delete(asset.path))throw Error('Invalid or duplicate browser font asset');
+    if(createHash('sha256').update(readFileSync(resolve(root,asset.path))).digest('hex')!==asset.sha256)throw Error('Browser font integrity failed');
+    copy(asset.path);
+  }
+}
+if(catalog.browser_only_fonts?.length)copy('browser-fonts/SHA256SUMS.txt');
 for(const file of ['catalog.json','LICENSE','THIRD-PARTY.md','fonts/SHA256SUMS.txt','fonts/README.md','fonts/coverage-corpus.txt'])copy(file);
 copy('mcp/tool-contract.json','mcp-tool-contract.json');
 copy('studio/app.js','app.js');copy('studio/style.css','style.css');
