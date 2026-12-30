@@ -1,19 +1,32 @@
 # Malayalam Type Studio
 
-*Open-source typography and caption tools for Malayalam creators. Repository and CLI package: `malayalam-caption-kit`.*
+**A free, open-source type and caption studio for Malayalam creators.**
 
-![malayalam-caption-kit — Malayalam captions that break where readers break, with a 9:16 safe-area reference frame](docs/images/malayalam-caption-render-reference.png)
+Browse licensed typefaces, make original cinematic titles, measure subtitle fit,
+and export editable production assets from one local engine.
+
+![Original specimen അക്ഷരം in the Lumen title treatment, rendered with Noto Serif Malayalam](docs/images/studio-specimen-cover.png)
+
+[Explore the live type library](https://ajayprakashk7.github.io/malayalam-caption-kit/) ·
+[Download v2.1.0](https://github.com/Ajayprakashk7/malayalam-caption-kit/releases/download/v2.1.0/malayalam-caption-kit-2.1.0.tgz) · [Checksums](https://github.com/Ajayprakashk7/malayalam-caption-kit/releases/download/v2.1.0/SHA256SUMS) ·
+[Quick start](#quick-start) ·
+[Contribute](https://github.com/Ajayprakashk7/malayalam-caption-kit/contribute) · [Creator feedback](https://github.com/Ajayprakashk7/malayalam-caption-kit/issues/new?template=creator_feedback.yml)
 
 [![CI](https://github.com/Ajayprakashk7/malayalam-caption-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Ajayprakashk7/malayalam-caption-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Offline subtitle QC, grapheme-safe reflow, and vertical-caption ASS
-generation for **Malayalam** creators. CLI + library, TypeScript,
-zero runtime dependencies, Node ≥ 20.
+### Make it beautiful. Keep it readable.
 
-[Browse the live typography library](https://ajayprakashk7.github.io/malayalam-caption-kit/) · [Try the variable-font Axis Lab](https://ajayprakashk7.github.io/malayalam-caption-kit/#variation) · [Connect an MCP client locally](mcp/README.md). Native production features require the documented optional dependencies; the local engine, public gallery and bundled licensed fonts remain free.
+- **Explore.** Compare 19 licensed native font families, a separately labelled Nupuram Dots beta variant and 2 browser-only color font previews. See variable axes and original license records in the [catalog](catalog.json).
+- **Design.** 14 original cinematic title treatments and bilingual title lockups, with transparent PNG output using optional local Pango/Cairo.
+- **Check.** 8 caption presets, grapheme-safe reflow, SRT/VTT/ASS conversion, timing and coverage checks, and real horizontal measurement with the native helper.
+- **Deliver.** Editable SRT, transparent title PNG, licensed fonts, style and placement recipes, and a verified ZIP manifest. Use the CLI, loopback studio, 14 local MCP tools or the [reusable typography skill](skills/malayalam-type-studio/SKILL.md).
 
-[Download v2.1.0 package and SHA256SUMS](https://github.com/Ajayprakashk7/malayalam-caption-kit/releases/tag/v2.1.0) · [Find a contribution task](https://github.com/Ajayprakashk7/malayalam-caption-kit/contribute)
+The core CLI has zero runtime dependencies (Node ≥ 20). The optional native
+and MCP components have their own documented requirements. This is a free
+local toolkit; it is not a hosted AI model, proprietary font collection or
+native editor plug-in. Browser previews and native rendering have distinct
+capabilities.
 
 ## The problem
 
@@ -52,24 +65,40 @@ After `mck fix` (balanced two lines, wording untouched):
 ഒരു ചെറിയ ഗ്രാമത്തിലേക്കാണ് പോകുന്നത്.
 ```
 
-Reference frame (720×1280, caption inside the vertical safe area):
-
-<img src="docs/images/malayalam-caption-render-reference.png" alt="720x1280 reference frame with two-line Malayalam caption inside the safe area" width="270">
+A [real 720×1280 subtitle render](docs/images/malayalam-caption-render-reference.png) illustrates the earlier safe-area fixture. For current font selection and fit evidence, see [font-aware preflight](#font-aware-horizontal-preflight-optional).
 
 Full worked example in [`examples/`](examples/): messy
 `sample.srt`, the QC report it produces, `sample-fixed.srt`,
 `sample.vtt`, and burned-in `sample.ass` / `sample-karaoke.ass`.
 
-## Quick start (<60 seconds)
+## Quick start
 
-Not yet published to npm — clone and run (Node ≥ 20, zero runtime dependencies):
+**Use the reviewed GitHub release** (Node ≥ 20, no npm registry publication required).
+In a new empty folder on macOS/Linux, download and verify first. If command-line downloads are blocked, use the two direct release links above or `gh release download v2.1.0 --repo Ajayprakashk7/malayalam-caption-kit --pattern "*.tgz" --pattern SHA256SUMS`:
+
+```bash
+curl -fLO https://github.com/Ajayprakashk7/malayalam-caption-kit/releases/download/v2.1.0/malayalam-caption-kit-2.1.0.tgz
+curl -fLO https://github.com/Ajayprakashk7/malayalam-caption-kit/releases/download/v2.1.0/SHA256SUMS
+shasum -a 256 -c SHA256SUMS  # Linux: sha256sum -c SHA256SUMS
+# Continue only if verification succeeds.
+npm install --ignore-scripts --no-audit --no-fund --prefix . ./malayalam-caption-kit-2.1.0.tgz
+./node_modules/.bin/mck catalog
+./node_modules/.bin/mck check node_modules/malayalam-caption-kit/examples/sample.srt
+```
+
+Published release SHA-256: `a08ef528bf0dc7a30a1b0e9e26416715e68717df36c144cb7021096c06d8cc10`.
+The deliberately messy sample returns QC findings (exit 1 is expected).
+This package check verifies release bytes against the published checksum,
+not creative quality or destination compatibility.
+
+**For development**, clone and build:
 
 ```bash
 git clone https://github.com/Ajayprakashk7/malayalam-caption-kit.git
 cd malayalam-caption-kit
 npm ci --ignore-scripts && npm run build
 node dist/cli.js check examples/sample.srt   # QC report; exit 1 on errors
-node dist/cli.js fix examples/sample-fixed.srt /tmp/sample-reflowed.srt
+node dist/cli.js fix examples/sample-fixed.srt sample-reflowed.srt
 ```
 
 Sample output (from [`examples/qc-report.md`](examples/qc-report.md), real run
@@ -210,7 +239,13 @@ their original [OFL licenses and source hashes](fonts/README.md). The
 bundled fonts are used by the Pango preflight without system installation.
 No glyphs are synthesised by the kit.
 
-![Five original preset Pango previews](docs/images/typography-reference.png)
+![Three real bundled-family specimens and Pango-measured widths for the same 10-grapheme line: Noto Sans Malayalam 396 pixels, Noto Serif Malayalam 345 pixels, Meera 276 pixels](docs/images/studio-measured-caption.png)
+
+The comparison uses the synthetic line “കേരളത്തിന്റെ കഥകൾ” at the three
+preset sizes (32px); actual native Pango widths are **396px / 345px / 276px**.
+The displayed specimens use those same licensed font files in the browser,
+not the native renderer. Measured horizontal fit is not a substitute for final
+frame and native-language review. All eight presets are available from the CLI.
 
 The reference sheet shows shaped glyphs, font size, weight and foreground
 colour; it is not an ASS-video burn-in proof.
@@ -302,7 +337,11 @@ handwritten ink, and bold graphic coral. They use real, licensed Malayalam
 fonts with intact conjunct shaping; no movie logos or proprietary fonts
 are included.
 
-![Original cinematic title effects rendered by Pango and Cairo](docs/images/cinematic-title-reference.png)
+![Four original native treatments of അക്ഷരം: Heritage in Rachana, Kinetic in Nupuram, Risograph in Malini, and Etched in Nupuram Calligraphy](docs/images/studio-title-specimens.png)
+
+One short specimen rendered by the native Pango/Cairo title engine in four
+of the fourteen supported treatments. These are original arrangements
+of the bundled, licensed typefaces—not replicas of film logos or new fonts.
 
 ```bash
 mck title-styles
@@ -396,6 +435,15 @@ MIT
 The GitHub Pages gallery uses the same versioned catalog, original licensed font files and native-rendered reference art as the offline studio. It is a static browser collection: search, font specimens, side-by-side comparison (browser estimates), live variable axes, color-font previews, downloads and production command preparation work without a backend; exact Pango/Cairo title rendering, shape-fit checks and production ZIP creation require the local CLI/studio. Build the public gallery into a new directory with `node scripts/build-pages.mjs <new-output-directory>`.
 
 ### Use Malayalam Caption Kit with AI agents
+
+![A real portable editor ZIP: full 720×1280 title PNG on a dark preview backing and cropped detail, with the two exact SRT cues, original font files and manifest](docs/images/studio-editor-handoff.png)
+
+The image above is an annotated view of an actual synthetic editor ZIP, not
+a mock-up of an editing application. All **13 declared archive members**
+were independently hash-verified, and the editable SRT matches the input
+exactly. The native title is shown on a dark preview backing with a
+dashed safe-area guide; the PNG itself is transparent. The destination editor
+still needs manual import and review. [See exact visual provenance](docs/readme-visuals.md).
 
 The optional [local MCP adapter](mcp/README.md) exposes the same licensed font catalog, measured typography recommendation, subtitle QC, PNG/ASS and production-pack tools over standard stdio MCP. The separate SDK dependency lock keeps the core CLI dependency-free. See client configuration examples, supported outputs, and explicit remote-connector limits. No live external AI integration is claimed until tested in that host. The reusable [Malayalam Type Studio skill](skills/malayalam-type-studio/SKILL.md) gives agents a measured production workflow and synthetic verification example. The [portable editor handoff](docs/editor-handoff.md) supports documented manual SRT/PNG imports in CapCut where available and other editors; not a native editor plugin. The separate [portable cue overlay pack](docs/cue-overlay-pack.md) also exports full-frame transparent PNG caption artwork alongside editable SRT and explicit FPS/frame placement; destination-editor import remains untested.
 

@@ -1,0 +1,59 @@
+name: Creator feedback
+description: Tell us what would make a real Malayalam design or video workflow easier
+# This form creates a public issue only after you choose Submit.
+title: "[Creator feedback]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying Malayalam Type Studio. This is a **public GitHub issue**. Please use synthetic examples; do not include client artwork, private text, credentials, or private footage. Nothing is submitted automatically.
+  - type: dropdown
+    id: workflow
+    attributes:
+      label: Where were you working?
+      options:
+        - Font collection / search
+        - Font comparison / variable axes
+        - Cinematic or bilingual title
+        - Captions / readability
+        - Editor handoff (CapCut, Shotcut, other)
+        - AI connector / CLI
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: What were you trying to make?
+      description: Describe a real use case without revealing private project content.
+    validations:
+      required: true
+  - type: textarea
+    id: friction
+    attributes:
+      label: What slowed you down or stopped you?
+      description: What did you expect, what actually happened, and what would make it easier?
+    validations:
+      required: true
+  - type: input
+    id: time
+    attributes:
+      label: Rough time or extra steps (optional)
+      placeholder: e.g. 5 minutes searching for a title style; 3 exports before one fit
+  - type: input
+    id: version
+    attributes:
+      label: Version or environment (optional)
+      placeholder: e.g. public gallery / 2.1.0 / macOS / CapCut desktop
+  - type: textarea
+    id: example
+    attributes:
+      label: Optional synthetic example or screenshot
+      description: Only include material you are comfortable making public. Avoid client files, personal data, private captions, and credentials.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have removed private and sensitive information from this public report.
+          required: true

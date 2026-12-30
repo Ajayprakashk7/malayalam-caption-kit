@@ -1,0 +1,282 @@
+[
+  {
+    "typography": "classic",
+    "engine": "pango",
+    "font": "Noto Sans Malayalam",
+    "fontSource": "bundled",
+    "fontIntegrity": "verified-bundled",
+    "weight": "bold",
+    "fontSizePx": 32,
+    "usableWidthPx": 612,
+    "lines": [
+      {
+        "cue": 1,
+        "line": 1,
+        "graphemes": 10,
+        "widthPx": 396,
+        "heightPx": 41,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      },
+      {
+        "cue": 2,
+        "line": 1,
+        "graphemes": 9,
+        "widthPx": 281,
+        "heightPx": 41,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      }
+    ],
+    "overflow": 0,
+    "missingGlyphs": 0,
+    "fallbackLines": 0
+  },
+  {
+    "typography": "cinema",
+    "engine": "pango",
+    "font": "Noto Serif Malayalam",
+    "fontSource": "bundled",
+    "fontIntegrity": "verified-bundled",
+    "weight": "normal",
+    "fontSizePx": 32,
+    "usableWidthPx": 612,
+    "lines": [
+      {
+        "cue": 1,
+        "line": 1,
+        "graphemes": 10,
+        "widthPx": 345,
+        "heightPx": 41,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      },
+      {
+        "cue": 2,
+        "line": 1,
+        "graphemes": 9,
+        "widthPx": 250,
+        "heightPx": 41,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      }
+    ],
+    "overflow": 0,
+    "missingGlyphs": 0,
+    "fallbackLines": 0
+  },
+  {
+    "typography": "modern",
+    "engine": "pango",
+    "font": "Anek Malayalam",
+    "fontSource": "bundled",
+    "fontIntegrity": "verified-bundled",
+    "weight": "bold",
+    "fontSizePx": 34,
+    "usableWidthPx": 614,
+    "lines": [
+      {
+        "cue": 1,
+        "line": 1,
+        "graphemes": 10,
+        "widthPx": 383,
+        "heightPx": 50,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      },
+      {
+        "cue": 2,
+        "line": 1,
+        "graphemes": 9,
+        "widthPx": 267,
+        "heightPx": 50,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      }
+    ],
+    "overflow": 0,
+    "missingGlyphs": 0,
+    "fallbackLines": 0
+  },
+  {
+    "typography": "editorial",
+    "engine": "pango",
+    "font": "Manjari",
+    "fontSource": "bundled",
+    "fontIntegrity": "verified-bundled",
+    "weight": "normal",
+    "fontSizePx": 32,
+    "usableWidthPx": 614,
+    "lines": [
+      {
+        "cue": 1,
+        "line": 1,
+        "graphemes": 10,
+        "widthPx": 318,
+        "heightPx": 36,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      },
+      {
+        "cue": 2,
+        "line": 1,
+        "graphemes": 9,
+        "widthPx": 242,
+        "heightPx": 36,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      }
+    ],
+    "overflow": 0,
+    "missingGlyphs": 0,
+    "fallbackLines": 0
+  },
+  {
+    "typography": "high-contrast",
+    "engine": "pango",
+    "font": "Noto Sans Malayalam",
+    "fontSource": "bundled",
+    "fontIntegrity": "verified-bundled",
+    "weight": "bold",
+    "fontSizePx": 36,
+    "usableWidthPx": 608,
+    "lines": [
+      {
+        "cue": 1,
+        "line": 1,
+        "graphemes": 10,
+        "widthPx": 444,
+        "heightPx": 46,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      },
+      {
+        "cue": 2,
+        "line": 1,
+        "graphemes": 9,
+        "widthPx": 315,
+        "heightPx": 46,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      }
+    ],
+    "overflow": 0,
+    "missingGlyphs": 0,
+    "fallbackLines": 0
+  },
+  {
+    "typography": "documentary",
+    "engine": "pango",
+    "font": "Gayathri",
+    "fontSource": "bundled",
+    "fontIntegrity": "verified-bundled",
+    "weight": "bold",
+    "fontSizePx": 32,
+    "usableWidthPx": 614,
+    "lines": [
+      {
+        "cue": 1,
+        "line": 1,
+        "graphemes": 10,
+        "widthPx": 315,
+        "heightPx": 40,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      },
+      {
+        "cue": 2,
+        "line": 1,
+        "graphemes": 9,
+        "widthPx": 229,
+        "heightPx": 40,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      }
+    ],
+    "overflow": 0,
+    "missingGlyphs": 0,
+    "fallbackLines": 0
+  },
+  {
+    "typography": "classic-text",
+    "engine": "pango",
+    "font": "Meera",
+    "fontSource": "bundled",
+    "fontIntegrity": "verified-bundled",
+    "weight": "normal",
+    "fontSizePx": 32,
+    "usableWidthPx": 614,
+    "lines": [
+      {
+        "cue": 1,
+        "line": 1,
+        "graphemes": 10,
+        "widthPx": 276,
+        "heightPx": 33,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      },
+      {
+        "cue": 2,
+        "line": 1,
+        "graphemes": 9,
+        "widthPx": 201,
+        "heightPx": 33,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      }
+    ],
+    "overflow": 0,
+    "missingGlyphs": 0,
+    "fallbackLines": 0
+  },
+  {
+    "typography": "traditional",
+    "engine": "pango",
+    "font": "AnjaliOldLipi",
+    "fontSource": "bundled",
+    "fontIntegrity": "verified-bundled",
+    "weight": "normal",
+    "fontSizePx": 32,
+    "usableWidthPx": 614,
+    "lines": [
+      {
+        "cue": 1,
+        "line": 1,
+        "graphemes": 10,
+        "widthPx": 316,
+        "heightPx": 44,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      },
+      {
+        "cue": 2,
+        "line": 1,
+        "graphemes": 9,
+        "widthPx": 238,
+        "heightPx": 44,
+        "unknownGlyphs": 0,
+        "fallback": false,
+        "fits": true
+      }
+    ],
+    "overflow": 0,
+    "missingGlyphs": 0,
+    "fallbackLines": 0
+  }
+]
