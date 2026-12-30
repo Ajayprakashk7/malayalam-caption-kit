@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "server": "malayalam-caption-kit-mcp",
-  "adapterVersion": "0.2.0",
+  "adapterVersion": "0.3.0",
   "transport": "stdio",
   "tools": [
     {
@@ -543,6 +543,91 @@
           }
         },
         "required": [
+          "family"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mck_inspect_glyphs",
+      "title": "Inspect actual native glyph cluster fallback",
+      "description": "Diagnose unknown or substituted Pango shaping clusters in supplied plain SRT/WebVTT. Returns parsed-line UTF-8 byte/grapheme ranges, actual family, original fit and measured full-input alternatives. No text or codepoints by default; includeText=true reveals affected source spans. No file paths, source rewriting or final-render approval.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subtitles": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "format": {
+            "default": "srt",
+            "type": "string",
+            "enum": [
+              "srt",
+              "vtt"
+            ]
+          },
+          "family": {
+            "type": "string",
+            "enum": [
+              "Noto Sans Malayalam",
+              "Noto Serif Malayalam",
+              "Anek Malayalam",
+              "Manjari",
+              "Dyuthi",
+              "Rachana",
+              "Chilanka",
+              "Baloo Chettan 2",
+              "Gayathri",
+              "Meera",
+              "AnjaliOldLipi",
+              "Karumbi",
+              "Malini",
+              "Nupuram",
+              "Nupuram Calligraphy",
+              "RIT Karuna",
+              "RIT Panmana",
+              "RIT TN Joy",
+              "Cocolata",
+              "Nupuram Dots"
+            ]
+          },
+          "weight": {
+            "default": "normal",
+            "type": "string",
+            "enum": [
+              "normal",
+              "bold"
+            ]
+          },
+          "profile": {
+            "default": "720x1280",
+            "type": "string",
+            "enum": [
+              "720x1280",
+              "1080x1920"
+            ]
+          },
+          "fontSizePx": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 256
+          },
+          "includeText": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "subtitles",
           "family"
         ],
         "$schema": "https://json-schema.org/draft/2020-12/schema",

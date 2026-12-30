@@ -54,7 +54,8 @@ async function run(){
     new Set(flags).size!==flags.length||(command==="schema"&&flags.length))fail(INVALID_REQUEST);
   const request=command==="call"?await readRequest():null;
   if(request&&mode&&!["mck_render_title","mck_render_title_lockup","mck_build_production_pack","mck_build_editor_pack","mck_build_cue_overlay_pack"].includes(request.tool))fail(INVALID_REQUEST);
-  if(request&&flags.includes("--include-text")&&request.tool!=="mck_export_captions")fail(INVALID_REQUEST);
+  if(request&&flags.includes("--include-text")&&!["mck_export_captions","mck_inspect_glyphs"].includes(request.tool))fail(INVALID_REQUEST);
+  if(request?.tool==="mck_inspect_glyphs"&&flags.includes("--include-text")!==(request.arguments.includeText===true))fail(INVALID_REQUEST);
   if(["mck_build_production_pack","mck_build_editor_pack","mck_build_cue_overlay_pack"].includes(request?.tool)&&request.arguments.includeArchive===true&&!mode)fail(INVALID_REQUEST);
   if(["mck_build_production_pack","mck_build_editor_pack","mck_build_cue_overlay_pack"].includes(request?.tool)&&mode&&request.arguments.includeArchive!==true)fail(INVALID_REQUEST);
   // No arbitrary env/command/path in input. Explicitly propagate only temp

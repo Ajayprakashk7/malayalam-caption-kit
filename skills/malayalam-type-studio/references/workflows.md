@@ -12,6 +12,7 @@ Read the live tools/list schema or mcp/tool-contract.json before calls; don't in
 | mck_plan_typography | {"target":"native","role":"title","style":"heritage","profile":"720x1280"} | Versioned recipe, not measured |
 | mck_plan_typography | {"target":"browser-preview","role":"title","family":"Malini","axes":[{"tag":"wght","value":650}]} | Declared axis preview recipe |
 | mck_compare_fonts | {"text":"കേരളം ക്ഷേത്രം സ്ത്രീ","families":["Rachana","Noto Sans Malayalam"],"weight":"bold","fontSizePx":48,"profile":"720x1280"} | Actual Pango width/fallback/fit |
+| mck_inspect_glyphs | {"subtitles":"<supplied plain subtitles>","format":"srt","family":"Dyuthi","weight":"normal","profile":"720x1280"} | Actual native cluster byte/grapheme ranges and full-input alternatives; source text omitted by default |
 | mck_check_captions | {"subtitles":"1\n00:00:00,000 --> 00:00:04,000\nകേരളം","format":"srt"} | Text QC |
 | mck_recommend_typography | {"text":"കേരളം","kind":"title","mood":"history","profile":"720x1280"} | Actual viability + keyword match, not artistic ranking |
 | mck_render_title | {"text":"കേരളം","style":"heritage","profile":"720x1280"} | PNG/receipt |
@@ -30,7 +31,7 @@ Any host able to run reviewed local commands can use the same stdio server witho
     node mcp/invoke.mjs schema
     printf '%s' '{"tool":"mck_query_database","arguments":{"kind":"font","family":"Rachana"}}' | node mcp/invoke.mjs call
 
-Pipe actual personal text privately, not through shell history. The bridge returns one JSON object; binary outputs and ASS text are omitted by default. Use --include-binary for title/lockup images, and additionally includeArchive:true for production/editor/cue-overlay pack binaries. Use --include-text for complete exported ASS text. Check installed bridge support before requesting editor-pack binary delivery; the local CLI is a reliable explicit-file route. A receipt alone is not the delivered file.
+Pipe actual personal text privately, not through shell history. The bridge returns one JSON object; binary outputs and ASS text are omitted by default. Use --include-binary for title/lockup images, and additionally includeArchive:true for production/editor/cue-overlay pack binaries. Use --include-text for complete exported ASS text. Glyph Clinic defaults to text-free evidence; affected cluster disclosure over one-shot additionally requires includeText:true and --include-text, only when authorized. Check installed bridge support before requesting editor-pack binary delivery; the local CLI is a reliable explicit-file route. A receipt alone is not the delivered file.
 
 ## Local CLI
 

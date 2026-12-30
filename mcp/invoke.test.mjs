@@ -17,11 +17,11 @@ const call=(tool,args={},...flags)=>{
   assert.equal(p.stderr,"");assert.equal(p.status,0,p.stdout);return JSON.parse(p.stdout);
 };
 const sample="1\n00:00:00,000 --> 00:00:04,000\nകേരളം";
-test("schema is genuine 15-tool local MCP contract; JSON invoke matches real protocol result",async()=>{
+test("schema is genuine 16-tool local MCP contract; JSON invoke matches real protocol result",async()=>{
   const p=spawnSync(process.execPath,[invoke,"schema"],{encoding:"utf8",timeout:15_000});
   assert.equal(p.status,0,p.stdout);assert.equal(p.stderr,"");
   const tools=JSON.parse(p.stdout).tools,contract=JSON.parse(readFileSync(new URL("./tool-contract.json",import.meta.url),"utf8"));
-  assert.equal(tools.length,15);
+  assert.equal(tools.length,16);
   assert.deepEqual(tools.map(({name,title,description,inputSchema,annotations})=>({name,title,description,inputSchema,annotations})).sort((a,b)=>a.name.localeCompare(b.name)),contract.tools);
   const args={target:"browser-preview",role:"title",family:"Nupuram",axes:[{tag:"SOFT",value:77}]};
   const r=call("mck_plan_typography",args);
@@ -120,4 +120,18 @@ test("one-shot cue overlay archive requires explicit binary opt-in and returns e
   const binary=call("mck_build_cue_overlay_pack",{...args,includeArchive:true},"--include-binary");
   const bytes=Buffer.from(binary.artifact.base64,"base64");assert.equal(sha(bytes),binary.result.sha256);assert.equal(sha(bytes),receipt.result.sha256);assert.equal(bytes.readUInt32LE(0),0x04034b50);
   for(const [a,flags] of [[{...args,includeArchive:true},[]],[args,["--include-binary"]]]){const denied=raw(JSON.stringify({tool:"mck_build_cue_overlay_pack",arguments:a}),...flags);assert.equal(denied.status,2);assert.equal(JSON.parse(denied.stdout).error.code,"INVALID_REQUEST");}
+});
+
+test("one-shot Glyph Clinic default text-free, explicit dual text opt-in and safe errors",{skip:!native},()=>{
+  const subtitles="1\n00:00:00,000 --> 00:00:05,000\nA ഠ ൠ സ്ത്രീ ൻ ക്‍ മലയാളം";
+  const args={subtitles,family:"Dyuthi",weight:"normal"};
+  const r=call("mck_inspect_glyphs",args);assert.equal(r.result.textIncluded,false);assert.ok(!JSON.stringify(r).includes("ൠ"));assert.ok(!JSON.stringify(r).includes("codepoints"));
+  const y=call("mck_inspect_glyphs",{...args,includeText:true},"--include-text");
+  assert.equal(y.result.textIncluded,true);assert.ok(y.result.lines[0].issues.some(i=>i.sourceText==="ൠ"));
+  for(const [a,flags] of [[{...args,includeText:true},[]],[args,["--include-text"]],[args,["--include-binary"]]]){
+    const denied=raw(JSON.stringify({tool:"mck_inspect_glyphs",arguments:a}),...flags);
+    assert.equal(denied.status,2);assert.equal(JSON.parse(denied.stdout).error.code,"INVALID_REQUEST");
+  }
+  const malformed=raw(JSON.stringify({tool:"mck_inspect_glyphs",arguments:{...args,subtitles:"PRIVATE_CANARY\ninvalid"}}));
+  assert.equal(malformed.status,1);assert.ok(!malformed.stdout.includes("PRIVATE_CANARY"));assert.equal(malformed.stderr,"");
 });

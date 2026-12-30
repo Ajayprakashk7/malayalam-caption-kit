@@ -70,3 +70,27 @@ protocol and JSON schema. Cluster mode validates output bounds/count consistency
 and refuses incomplete evidence. The optional native test suite exercises
 Malayalam chillu, conjuncts, ZWJ, the rare vocalic RR, mixed Latin, an impossible
 Unicode glyph, RTL logical byte ordering, privacy and full-input alternate fit.
+
+## AI agent tools (MCP / one-shot JSON)
+
+Adapter 0.3.0 exposes `mck_inspect_glyphs` with inline plain subtitles, exact bundled
+family, declared nominal weight, frame profile and optional 8–256 px font size.
+Its native report retains the original family result, actual UTF-8 offsets and
+measured full-input alternatives even when the original family fails. It does
+not mutate captions or produce an artifact. MCP success means a diagnostic was
+measured, not that the requested family fit.
+
+```json
+{"tool":"mck_inspect_glyphs","arguments":{"subtitles":"1\n00:00:00,000 --> 00:00:05,000\nA ഠ ൠ സ്ത്രീ","format":"srt","family":"Dyuthi","weight":"normal","profile":"720x1280"}}
+```
+
+Pass arguments directly to a local stdio MCP host, or pipe the envelope into
+`node mcp/invoke.mjs call`. Affected source spans/codepoints are withheld by
+default; explicit MCP `includeText:true` reveals them. The JSON bridge additionally
+requires `--include-text` to make that disclosure deliberate. Review metadata
+before sharing: even offset/width information can disclose structure. The local
+tool cannot guarantee a remote model/host keeps its arguments private.
+
+The MCP adapter has stricter inline input and output limits and a 25-second
+native worker limit. It rejects unsupported nominal weights and reports that
+choice explicitly; see [MCP tools](../mcp/README.md).

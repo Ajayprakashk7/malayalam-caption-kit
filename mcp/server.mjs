@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadCatalog, searchCatalog, frameProfile, parseSubtitles, checkDocument, REEL_PROFILE,
-  checkShapedWidth, renderTitle, recommendTypography, fitCaption, productionPack, BUNDLED_FONTS,
+  checkShapedWidth, inspectGlyphs, renderTitle, recommendTypography, fitCaption, productionPack, BUNDLED_FONTS,
   typographyNames, TITLE_STYLES, graphemeCount, queryTypography, compareSpecimen, renderTitleLockup, LOCKUP_THEMES, editorPack, cueOverlayPack, OVERLAY_RATES, planTypographyRecipe, fixedNativeTitleAxes } from "../dist/index.js";
 import {CaptionFitError} from "../dist/fit-error.js";
 import {TitleFitError} from "../dist/title.js";
@@ -25,7 +25,7 @@ const titleStyle=z.enum(Object.keys(TITLE_STYLES));
 const captionStyle=z.enum(typographyNames());
 const weight=z.enum(["normal","bold"]).default("normal");
 const pngLimit=4*1024*1024,zipLimit=7*1024*1024;
-const version="0.2.0";
+const version="0.3.0";
 function sha(bytes){return createHash("sha256").update(bytes).digest("hex");}
 function output(data){
   const text=JSON.stringify(data);
@@ -57,7 +57,7 @@ function fontDetails(family){
   return {...f,arbitraryNativeAxisOverrides:false,nativeFixedTitleStyles:fixedStyleList(family)};
 }
 const handlers=new Map();
-const heavy=new Set(["mck_compare_fonts","mck_recommend_typography","mck_render_title","mck_render_title_lockup","mck_export_captions","mck_build_production_pack","mck_build_editor_pack","mck_build_cue_overlay_pack"]);
+const heavy=new Set(["mck_inspect_glyphs","mck_compare_fonts","mck_recommend_typography","mck_render_title","mck_render_title_lockup","mck_export_captions","mck_build_production_pack","mck_build_editor_pack","mck_build_cue_overlay_pack"]);
 let active=false;
 let activeOperation=null;
 const failure=text=>({isError:true,content:[{type:"text",text}]});
@@ -132,6 +132,7 @@ export function createServer(){
       profiles:catalog.profiles,fonts:catalog.fonts.length,browserOnlyFonts:catalog.browser_only_fonts?.length??0,titleStyles:catalog.title_styles.length,captionStyles:catalog.caption_styles.length,
       nativeCustomization:{namedWeights:["normal","bold"],arbitraryAxisOverrides:false,fixedTitleStyles:fixedStyleList(),scope:"Fixed axes are built into named title presets; no arbitrary native axes or new render evidence from capability listing."},
       nativeHelpersPresent:{measure:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url))),title:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title",import.meta.url))),lockup:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title-lockup",import.meta.url))),cueOverlay:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-cue-overlay",import.meta.url)))},
+      glyphClinic:{nativeHelperPresent:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url))),sourceOffsets:"parsed-line-utf8",textDisclosedByDefault:false,maxCues:100,maxMeasuredLines:256,maxUniqueUtf8Bytes:16384,maxOccurrenceUtf8Bytes:65536,maxIssueOccurrences:4096,maxReportJsonCharacters:100000,scope:"Actual Pango clusters, family substitution and whole-input horizontal fit alternatives; no source rewrite or final video certification."},
       cueOverlay:{frameRates:OVERLAY_RATES,durationMsMax:600000,cuesMax:100,uniqueArtworkMax:24,archiveBytesMax:zipLimit,scope:"Native PNG cue assets and exact editable source; manual destination placement only."},
       limitations:"No arbitrary file input/output, no network, no publishing. Native checks require the local build."}));
   register(server,"mck_search_catalog","Search licensed fonts and styles",
@@ -160,6 +161,17 @@ export function createServer(){
       if(!e||e.status!=="measured"||!e.report){results.push({family,weight,measured:false,coveragePass:null,fits:null,integrity:e?.integrity??"failed",reason:e?.reason??"Measurement unavailable"});continue;}
       results.push({family,weight,measured:true,integrity:e.integrity,licenseSha256:e.licenseSha256,coveragePass:e.coverage==="supported-for-specimen",fits:e.horizontalFit,report:previewReport(e.report)});}
       return output({profile,engine:"Pango native",scope:"Submitted specimen only; no visual quality certification.",results});});
+  register(server,"mck_inspect_glyphs","Inspect actual native glyph cluster fallback",
+    "Diagnose unknown or substituted Pango shaping clusters in supplied plain SRT/WebVTT. Returns parsed-line UTF-8 byte/grapheme ranges, actual family, original fit and measured full-input alternatives. No text or codepoints by default; includeText=true reveals affected source spans. No file paths, source rewriting or final-render approval.",
+    z.strictObject({subtitles:input,format,family:z.enum(BUNDLED_FONTS),weight,profile,fontSizePx:z.number().int().min(8).max(256).optional(),includeText:z.boolean().default(false)},{error:"Invalid Glyph Clinic arguments."}),
+    ({subtitles,format,family,weight,profile,fontSizePx,includeText})=>{
+      const f=fontDetails(family);
+      if(!f.weights.includes(weight))throw Error("Requested nominal weight is not declared for this bundled family. Choose a supported weight.");
+      const doc=plainDoc(subtitles,format);
+      const p=frameProfile(profile);
+      const report=inspectGlyphs(doc,{...p,...(fontSizePx?{fontSize:fontSizePx}:{})},family,weight,{includeText});
+      return output({...report,profile,textIncluded:includeText,sourceChanged:false,artifactCreated:false,scope:"Actual local native diagnostic, parsed-line UTF-8; source preserved. Alternatives cover full input horizontally only."});
+    });
   register(server,"mck_check_captions","Check subtitle timing and text",
     "Check plain SRT or WebVTT for cue timing, overlap, grapheme reading rate, line length and QC problems. This is text QC, not shaped width or video review.",
     z.strictObject({subtitles:input,format}),

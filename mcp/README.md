@@ -33,6 +33,7 @@ Launch locally with `node /absolute/path/to/malayalam-caption-kit/mcp/server.mjs
 | mck_browser_fonts | Separately licensed browser-only color font metadata and axis ranges |
 | mck_font_details | Exact family, licenses, source, font SHA-256 |
 | mck_compare_fonts | Actual Pango widths and fit, missing/fallback evidence |
+| mck_inspect_glyphs | Native glyph cluster fallback/missing evidence, exact parsed-line ranges, full-source alternatives; source text omitted by default |
 | mck_check_captions | Timing and grapheme-based QC for SRT/VTT |
 | mck_recommend_typography | Actual render/fit results ranked by catalog mood |
 | mck_render_title | Actual transparent PNG image + size and SHA-256 |
@@ -112,7 +113,7 @@ By default, binary outputs contain a checksum/size receipt, and ASS export
 omits the generated subtitle body. For actual asset delivery add
 `--include-binary` on title or lockup calls; on production/editor/cue-overlay pack calls also set
 `"includeArchive":true` in arguments. Add `--include-text` for the complete ASS
-body. Explicit results are verified against declared SHA-256 and byte counts.
+body. For Glyph Clinic source-span disclosure, both `"includeText":true` in arguments and `--include-text` on the one-shot command are required. Explicit binary/ASS results are verified against declared SHA-256 and byte counts.
 Do not send those assets or private scripts to a remote model unless the
 caller has authorized sharing with that host. Local tools do **not** prove
 the host or model keeps your input or results local.
@@ -255,5 +256,16 @@ the existing 25-second worker limit, 100 cues, 24 unique PNG artworks,
 or use longer-running local CLI if necessary; do not arbitrarily retime
 or drop cues. The receipt alone is not a delivered asset. The package is not
 a CapCut project or plugin, no destination import or footage contrast is
-certified. The adapter version is 0.2.0 with 15 tool schemas; the preceding
-14 tool schemas are unchanged.
+certified. Cue overlays were introduced in adapter 0.2.0.
+
+## Native Glyph Clinic
+
+Adapter 0.3.0 adds one tool (16 total). All preceding 15 schema objects are unchanged.
+
+```json
+{"tool":"mck_inspect_glyphs","arguments":{"subtitles":"1\n00:00:00,000 --> 00:00:05,000\nA ഠ ൠ സ്ത്രീ ൻ ക്‍ മലയാളം","format":"srt","family":"Dyuthi","weight":"normal","profile":"720x1280"}}
+```
+
+Use standard MCP tools/call arguments, or pipe the envelope into `node mcp/invoke.mjs call`. The native helper supplies actual Pango cluster indices and fallback/unknown-glyph evidence (not cmap guesses). Offsets refer to parsed cue line UTF-8, not raw SRT/VTT bytes. Alternatives measure the entire supplied document using a bundled family, nominal supported weight and same horizontal frame/size. Optional `fontSizePx` overrides the default size (8–256 px); unsupported nominal weight is refused by MCP. A failed original fit is returned as diagnostic evidence, not an artifact; no source is changed.
+
+Default results contain positions/metrics, no affected text/codepoints. In a trusted local MCP host only, set `includeText:true` to reveal the affected spans (this may reveal private text). The one-shot bridge additionally requires `--include-text`; it refuses either half of that opt-in alone. No arbitrary file inputs. The MCP context has the existing 48 KiB input, 100 cues, 256 measurable lines, 16 KiB unique UTF-8 line text, 64 KiB total occurrence text, 4,096 issue occurrence and 100,000-character JSON report limits. If these fail, split sections or use the CLI; no partial success report is returned. Cancellation and 25-second worker limits clean only their own temporary root. No proof of a remote host's privacy or final video approval. See [Glyph Clinic](../docs/glyph-clinic.md).

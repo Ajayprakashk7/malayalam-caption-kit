@@ -26,6 +26,8 @@ Use mck_plan_typography and mck_browser_fonts for adjustable variables. A recipe
 
 Run mck_compare_fonts with supplied specimen/weight/profile; for captions also run mck_check_captions. Inspect native width, missing glyphs, fallback and horizontal fit. Character or grapheme counts do not establish pixel width. Malayalam chillu, conjuncts, vowel signs and joining characters must not be split by reflow, letter spacing or artificial stretching. Read [Quality gates](references/quality-gates.md).
 
+For a missing/substituted glyph, use mck_inspect_glyphs on the exact supplied SRT/VTT, family, nominal weight and profile. It returns native shaping-cluster range evidence and actual whole-document alternatives without source text by default. Enable affected-span disclosure only when explicitly needed and authorized in a trusted local host. Never silently replace a font or normalize wording.
+
 Without native helpers, provide a browser preview or plan-only result with that label. If native measurements show missing/substituted glyphs or overflow, change to a qualified family, supported smaller size, or reviewed line break. Do not rewrite or retime approved subtitle content.
 
 ## 4. Render and verify

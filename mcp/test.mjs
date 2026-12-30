@@ -21,12 +21,12 @@ test("stdio entry starts when launched through a symlinked installation director
     symlinkSync(dirname(server),alias,process.platform==="win32"?"junction":"dir");
     const transport=new StdioClientTransport({command:process.execPath,args:[join(alias,"server.mjs")]});
     await client.connect(transport);
-    assert.equal((await client.listTools()).tools.length,15);
+    assert.equal((await client.listTools()).tools.length,16);
     assert.equal((await call(client,"mck_capabilities")).structuredContent.transport,"stdio");
   }finally{await client.close();rmSync(root,{recursive:true,force:true});}
 });
 test("actual MCP stdio handshake and catalog, strict inputs",()=>context(async c=>{
-  const {tools}=await c.listTools();assert.equal(tools.length,15);assert.ok(tools.every(t=>t.annotations.readOnlyHint&&t.annotations.openWorldHint===false));
+  const {tools}=await c.listTools();assert.equal(tools.length,16);assert.ok(tools.every(t=>t.annotations.readOnlyHint&&t.annotations.openWorldHint===false));
   const actual=tools.map(({name,title,description,inputSchema,annotations})=>({name,title,description,inputSchema,annotations})).sort((a,b)=>a.name.localeCompare(b.name));
   const contract=JSON.parse(readFileSync(new URL("./tool-contract.json",import.meta.url),"utf8"));assert.deepEqual(actual,contract.tools,"MCP contract changed without regenerating the versioned snapshot");
   const caps=await call(c,"mck_capabilities");assert.equal(caps.structuredContent.network,false);
@@ -190,3 +190,61 @@ test("overlay operation cancellation cleans private render directory and leaves 
     assert.equal((await call(c,"mck_capabilities")).structuredContent.nativeHelpersPresent.cueOverlay,true);
   }finally{await c.close();rmSync(root,{recursive:true,force:true});}
 });
+
+test("previous 15 MCP schema objects are byte-identical while Glyph Clinic is additive",()=>{
+  const previous=JSON.parse(readFileSync(new URL("./tool-contract.json",import.meta.url),"utf8")).tools.filter(t=>t.name!=="mck_inspect_glyphs");
+  assert.equal(previous.length,15);
+  assert.equal(sha(Buffer.from(JSON.stringify(previous))),"1599878954ded575404835c18022d5ac44b18931d7a166276f391d548707e8d6");
+});
+test("Glyph Clinic actual native cluster evidence over stdio, default privacy and full-input alternatives",{skip:!native},()=>context(async c=>{
+  const specimen="A ഠ ൠ സ്ത്രീ ൻ ക്‍ മലയാളം";
+  const subtitles="1\n00:00:00,000 --> 00:00:05,000\n"+specimen+"\n\n2\n00:00:05,100 --> 00:00:08,000\n"+specimen;
+  const args={subtitles,format:"srt",family:"Dyuthi",weight:"normal",profile:"720x1280"};
+  const caps=(await call(c,"mck_capabilities")).structuredContent;
+  assert.equal(caps.glyphClinic.textDisclosedByDefault,false);assert.equal(caps.glyphClinic.nativeHelperPresent,true);
+  const r=await call(c,"mck_inspect_glyphs",args),x=r.structuredContent;
+  assert.equal(r.isError??false,false);assert.equal(x.textIncluded,false);assert.equal(x.offsetScope,"parsed-line-utf8");assert.equal(x.sourceChanged,false);assert.equal(x.artifactCreated,false);
+  assert.ok(x.fallbackLines>0);assert.ok(x.alternatives.length);assert.ok(!JSON.stringify(r).includes("ൠ"));assert.ok(!JSON.stringify(r).includes("sourceText"));assert.ok(!JSON.stringify(r).includes("codepoints"));assert.ok(!JSON.stringify(r).includes("/Users/"));
+  assert.deepEqual(x.lines[0].issues,x.lines[1].issues);assert.equal(x.lines[0].cue,1);assert.equal(x.lines[1].cue,2);
+  const y=(await call(c,"mck_inspect_glyphs",{...args,includeText:true})).structuredContent;
+  assert.equal(y.textIncluded,true);
+  const cluster=y.lines[0].issues.find(v=>v.sourceText==="ൠ");
+  assert.ok(cluster.substituted);assert.equal(cluster.startByte,Buffer.byteLength("A ഠ "));assert.equal(cluster.endByte,cluster.startByte+3);assert.deepEqual(cluster.codepoints,["U+0D60"]);
+  const {parseSubtitles,checkShapedWidth,frameProfile}=await import("../dist/index.js");
+  for(const a of x.alternatives){const v=checkShapedWidth(parseSubtitles(subtitles,"synthetic.srt"),frameProfile("720x1280"),a.font,a.weight);assert.ok(v.lines.every(l=>l.fits));assert.equal(a.maxWidthPx,Math.max(...v.lines.map(l=>l.widthPx)));}
+  const rtl="WEBVTT\n\n00:00:00.000 --> 00:00:05.000\nA שלום ൠ \u{10ffff}";
+  const v=await call(c,"mck_inspect_glyphs",{...args,subtitles:rtl,format:"vtt",profile:"1080x1920",includeText:true});
+  assert.equal(v.isError??false,false);assert.equal(v.structuredContent.profile,"1080x1920");
+  assert.ok(v.structuredContent.lines[0].issues.some(i=>i.unknownGlyphs>0));assert.deepEqual(v.structuredContent.alternatives,[]);
+  const valid=await call(c,"mck_inspect_glyphs",{...args,family:"Noto Sans Malayalam",subtitles:sample});assert.ok(valid.structuredContent.lines.every(l=>l.fits));
+  assert.deepEqual(valid.structuredContent.lines[0].issues,[]);
+}));
+test("Glyph Clinic strict inputs, malformed/private canaries and disallowed text never reflected in errors",()=>context(async c=>{
+  const base={subtitles:sample,family:"Dyuthi"};
+  for(const args of [{...base,subtitles:"PRIVATE_SYNTHETIC_CANARY\ninvalid"}, {...base,family:"/tmp/PRIVATE_SYNTHETIC_CANARY"},
+    {...base,path:"/tmp/PRIVATE_SYNTHETIC_CANARY"},{...base,PRIVATE_SYNTHETIC_CANARY:"unexpected-key"},{...base,includeText:"PRIVATE_SYNTHETIC_CANARY"},
+    {...base,subtitles:"1\n00:00:00,000 --> 00:00:05,000\n<i>PRIVATE_SYNTHETIC_CANARY</i>"},
+    {...base,subtitles:"1\n00:00:00,000 --> 00:00:05,000\nPRIVATE_SYNTHETIC_CANARY\u202e"},
+    {...base,subtitles:"x".repeat(16001)},{...base,fontSizePx:257},{...base,profile:"invalid"},{...base,weight:"invalid"}]){
+    const r=await call(c,"mck_inspect_glyphs",args);assert.ok(r.isError);assert.ok(!JSON.stringify(r).includes("PRIVATE_SYNTHETIC_CANARY"),JSON.stringify(r));
+  }
+}));
+test("Glyph Clinic cancellation cleans worker-owned root and resets native gate",{skip:!native||process.platform==="win32"},async()=>{
+  const root=mkdtempSync(join(tmpdir(),"mck-glyph-cancel-"));writeFileSync(join(root,"keep"),"safe");
+  const c=new Client({name:"mck-glyph-cancel",version:"1"}),transport=new StdioClientTransport({command:process.execPath,args:[server],env:{TMPDIR:root,TMP:root,TEMP:root}});
+  const subtitles=Array.from({length:40},(_,i)=>`${i+1}\n00:00:00,000 --> 00:00:05,000\nA ൠ സ്ത്രീ ${i+1}`).join("\n\n");
+  try{
+    await c.connect(transport);const ctrl=new AbortController();
+    const pending=c.callTool({name:"mck_inspect_glyphs",arguments:{subtitles,family:"Dyuthi",weight:"normal"}},{signal:ctrl.signal}).then(result=>({result}),error=>({error}));
+    await until(()=>readdirSync(root).some(n=>n.startsWith("mck-operation-")),"active Glyph Clinic native worker");
+    ctrl.abort();assert.ok((await pending).error);
+    await until(()=>readdirSync(root).length===1,"Glyph Clinic temporary root cleanup");assert.deepEqual(readdirSync(root),["keep"]);
+    const next=await call(c,"mck_inspect_glyphs",{subtitles:sample,family:"Noto Sans Malayalam"});assert.ok(next.structuredContent.lines[0].fits);
+  }finally{await c.close();rmSync(root,{recursive:true,force:true});}
+});
+test("Glyph Clinic overlarge complete diagnostic fails closed; no partial or source-bearing report",{skip:!native},()=>context(async c=>{
+  const text="\u{10ffff}".repeat(40);
+  const subtitles=Array.from({length:30},(_,i)=>`${i+1}\n00:00:00,000 --> 00:00:05,000\n${text}\n`).join("\n");
+  const r=await call(c,"mck_inspect_glyphs",{subtitles,family:"Noto Sans Malayalam",weight:"normal"});
+  assert.ok(r.isError);assert.ok(!r.structuredContent);assert.match(r.content[0].text,/output limit/);assert.ok(!JSON.stringify(r).includes(text));
+}));

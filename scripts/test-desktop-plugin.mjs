@@ -13,6 +13,7 @@ assert.equal(manifest.$schema,'https://agent-plugins.org/schemas/1.0.0/plugin.sc
 assert.equal(manifest.name,'malayalam-caption-kit');
 assert.ok(readFileSync(join(root,'skills/malayalam-type-studio/SKILL.md'),'utf8').includes('name: malayalam-type-studio'));
 assert.ok(existsSync(join(root,'skills/malayalam-type-studio/references/workflows.md')));
+assert.ok(existsSync(join(root,'server/docs/glyph-clinic.md')),'Glyph Clinic package documentation');
 assert.equal(manifest.extensions['com.openai'].requires_local_executor,true);
 assert.ok(!manifest.extensions['com.openai'].hooks);
 assert.equal(mcp.$schema,'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json');
@@ -33,7 +34,7 @@ try{
   const observed=tools.map(({name,title,description,inputSchema,annotations})=>({name,title,description,inputSchema,annotations})).sort((a,b)=>a.name.localeCompare(b.name));
   assert.deepEqual(observed,contract.tools);
   assert.deepEqual(observed.map(t=>t.name),receipt.toolNames);
-  assert.equal(observed.length,15);
+  assert.equal(observed.length,16);
   const call=(name,args={})=>c.callTool({name,arguments:args});
   const samplePlanner={target:"browser-preview",role:"title",family:"Malini",axes:[{tag:"wght",value:650}]};
   const bridge=spawnSync(process.execPath,[join(root,'server/mcp/invoke.mjs'),'call'],{input:JSON.stringify({tool:"mck_plan_typography",arguments:samplePlanner}),cwd:root,encoding:"utf8",timeout:30000});
@@ -55,16 +56,20 @@ try{
     assert.equal(sha(Buffer.from(ass.ass)),ass.sha256);
     assert.equal(ass.report.fontIntegrity,'verified-bundled');
     const bilingual=await call('mck_render_title_lockup',{title:'കേരളം',translation:'KERALA',metadata:'CHAPTER 01'});assert.equal(bilingual.isError??false,false);const lockup=Buffer.from(bilingual.content.find(x=>x.type==='image').data,'base64');assert.equal(sha(lockup),bilingual.structuredContent.sha256);assert.equal(bilingual.structuredContent.roles.length,3);
+    const glyphArgs={subtitles:"1\n00:00:00,000 --> 00:00:04,000\nA ഠ ൠ സ്ത്രീ",family:"Dyuthi",weight:"normal"};
+    const glyph=await call("mck_inspect_glyphs",glyphArgs);assert.equal(glyph.isError??false,false);assert.ok(glyph.structuredContent.fallbackLines>0);assert.ok(!JSON.stringify(glyph).includes("ൠ"));assert.ok(!JSON.stringify(glyph).includes("sourceText"));
+    const glyphBridge=spawnSync(process.execPath,[join(root,"server/mcp/invoke.mjs"),"call"],{input:JSON.stringify({tool:"mck_inspect_glyphs",arguments:glyphArgs}),cwd:root,encoding:"utf8",timeout:40000});
+    assert.equal(glyphBridge.status,0,glyphBridge.stderr||glyphBridge.stdout);assert.deepEqual(JSON.parse(glyphBridge.stdout).result,glyph.structuredContent);
     const overlayArgs={captions:sample,format:"srt",captionStyle:"classic",profile:"720x1280",fps:"24",durationMs:4000,includeArchive:true};
     const overlay=await call("mck_build_cue_overlay_pack",overlayArgs);assert.equal(overlay.isError??false,false);
     const zip=Buffer.from(overlay.content.find(x=>x.type==="resource").resource.blob,"base64");
     assert.equal(zip.readUInt32LE(0),0x04034b50);assert.equal(sha(zip),overlay.structuredContent.sha256);
     const overlayBridge=spawnSync(process.execPath,[join(root,"server/mcp/invoke.mjs"),"call","--include-binary"],{input:JSON.stringify({tool:"mck_build_cue_overlay_pack",arguments:overlayArgs}),cwd:root,encoding:"utf8",timeout:40000,maxBuffer:10_000_000});
     assert.equal(overlayBridge.status,0,overlayBridge.stderr||overlayBridge.stdout);assert.equal(sha(Buffer.from(JSON.parse(overlayBridge.stdout).artifact.base64,"base64")),sha(zip));
-    console.log("PACKAGED NATIVE PNG, LOCKUP, ASS & OVERLAY ZIP PASS");
+    console.log("PACKAGED NATIVE PNG, LOCKUP, ASS, GLYPH CLINIC & OVERLAY ZIP PASS");
   } else {
     assert.ok(result.isError);
     console.log('PACKAGED TEXT/CATALOG PASS; native rendering correctly unavailable');
   }
-  console.log('PACKAGED MANIFEST, LOCK, 15 TOOL CONTRACT AND STDIO PASS');
+  console.log('PACKAGED MANIFEST, LOCK, 16 TOOL CONTRACT AND STDIO PASS');
 }finally{await c.close();}
