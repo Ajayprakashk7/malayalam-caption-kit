@@ -61,7 +61,9 @@ export function checkDocument(
     const duration = cue.endMs - cue.startMs;
     const lines = plain.split("\n");
 
-    if (!cue.text.trim()) {
+    // ASS override tags are already stripped by the parser. Angle brackets are literal.
+    const visibleText = doc.format === "ass" ? cue.text : plain;
+    if (!visibleText.trim()) {
       add(n, "empty-cue", "error", "Cue has no text.", "Remove the cue or add the missing line.");
     }
     if (hasReplacementChar(cue.text)) {

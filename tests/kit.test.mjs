@@ -142,6 +142,28 @@ test("QC: every rule fires", () => {
   assert.ok(report.summary.error >= 4);
 });
 
+test("QC: empty-cue checks visible WebVTT text without changing the source", () => {
+  for (const [text, empty] of [
+    ["<i></i>", true],
+    ["<b><i> \t</i></b>", true],
+    [" \t ", true],
+    ["<i>മഴ</i>", false],
+    ["മഴ", false],
+  ]) {
+    const input = parseSubtitles(`WEBVTT\n\n00:00.000 --> 00:01.000\n${text}\n`, "sample.vtt");
+    const before = structuredClone(input);
+    const issues = checkDocument(input).issues.filter(i => i.rule === "empty-cue");
+    assert.deepEqual(issues.map(i => [i.cue, i.severity]), empty ? [[1, "error"]] : [], text);
+    assert.deepEqual(input, before);
+  }
+});
+
+test("QC: angle brackets in ASS dialogue are literal text", () => {
+  const ass = "[Events]\nFormat: Start, End, Text\nDialogue: 0:00:00.00,0:00:01.00,<മഴ>\n";
+  const report = checkDocument(parseSubtitles(ass, "sample.ass"));
+  assert.ok(!report.issues.some(i => i.rule === "empty-cue"));
+});
+
 test("QC: clean document passes", () => {
   const report = checkDocument(parseSubtitles(SRT, "a.srt"));
   assert.equal(report.summary.error, 0);
