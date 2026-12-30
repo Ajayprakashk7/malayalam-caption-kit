@@ -13,7 +13,7 @@ function setTheme(dark){
 }
 function resetTitle(){
   titleRev++;
-  el('title-result').hidden=true;
+  el('title-result').hidden=true;el('empty-stage').hidden=activeMode!=="title";
   el('recommend-title-result').hidden=true;
   notice('title-status','');
   if(titleBlob){URL.revokeObjectURL(titleBlob);titleBlob=undefined;}
@@ -29,14 +29,50 @@ function resetPack(){
   el('pack-download').hidden=true;notice('pack-status','');
   if(packBlob){URL.revokeObjectURL(packBlob);packBlob=undefined;}
 }
+function showView(view){
+  const editor=view==="editor";
+  el("collection-intro").hidden=editor;
+  el("library-view").hidden=editor;
+  el("editor-view").hidden=!editor;
+  el("nav-library").toggleAttribute("aria-current",!editor);
+  el("nav-editor").toggleAttribute("aria-current",editor);
+  if(editor)el("nav-editor").setAttribute("aria-current","page");else el("nav-library").setAttribute("aria-current","page");
+}
+let activeMode="title",featuredIndex=1;
+function updateStage(){
+  const title=activeMode==="title",caption=activeMode==="caption";
+  el("stage-title").textContent=title?"Title preview":caption?"Caption specimen":"Production summary";
+  el("stage-meta").textContent=title?"Native PNG renderer":caption?"Typeface preview":"Verified archive export";
+  el("caption-stage").hidden=!caption;el("pack-stage").hidden=activeMode!=="pack";
+  el("empty-stage").hidden=!title||!!titleBlob;
+  el("title-result").hidden=!title||!titleBlob;
+  const ts=el("title-style").value,cs=el("caption-style").value;
+  el("stage-poster").dataset.title=ts;
+  el("stage-poster").setAttribute("aria-label",titleName(ts)+" native-rendered title example");
+  const style=catalog?.caption_styles.find(x=>x.id===cs),sample=el("caption-stage-text");
+  const cue=el("caption-text").value.split(/\r?\n/).find(line=>/[\u0d00-\u0d7f]/u.test(line));
+  sample.textContent=cue||"കേരളത്തിന്റെ കഥകൾ";
+  if(style&&aliases.has(style.font)){sample.style.fontFamily=aliases.get(style.font);sample.style.fontWeight=style.weight==="bold"?"700":"400";}
+  else sample.textContent="Font preview unavailable";
+  el("pack-title-label").textContent=titleName(ts);el("pack-caption-label").textContent=titleName(cs);
+  el("pack-frame-label").textContent=el("title-profile").value===el("caption-profile").value?el("title-profile").value:"Frame mismatch — select the same frame in both editors";
+}
+function featureFont(step){
+  featuredIndex=(featuredIndex+step+catalog.fonts.length)%catalog.fonts.length;
+  const r=catalog.fonts[featuredIndex],poster=document.querySelector(".poster-word");
+  el("featured-family").textContent=r.family;
+  if(aliases.has(r.family)){poster.style.fontFamily=aliases.get(r.family);poster.style.fontWeight=r.weights.includes("bold")?"700":"400";poster.textContent="അക്ഷരങ്ങൾ";}
+  else poster.textContent="Preview unavailable";
+}
 function showEditor(mode){
+  activeMode=mode;
   for(const b of document.querySelectorAll('.editor-nav button'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-  for(const m of ['title','caption','pack'])el('panel-'+m).hidden=m!==mode;
+  for(const m of ['title','caption','pack'])el('panel-'+m).hidden=m!==mode;updateStage();
 }
 function selectStyle(kind,id){
-  showEditor(kind);
-  if(kind==="title"){el("title-style").value=id;resetTitle();resetPack();el("title-style").focus();}
-  if(kind==="caption"){el("caption-style").value=id;resetCaption();resetPack();el("caption-style").focus();}
+  if(location.hash!=="#editor")location.hash="editor";showView("editor");showEditor(kind);
+  if(kind==="title"){el("title-style").value=id;resetTitle();resetPack();updateStage();el("title-style").focus();}
+  if(kind==="caption"){el("caption-style").value=id;resetCaption();resetPack();updateStage();el("caption-style").focus();}
 }
 async function loadFonts(){
   for(const [index,font] of catalog.fonts.entries()){
@@ -88,11 +124,11 @@ async function post(path,payload){
   return response;
 }
 async function renderTitle(){
-  const rev=++titleRev,button=el("render");button.disabled=true;el("title-result").hidden=true;notice("title-status","Rendering locally…");
+  const rev=++titleRev,button=el("render");button.disabled=true;el("title-result").hidden=true;el("empty-stage").hidden=false;notice("title-status","Rendering locally…");
   try{const r=await post("/api/title",{text:el("title-text").value,style:el("title-style").value,profile:el("title-profile").value});
     const blob=await r.blob();if(rev!==titleRev)return;
     if(titleBlob)URL.revokeObjectURL(titleBlob);titleBlob=URL.createObjectURL(blob);
-    el("title-image").src=titleBlob;el("title-download").href=titleBlob;el("title-result").hidden=false;notice("title-status","Actual PNG generated. Review before using in video.");
+    el("title-image").src=titleBlob;el("title-download").href=titleBlob;updateStage();notice("title-status","Actual PNG generated. Review before using in video.");
   }catch(e){if(rev===titleRev)notice("title-status",e.message);}finally{button.disabled=false;}
 }
 async function caption(mode){
@@ -112,7 +148,7 @@ async function recommend(kind){
     const r=await post("/api/recommend",{kind,text:el(kind==="title"?"title-text":"caption-text").value,
       mood:el("mood").value,profile:el(kind==="title"?"title-profile":"caption-profile").value,format:el("caption-format").value});
     const j=await r.json();if(rev!==(kind==="title"?titleRev:captionRev))return;const candidate=j.results.find(x=>x.viable);
-    if(candidate){const select=el(kind==="title"?"title-style":"caption-style");if(select.value!==candidate.style){if(kind==="title")resetTitle();else resetCaption();resetPack();select.value=candidate.style;}}
+    if(candidate){const select=el(kind==="title"?"title-style":"caption-style");if(select.value!==candidate.style){if(kind==="title")resetTitle();else resetCaption();resetPack();select.value=candidate.style;updateStage();}}
     el(resultId).textContent=j.results.map(x=>`${x.viable?"✓":"×"} ${titleName(x.style)} · ${x.font} · ${x.viable?x.fontSize+"px":""} ${x.reason}`).join("\n");
     el(resultId).hidden=false;
   }catch(e){el(resultId).textContent=e.message;el(resultId).hidden=false;}finally{button.disabled=false;}
@@ -131,15 +167,22 @@ async function exportPack(){
   try{[catalog,{token}]=await Promise.all([json("/api/catalog"),json("/api/session")]);
     for(const [id,n] of [["font-count",catalog.fonts.length],["caption-count",catalog.caption_styles.length],["title-count",catalog.title_styles.length]])el(id).textContent=n;
     for(const [id,records] of [["title-style",catalog.title_styles],["caption-style",catalog.caption_styles]])for(const r of records){const o=node("option","",titleName(r.id)+" · "+r.font);o.value=r.id;el(id).append(o);}
-    await loadFonts();await search();
+    await loadFonts();await search();featureFont(0);updateStage();
+    el("prev-font").addEventListener("click",()=>featureFont(-1));el("next-font").addEventListener("click",()=>featureFont(1));
     setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
+    showView(location.hash==="#editor"?"editor":"library");
+    window.addEventListener("hashchange",()=>{showView(location.hash==="#editor"?"editor":"library");window.scrollTo({top:0,behavior:"instant"});});
+    for(const b of document.querySelectorAll(".view-toggle button"))b.addEventListener("click",()=>{
+      el("cards").dataset.layout=b.dataset.layout;
+      for(const other of document.querySelectorAll(".view-toggle button"))other.setAttribute("aria-pressed",String(other===b));
+    });
     el('theme-toggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme!=='dark'));
     for(const b of document.querySelectorAll('.preview-options button'))b.addEventListener('click',()=>{
       el('title-image').dataset.bg=b.dataset.bg;
       for(const other of document.querySelectorAll('.preview-options button'))other.setAttribute('aria-pressed',String(other===b));
     });
-    for(const id of ['title-style','title-text','title-profile'])el(id).addEventListener('input',()=>{resetTitle();resetPack();});
-    for(const id of ['caption-style','caption-format','caption-text','caption-profile'])el(id).addEventListener('input',()=>{resetCaption();resetPack();});
+    for(const id of ['title-style','title-text','title-profile'])el(id).addEventListener('input',()=>{resetTitle();resetPack();updateStage();});
+    for(const id of ['caption-style','caption-format','caption-text','caption-profile'])el(id).addEventListener('input',()=>{resetCaption();resetPack();updateStage();});
     el("mood").addEventListener("input",()=>{resetTitle();resetCaption();});
     el("query").addEventListener("input",search);el("specimen").addEventListener("input",()=>{for(const sample of el("cards").querySelectorAll('.specimen'))if(sample.dataset.loaded==='true')sample.textContent=el('specimen').value;});
     el('specimen-size').addEventListener('input',()=>{const size=el('specimen-size').value;el('size-value').value=size;document.documentElement.style.setProperty('--specimen-size',size+'px');});
