@@ -4,7 +4,9 @@ import {Client} from "@modelcontextprotocol/client";
 import {StdioClientTransport} from "@modelcontextprotocol/client/stdio";
 import {fileURLToPath} from "node:url";
 import {createHash} from "node:crypto";
-import {existsSync,readFileSync} from "node:fs";
+import {existsSync,readFileSync,mkdtempSync,readdirSync,writeFileSync,rmSync} from "node:fs";
+import {join} from "node:path";
+import {tmpdir} from "node:os";
 const server=fileURLToPath(new URL("./server.mjs",import.meta.url));
 const native=existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title",import.meta.url)))&&existsSync(fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url)));
 const sample="1\n00:00:00,000 --> 00:00:04,000\nകേരളത്തിന്റെ കഥകൾ";
@@ -42,3 +44,46 @@ test("real Pango measurements and output payload checks over MCP",{skip:!native}
   const pack=await call(c,"mck_build_production_pack",{titleText:"കേരളം",subtitles:sample,titleStyle:"heritage",captionStyle:"classic",includeArchive:true});
   assert.equal(pack.isError??false,false);const zip=Buffer.from(pack.content.find(x=>x.type==="resource").resource.blob,"base64");assert.equal(zip.readUInt32LE(0),0x04034b50);assert.equal(sha(zip),pack.structuredContent.sha256);
 }));
+
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(predicate,description){
+  for(let i=0;i<300;i++){if(predicate())return;await pause(10);}
+  assert.fail("Timed out waiting for "+description);
+}
+async function ownedTempTrial(stop){
+  const root=mkdtempSync(join(tmpdir(),"mck-cancel-test-"));
+  const sentinel=join(root,"keep.txt");writeFileSync(sentinel,"unrelated file");
+  const client=new Client({name:"mck-cancel-regression",version:"1.0.0"});
+  const transport=new StdioClientTransport({command:process.execPath,args:[server],env:{TMPDIR:root,TMP:root,TEMP:root}});
+  try{
+    await client.connect(transport);
+    const controller=new AbortController();
+    const pending=client.callTool({name:"mck_recommend_typography",arguments:{text:"മലയാളം കേരളത്തിന്റെ കഥകൾ",kind:"title",profile:"1080x1920"}},{signal:controller.signal}).then(result=>({result}),error=>({error}));
+    await until(()=>readdirSync(root).some(name=>name.startsWith("mck-operation-")&&readdirSync(join(root,name)).some(dir=>dir.startsWith("mck-title-"))),"live native render in operation-private root");
+    if(stop==="cancel"){
+      const busy=await call(client,"mck_compare_fonts",{text:"കേരളം",families:["Rachana"]});
+      assert.ok(busy.isError);assert.match(busy.content[0].text,/already running/);
+      controller.abort();
+      assert.ok((await pending).error);
+    }else if(stop==="terminate"){
+      assert.ok(transport.pid);process.kill(transport.pid,"SIGTERM");
+      await pending;
+    }else{
+      await client.close();
+      await pending;
+    }
+    await until(()=>readdirSync(root).length===1,"parent-owned temporary root cleanup");
+    assert.equal(readFileSync(sentinel,"utf8"),"unrelated file");
+    if(stop==="cancel"){
+      const again=await call(client,"mck_compare_fonts",{text:"കേരളം",families:["Rachana"]});
+      assert.ok(again.structuredContent.results[0].coveragePass);
+      assert.deepEqual(readdirSync(root),["keep.txt"]);
+    }
+  }finally{
+    await client.close();
+    rmSync(root,{recursive:true,force:true});
+  }
+}
+test("native cancellation removes only operation-owned temporary files and resets busy gate",{skip:!native||process.platform==="win32"},()=>ownedTempTrial("cancel"));
+test("SIGTERM tears down active native renderer and removes operation-owned temporary outputs",{skip:!native||process.platform==="win32"},()=>ownedTempTrial("terminate"));
+test("client disconnect tears down active native renderer and removes operation-owned temporary outputs",{skip:!native||process.platform==="win32"},()=>ownedTempTrial("disconnect"));

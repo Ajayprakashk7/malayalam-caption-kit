@@ -2,7 +2,9 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio, StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadCatalog, searchCatalog, frameProfile, parseSubtitles, checkDocument, REEL_PROFILE,
@@ -45,6 +47,7 @@ function fontDetails(family){
 const handlers=new Map();
 const heavy=new Set(["mck_compare_fonts","mck_recommend_typography","mck_render_title","mck_export_captions","mck_build_production_pack"]);
 let active=false;
+let activeOperation=null;
 const failure=text=>({isError:true,content:[{type:"text",text}]});
 function run(fn,args){try{return fn(args);}catch(error){return failure(error instanceof Error?error.message:"Operation failed");}}
 async function bounded(name,args,signal){
@@ -52,14 +55,22 @@ async function bounded(name,args,signal){
   if(signal?.aborted)return failure("Request cancelled.");
   active=true;
   const grouped=process.platform!=="win32";
+  let directory;
   try{
+    directory=mkdtempSync(join(tmpdir(),"mck-operation-"));
     return await new Promise(resolve=>{
-      const child=spawn(process.execPath,[fileURLToPath(new URL("./worker.mjs",import.meta.url))],{stdio:["pipe","pipe","pipe"],detached:grouped,windowsHide:true});
+      const child=spawn(process.execPath,[fileURLToPath(new URL("./worker.mjs",import.meta.url))],{
+        stdio:["pipe","pipe","pipe"],detached:grouped,windowsHide:true,
+        env:{...process.env,TMPDIR:directory,TMP:directory,TEMP:directory}
+      });
       const chunks=[];let bytes=0,reason="",settled=false;
       const kill=message=>{
         if(!reason)reason=message;
         if(child.pid){try{if(grouped)process.kill(-child.pid,"SIGKILL");else child.kill("SIGKILL");}catch{/* Child may already be closed. */}}
       };
+      // Keep ownership in the parent. A killed worker cannot run the native
+      // renderer's finally, so its entire private temp root is cleaned here.
+      activeOperation={kill,cleanup:()=>rmSync(directory,{recursive:true,force:true})};
       const abort=()=>kill("Request cancelled.");
       const timer=setTimeout(()=>kill("Native operation exceeded 25 seconds. Narrow the input or use the local CLI."),25000);
       const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);signal?.removeEventListener("abort",abort);resolve(value);};
@@ -71,7 +82,7 @@ async function bounded(name,args,signal){
       });
       child.stderr.resume();
       child.stdin.on("error",()=>{});
-      child.on("error",()=>finish(failure("Native worker failed to start.")));
+      child.on("error",()=>{reason||="Native worker failed to start.";});
       child.on("close",code=>{
         if(reason)return finish(failure(reason));
         if(code!==0)return finish(failure("Native worker exited before completing."));
@@ -79,7 +90,14 @@ async function bounded(name,args,signal){
       });
       child.stdin.end(JSON.stringify({name,args}));
     });
-  }finally{active=false;}
+  }catch{return failure("Native worker could not start.");}
+  finally{
+    let cleaned=true;
+    try{if(directory)rmSync(directory,{recursive:true,force:true});}
+    catch{cleaned=false;}
+    activeOperation=null;active=false;
+    if(!cleaned)return failure("Native temporary output cleanup failed. Inspect the local temporary directory before retrying.");
+  }
 }
 function register(server,name,title,description,inputSchema,fn){
   handlers.set(name,{inputSchema,fn});
@@ -146,4 +164,16 @@ export function createServer(){
     (args)=>{plainDoc(args.subtitles,args.format);const r=productionPack(args.titleText,args.subtitles,args.format,args.titleStyle,args.captionStyle,frameProfile(args.profile));if(r.zip.length>zipLimit)throw Error("Pack exceeds MCP archive size limit.");const receipt={filename:"typography-pack.zip",mimeType:"application/zip",bytes:r.zip.length,sha256:sha(r.zip),manifest:r.manifest,archiveIncluded:args.includeArchive};if(!args.includeArchive)return output(receipt);return {structuredContent:receipt,content:[{type:"text",text:JSON.stringify(receipt)},{type:"resource",resource:{uri:"mck://production/"+receipt.sha256+".zip",mimeType:"application/zip",blob:r.zip.toString("base64")}}]};});
   return server;
 }
-if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1])void serveStdio(createServer,{transport:new StdioServerTransport(process.stdin,process.stdout,{maxBufferSize:256*1024})});
+if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
+  const handle=serveStdio(createServer,{transport:new StdioServerTransport(process.stdin,process.stdout,{maxBufferSize:256*1024})});
+  // EOF or a normal termination of the local server must not orphan a detached
+  // renderer. The regular close callback cleans after the child exits; exit is
+  // a synchronous best-effort fallback (SIGKILL itself cannot be caught).
+  const stop=()=>activeOperation?.kill("Server shutting down.");
+  let closing=false;
+  const shutdown=()=>{if(closing)return;closing=true;stop();void Promise.resolve(handle.close()).catch(()=>{});};
+  process.stdin.once("end",shutdown);
+  process.once("SIGTERM",shutdown);
+  process.once("SIGINT",shutdown);
+  process.once("exit",()=>{stop();try{activeOperation?.cleanup();}catch{/* No filesystem paths in stdout. */}});
+}
