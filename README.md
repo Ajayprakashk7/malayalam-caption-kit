@@ -82,8 +82,7 @@ Cue 3 · error   · overlap       — overlaps the next cue by 100 ms
 Cue 5 · warning · cue-too-short — 400 ms (minimum 800 ms)
 ```
 
-From a clone, `node dist/cli.js` is the CLI; `mck` below is the binary name
-it will have once published to npm.
+From a clone, `node dist/cli.js` is the CLI. The reviewed GitHub release tarball also installs the `mck` and `malayalam-caption-kit` commands with a local npm install; registry publication is not required. Check the release checksum before installing.
 
 ## Running an extracted package
 
