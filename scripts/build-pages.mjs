@@ -64,6 +64,15 @@ for(const record of titleRefs.records){
 }
 copy('studio/film-title-references.json','film-title-references.json');
 copy('docs/heritage-lettering-reference.md','heritage-lettering-reference.md');
+// Publish the fixed verified synthetic example, never an arbitrary user ZIP.
+const editorSample=JSON.parse(readFileSync(resolve(root,'studio/editor-sample/manifest.json'),'utf8'));
+const sampleZip='studio/editor-sample/editor-handoff.zip';
+const sampleData=readFileSync(resolve(root,sampleZip));
+if(editorSample.schema_version!==1||editorSample.kind!=='portable-editor-handoff-sample'||editorSample.filename!=='editor-handoff.zip'||
+   editorSample.bytes!==sampleData.length||editorSample.sha256!==createHash('sha256').update(sampleData).digest('hex'))throw Error('Invalid editor handoff sample');
+copy(sampleZip,'editor-sample/editor-handoff.zip');
+copy('studio/editor-sample/manifest.json','editor-sample/manifest.json');
+
 
 
 const html=readFileSync(resolve(root,'studio/index.html'),'utf8')

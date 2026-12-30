@@ -139,11 +139,11 @@ function showView(view){
 }
 let activeMode="title",featuredIndex=1;
 function updateStage(){
-  const title=activeMode==="title",caption=activeMode==="caption",lockup=activeMode==="lockup";
-  el("stage-title").textContent=title?"Title preview":caption?"Caption specimen":lockup?"Bilingual composition":"Production summary";
-  el("stage-meta").textContent=title?(hosted?"Rendered example":"Native PNG renderer"):caption?"Typeface preview":lockup?(hosted?"Native references only":"Native Pango / Cairo"):"Verified archive export";
+  const title=activeMode==="title",caption=activeMode==="caption",lockup=activeMode==="lockup",handoff=activeMode==="handoff";
+  el("stage-title").textContent=title?"Title preview":caption?"Caption specimen":lockup?"Bilingual composition":handoff?"Editor handoff":"Production summary";
+  el("stage-meta").textContent=title?(hosted?"Rendered example":"Native PNG renderer"):caption?"Typeface preview":lockup?(hosted?"Native references only":"Native Pango / Cairo"):handoff?(hosted?"Fixed native sample":"Portable ZIP"): "Verified archive export";
   el("caption-stage").hidden=!caption;el("pack-stage").hidden=activeMode!=="pack";
-  el("lockup-stage").hidden=!lockup;el("legacy-title-reference").hidden=lockup;el("legacy-ai-tool").hidden=lockup;
+  el("lockup-stage").hidden=!lockup;el("handoff-stage").hidden=!handoff;el("legacy-title-reference").hidden=lockup||handoff;el("legacy-ai-tool").hidden=lockup||handoff;
   el("empty-stage").hidden=!title||!!titleBlob;
   el("title-result").hidden=!title||!titleBlob;
   const ts=el("title-style").value,cs=el("caption-style").value;
@@ -166,9 +166,10 @@ function featureFont(step){
 }
 function showEditor(mode){
   activeMode=mode;
+  if(mode==="handoff"&&!handoffReady){handoffReady=true;setupEditorHandoff();}
   if(mode==="lockup"&&!lockupReady){lockupReady=true;setupLockup();}
   for(const b of document.querySelectorAll('.editor-nav button'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-  for(const m of ['title','lockup','caption','pack'])el('panel-'+m).hidden=m!==mode;updateStage();
+  for(const m of ['title','lockup','caption','pack','handoff'])el('panel-'+m).hidden=m!==mode;updateStage();
 }
 function selectStyle(kind,id){
   if(location.hash!=="#editor")location.hash="editor";showView("editor");showEditor(kind);
@@ -647,4 +648,120 @@ function setupLockup(){
     if(data.schema_version!==1||!Array.isArray(data.records))throw Error("Invalid references");
     lockupRefs=data.records;if(!lockupUrl)lockupReference();
   }).catch(()=>{if(!lockupUrl)notice("lockup-preview-description","Native reference artwork unavailable.");});
+}
+
+// Portable editor handoff: native asset producer, not an editor integration.
+// Public mode only downloads source inputs and a fixed checksummed sample.
+let handoffReady=false,handoffRev=0,handoffUrl=null,handoffSample=null;
+function handoffTitle(){
+  return el("handoff-title-kind").value==="lockup"?
+    {kind:"lockup",lockup:{title:el("handoff-lockup-title").value,translation:el("handoff-translation").value,metadata:el("handoff-metadata").value,theme:el("handoff-theme").value,layout:el("handoff-layout").value}}:
+    {kind:"legacy",text:el("handoff-title-text").value,style:el("handoff-title-style").value};
+}
+function handoffTiming(){
+  const start=el("handoff-start").value,end=el("handoff-end").value;
+  if(!start&&!end)return {};
+  if(!/^\d+$/u.test(start)||!/^\d+$/u.test(end)||Number(start)>86400000||Number(end)>86400000||Number(end)<=Number(start))throw Error("Enter both integer title times in milliseconds, with end after start, or leave both blank.");
+  return {titleStartMs:Number(start),titleEndMs:Number(end)};
+}
+function handoffArgs(){
+  const captions=el("handoff-captions").value;
+  if(captions.length>16000||new TextEncoder().encode(captions).length>48000)throw Error("Caption input exceeds handoff limits.");
+  return {title:handoffTitle(),captions,format:el("handoff-format").value,captionStyle:el("handoff-caption-style").value,profile:el("handoff-profile").value,...handoffTiming(),includeAss:el("handoff-ass").checked};
+}
+function handoffTime(ms){
+  const h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60,frac=ms%1000;
+  return [h,m,s].map(x=>String(x).padStart(2,"0")).join(":")+"."+String(frac).padStart(3,"0");
+}
+function handoffCommand(){
+  const a=handoffArgs(),titleFile=a.title.kind==="lockup"?"lockup.json":"title.txt",style=a.title.kind==="lockup"?"lockup":a.title.style;
+  return ["mck","editor-pack",titleFile,"captions."+a.format,"new.zip",style,a.captionStyle,a.profile,
+    ...(a.includeAss?["--include-ass"]:[]),...(a.titleStartMs===undefined?[]:["--title-start-ms",a.titleStartMs,"--title-end-ms",a.titleEndMs])].join(" ");
+}
+function handoffPlan(){
+  const title=handoffTitle(),format=el("handoff-format").value;
+  el("handoff-lockup-fields").hidden=title.kind!=="lockup";el("handoff-legacy-fields").hidden=title.kind!=="legacy";
+  notice("handoff-plan-title",title.kind==="lockup"?"Bilingual lockup":titleName(title.style)+" title");
+  notice("handoff-plan-caption","Editable SRT"+(format==="vtt"?" (from VTT)":""));
+  notice("handoff-plan-ass",el("handoff-ass").checked?"Optional styled ASS requested":"ASS not included");
+  notice("handoff-plan-profile",el("handoff-profile").value);
+  notice("handoff-title-file",title.kind==="lockup"?"Download lockup.json":"Download title.txt");
+  notice("handoff-caption-file","Download captions."+format);
+  try{
+    const timing=handoffTiming();
+    notice("handoff-plan-timing",timing.titleStartMs===undefined?"Suggested 00:00:00.000 → 00:00:02.000":handoffTime(timing.titleStartMs)+" → "+handoffTime(timing.titleEndMs));
+    notice("handoff-cli-command",handoffCommand());el("handoff-cli-copy").disabled=false;el("handoff-mcp-copy").disabled=false;
+  }catch(e){notice("handoff-plan-timing","Check title times/input bounds");notice("handoff-cli-command",e.message);el("handoff-cli-copy").disabled=true;el("handoff-mcp-copy").disabled=true;}
+}
+function invalidateHandoff(){
+  handoffRev++;
+  if(handoffUrl){URL.revokeObjectURL(handoffUrl);handoffUrl=null;}
+  el("handoff-download").removeAttribute("href");el("handoff-download-wrap").hidden=true;
+  el("handoff-receipt").replaceChildren();notice("handoff-copy-status","");handoffPlan();
+  notice("handoff-status",hosted?"Public gallery: download input to build locally.":"Inputs changed. Build a fresh ZIP to export this version.");
+}
+function receiptValid(r,kind){
+  return r&&r.schema_version===1&&r.kind===kind&&Number.isSafeInteger(r.bytes)&&r.bytes>0&&r.bytes<=8*1024*1024&&
+    typeof r.sha256==="string"&&/^[a-f0-9]{64}$/u.test(r.sha256)&&Number.isSafeInteger(r.cueCount)&&r.cueCount>=1&&r.cueCount<=100&&
+    ["720x1280","1080x1920"].includes(r.profile)&&typeof r.scope==="string";
+}
+function receiptRows(id,r){
+  const dl=el(id);dl.replaceChildren();
+  for(const [label,value] of [["Frame",r.profile],["Editable cues",String(r.cueCount)],["ZIP bytes",r.bytes.toLocaleString()],["SHA-256",r.sha256],["Scope",r.scope]]){
+    dl.append(node("dt","",label),node("dd",label==="SHA-256"?"handoff-digest":"",value));
+  }
+}
+async function sha256Hex(bytes){
+  if(!globalThis.crypto?.subtle)throw Error("Browser cannot verify SHA-256 in this context.");
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function verifiedHandoffBlob(response,receipt){
+  const data=await response.arrayBuffer();
+  if(data.byteLength!==receipt.bytes||await sha256Hex(data)!==receipt.sha256)throw Error("ZIP integrity verification failed.");
+  const signature=new Uint8Array(data,0,Math.min(4,data.byteLength));
+  if(signature.length!==4||signature[0]!==0x50||signature[1]!==0x4b||signature[2]!==3||signature[3]!==4)throw Error("Invalid ZIP container.");
+  return new Blob([data],{type:"application/zip"});
+}
+function downloadHandoffBlob(blob,filename){
+  const url=URL.createObjectURL(blob),a=node("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function buildHandoff(){
+  if(hosted)return;
+  const rev=++handoffRev,button=el("handoff-build");button.disabled=true;
+  if(handoffUrl){URL.revokeObjectURL(handoffUrl);handoffUrl=null;}
+  el("handoff-download-wrap").hidden=true;el("handoff-download").removeAttribute("href");el("handoff-receipt").replaceChildren();
+  notice("handoff-status","Building locally: checking text, native font fit, title and ZIP…");
+  try{
+    const args=handoffArgs(),response=await post("/api/editor-pack",args),receipt=JSON.parse(response.headers.get("X-MCK-Editor-Pack-Receipt")||"null");
+    if(!receiptValid(receipt,"portable-editor-handoff")||receipt.profile!==args.profile||response.headers.get("Content-Type")!=="application/zip"||response.headers.get("X-MCK-SHA256")!==receipt.sha256)throw Error("Invalid editor pack receipt.");
+    const blob=await verifiedHandoffBlob(response,receipt);
+    if(rev!==handoffRev)return;
+    handoffUrl=URL.createObjectURL(blob);el("handoff-download").href=handoffUrl;receiptRows("handoff-receipt",receipt);el("handoff-download-wrap").hidden=false;
+    notice("handoff-status","ZIP verified in this browser. Download it and import files manually.");
+    if(window.matchMedia("(max-width:760px)").matches)el("handoff-download").focus({preventScroll:false});
+  }catch(e){if(rev===handoffRev)notice("handoff-status",e.message);}finally{button.disabled=false;}
+}
+async function downloadHandoffSample(){
+  if(!handoffSample)return;
+  const button=el("handoff-sample-download");button.disabled=true;notice("handoff-sample-status","Checking the published sample checksum…");
+  try{
+    const response=await fetch("./editor-sample/editor-handoff.zip");if(!response.ok)throw Error("Sample ZIP unavailable.");
+    const blob=await verifiedHandoffBlob(response,handoffSample);downloadHandoffBlob(blob,"editor-handoff-synthetic-sample.zip");notice("handoff-sample-status","Fixed synthetic example verified and downloaded.");
+  }catch(e){notice("handoff-sample-status",e.message);}finally{button.disabled=false;}
+}
+function setupEditorHandoff(){
+  for(const [id,records] of [["handoff-title-style",catalog.title_styles],["handoff-caption-style",catalog.caption_styles]]){
+    const s=el(id);s.replaceChildren();for(const r of records){const option=node("option","",titleName(r.id)+" · "+r.font);option.value=r.id;s.append(option);}
+  }
+  el("handoff-title-style").value="heritage";el("handoff-caption-style").value="classic";
+  if(hosted){el("handoff-native-actions").hidden=true;notice("handoff-local-note","Public gallery cannot run native validation or build your ZIP. Download the input files and use the exact local CLI or installed MCP tool. Your text stays in the browser.");notice("handoff-status","Public gallery: fixed sample available; custom bundles require the local engine.");}
+  for(const id of ["handoff-title-kind","handoff-lockup-title","handoff-translation","handoff-metadata","handoff-theme","handoff-layout","handoff-title-text","handoff-title-style","handoff-start","handoff-end","handoff-format","handoff-caption-style","handoff-captions","handoff-ass","handoff-profile"])el(id).addEventListener("input",invalidateHandoff);
+  el("handoff-title-file").addEventListener("click",()=>{const title=handoffTitle();downloadText(title.kind==="lockup"?"lockup.json":"title.txt",title.kind==="lockup"?JSON.stringify(title.lockup,null,2)+"\n":title.text);});
+  el("handoff-caption-file").addEventListener("click",()=>downloadText("captions."+el("handoff-format").value,el("handoff-captions").value));
+  for(const [id,value] of [["handoff-cli-copy",handoffCommand],["handoff-mcp-copy",()=>JSON.stringify({...handoffArgs(),includeArchive:true},null,2)]])el(id).addEventListener("click",async()=>{try{await navigator.clipboard.writeText(value());notice("handoff-copy-status","Copied.");}catch(e){notice("handoff-copy-status",e.message||"Clipboard unavailable.");}});
+  el("handoff-build").addEventListener("click",buildHandoff);el("handoff-sample-download").addEventListener("click",downloadHandoffSample);handoffPlan();
+  json("./editor-sample/manifest.json").then(r=>{
+    if(!receiptValid(r,"portable-editor-handoff-sample")||r.filename!=="editor-handoff.zip")throw Error("Invalid sample receipt.");
+    handoffSample=r;receiptRows("handoff-sample-receipt",r);el("handoff-sample-download").disabled=false;
+  }).catch(()=>notice("handoff-sample-status","Fixed synthetic sample unavailable."));
 }
