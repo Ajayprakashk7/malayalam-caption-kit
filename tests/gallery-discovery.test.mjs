@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadCatalog,startStudio} from '../dist/index.js';
+test('Gallery entry renders discovery controls, explicit native/browser counts and default Fonts filter',async()=>{
+ const {server,origin}=await startStudio();
+ try{
+  const html=await (await fetch(origin)).text();
+  assert.match(html,/id="font-count">–<\/b> native typefaces/);
+  assert.match(html,/id="browser-color-count">–<\/b> browser-only color/);
+  assert.match(html,/id="quick-search"[^>]*role="search"/);
+  assert.match(html,/id="quick-query"[^>]*type="search"/);
+  assert.ok(html.indexOf('id="quick-search"')<html.indexOf('class="masthead-sample"'));
+  assert.match(html,/data-kind="font" aria-pressed="true"/);
+  assert.match(html,/id="hero-titles"/);
+  const catalog=loadCatalog();
+  const fonts=await(await fetch(origin+'/api/find?kind=font')).json();
+  assert.equal(fonts.length,catalog.fonts.length);
+  const titles=await(await fetch(origin+'/api/find?kind=title')).json();
+  assert.equal(titles.length,catalog.title_styles.length);
+  assert.ok(fonts.every(x=>x.kind==='font'&&!catalog.browser_only_fonts.some(f=>f.family===x.record.family)));
+ }finally{server.closeAllConnections();await new Promise(r=>server.close(r));}
+});
