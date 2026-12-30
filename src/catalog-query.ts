@@ -25,6 +25,8 @@ export interface CatalogEntry {
   family: string;
   weight: FontWeight | null;
   weights: FontWeight[];
+  axes: FontRecord["axes"];
+  capabilities: FontRecord["capabilities"];
   use: string;
   genre: string | null;
   description: string;
@@ -87,6 +89,10 @@ export function normalizeCatalog(catalog: Catalog = loadCatalog()): CatalogEntry
     requireValue(validPath(f.license_file, "fonts/licenses/", ".txt"), "invalid license asset");
     requireValue(boundedString(f.use) && Array.isArray(f.weights) && f.weights.length > 0 &&
       f.weights.every(isWeight) && new Set(f.weights).size === f.weights.length, "invalid use or weights");
+    if(f.axes!==undefined){
+      requireValue(Array.isArray(f.axes)&&f.axes.length<=16&&new Set(f.axes.map(a=>a.tag)).size===f.axes.length,"invalid variation axes");
+      for(const axis of f.axes)requireValue(axis&&/^[A-Za-z0-9]{4}$/u.test(axis.tag)&&[axis.min,axis.default,axis.max].every(Number.isFinite)&&axis.min<=axis.default&&axis.default<=axis.max,"invalid axis range");
+    }
     requireValue(Array.isArray(f.files) && f.files.length > 0 && f.files.length <= 16, "missing font files");
     for (const asset of f.files) {
       requireValue(asset && validPath(asset.path, "fonts/", ".ttf") && typeof asset.sha256 === "string" &&
@@ -117,7 +123,7 @@ export function normalizeCatalog(catalog: Catalog = loadCatalog()): CatalogEntry
 function toEntry(kind: CatalogKind, id: string, f: FontRecord, weight: FontWeight | null, genre: string | null,
                  description: string, command: string | null): CatalogEntry {
   return {
-    kind, id, family:f.family, weight, weights:weight ? [weight] : [...f.weights],
+    kind, id, family:f.family, weight, weights:weight ? [weight] : [...f.weights],axes:f.axes??[],capabilities:f.capabilities,
     use:f.use, genre, description, command,
     provenance:{declaredLicense:f.license, declaredLicenseOptions:f.license_options ?? null,
       upstream:f.source,authorUpstream:f.author_source ?? null,licensePath:f.license_file,

@@ -99,7 +99,7 @@ export function createServer(){
   register(server,"mck_capabilities","Available local capabilities",
     "Check the catalog version, supported frame sizes, and whether optional native helpers are present. Presence is not a render test.",
     z.strictObject({}),()=>output({adapterVersion:version,catalogVersion:catalog.schema_version,transport:"stdio",network:false,
-      profiles:catalog.profiles,fonts:catalog.fonts.length,titleStyles:catalog.title_styles.length,captionStyles:catalog.caption_styles.length,
+      profiles:catalog.profiles,fonts:catalog.fonts.length,browserOnlyFonts:catalog.browser_only_fonts?.length??0,titleStyles:catalog.title_styles.length,captionStyles:catalog.caption_styles.length,
       nativeHelpersPresent:{measure:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url))),title:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title",import.meta.url)))},
       limitations:"No arbitrary file input/output, no network, no publishing. Native checks require the local build."}));
   register(server,"mck_search_catalog","Search licensed fonts and styles",
@@ -110,6 +110,9 @@ export function createServer(){
     "Apply structured AND filters by exact family, declared license, weight, intended use, genre and free text. Each row includes provenance and bounded prior-corpus evidence; prior evidence is not a measurement of new text.",
     z.strictObject({kind:kind.optional(),family:z.string().min(1).max(128).optional(),license:z.string().min(1).max(128).optional(),weight:z.enum(["normal","bold"]).optional(),use:z.string().min(1).max(128).optional(),genre:z.string().min(1).max(128).optional(),query:z.string().max(200).default(""),limit:z.number().int().min(1).max(25).default(12),offset:z.number().int().min(0).max(10000).default(0)}),
     ({limit,offset,...filter})=>{const rows=queryTypography(filter,catalog),matches=rows.slice(offset,offset+limit);return output({catalogVersion:catalog.schema_version,total:rows.length,offset,matches,nextOffset:offset+matches.length<rows.length?offset+matches.length:null});});
+  register(server,"mck_browser_fonts","Browser-only color font catalog",
+    "Discover separately licensed browser-only color fonts, exact WOFF2 assets, supported variable axes and source/rights. They are intentionally not supported by native PNG title path rendering; use browser preview lab. This is metadata, not a native render claim.",
+    z.strictObject({query:z.string().max(128).default("")}),({query})=>output({catalogVersion:catalog.schema_version,scope:"Browser-only, not native title rendering",fonts:(catalog.browser_only_fonts??[]).filter(f=>f.family.toLocaleLowerCase().includes(query.toLocaleLowerCase())||f.use.toLocaleLowerCase().includes(query.toLocaleLowerCase()))}));
   register(server,"mck_font_details","Font source and license",
     "Look up one bundled Unicode Malayalam family (exact family from catalog); returns original asset SHA-256, source, license file, available weights, and any measured coverage in the catalog.",
     z.strictObject({family:z.string().min(1).max(128)}),({family})=>output(fontDetails(family)));

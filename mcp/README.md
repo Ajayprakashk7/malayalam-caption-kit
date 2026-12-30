@@ -24,6 +24,7 @@ Launch locally with `node /absolute/path/to/malayalam-caption-kit/mcp/server.mjs
 | mck_capabilities | Version, supported frames, local native helper presence |
 | mck_search_catalog | Paged search across fonts, caption and title styles |
 | mck_query_database | Composable structured filters, provenance and bounded corpus evidence |
+| mck_browser_fonts | Separately licensed browser-only color font metadata and axis ranges |
 | mck_font_details | Exact family, licenses, source, font SHA-256 |
 | mck_compare_fonts | Actual Pango widths and fit, missing/fallback evidence |
 | mck_check_captions | Timing and grapheme-based QC for SRT/VTT |
