@@ -309,6 +309,225 @@
         ],
         "scope": "Explicit bounded Malayalam corpus; not universal Unicode coverage or visual quality certification"
       }
+    },
+    {
+      "family": "Malini",
+      "files": [
+        {
+          "path": "fonts/Malini-variable.ttf",
+          "sha256": "bf7b27adf221b7053e1a5c23f0c9f4f394dae69db869928c2d40ad2e0719f03e",
+          "upstream_url": "https://smc.org.in/downloads/fonts/malini/Malini-variable.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Malini-OFL.txt",
+      "license_sha256": "3767d366c05981a4206afe9866f94e0f6f30cd0492a0190c1b0359b4845c46dc",
+      "license_source": "https://smc.org.in/downloads/fonts/malini/Malini.zip",
+      "license_archive_entry": "OFL.txt",
+      "source": "https://smc.org.in/fonts/malini/",
+      "author_source": "https://gitlab.com/smc/fonts/Malini",
+      "version": "1.210",
+      "upstream_archive_sha256": "a2be18af25e9c9db00551b3da8b832c75f64a9bb659bb2da9b415d3bdf75e458",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "body text, editorial, fine optical and width adjustment",
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 100,
+          "default": 400,
+          "max": 900
+        },
+        {
+          "tag": "wdth",
+          "min": 75,
+          "default": 100,
+          "max": 125
+        },
+        {
+          "tag": "slnt",
+          "min": -12,
+          "default": 0,
+          "max": 0
+        },
+        {
+          "tag": "opsz",
+          "min": 10,
+          "default": 12,
+          "max": 48
+        }
+      ],
+      "capabilities": {
+        "browser_variable_preview": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "normal",
+          "bold"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 503,
+            "max_width_px_at_48": 760
+          },
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 518,
+            "max_width_px_at_48": 780
+          }
+        ],
+        "scope": "Explicit bounded Malayalam corpus at normal/bold; not universal Unicode coverage or visual quality certification"
+      }
+    },
+    {
+      "family": "Nupuram",
+      "files": [
+        {
+          "path": "fonts/Nupuram-VF.ttf",
+          "sha256": "86dca64ee5dd1aa42ceb47bff99c0f15ece5c0e44c0fc7577e428217f447b1da",
+          "upstream_url": "https://smc.org.in/downloads/fonts/nupuram/Nupuram/ttf-variable/Nupuram-VF.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Nupuram-OFL.txt",
+      "license_sha256": "82c63d52a7d840ec57b76890fe3bdd85171eae405f8cd3d7301ff761ae85f8e2",
+      "license_source": "https://smc.org.in/downloads/fonts/nupuram/Nupuram.zip",
+      "license_archive_entry": "OFL.txt",
+      "source": "https://smc.org.in/fonts/nupuram/",
+      "author_source": "https://gitlab.com/smc/fonts/Nupuram",
+      "version": "1.000",
+      "upstream_archive_sha256": "7e240529c7ba534c3b0a80fdce4bc7c81785856ffb8d06f319d2dea4ae9af06e",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "cinematic contemporary display, soft or sharp forms",
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 100,
+          "default": 400,
+          "max": 900
+        },
+        {
+          "tag": "wdth",
+          "min": 75,
+          "default": 100,
+          "max": 125
+        },
+        {
+          "tag": "slnt",
+          "min": -15,
+          "default": 0,
+          "max": 0
+        },
+        {
+          "tag": "SOFT",
+          "min": 0,
+          "default": 50,
+          "max": 100
+        }
+      ],
+      "capabilities": {
+        "browser_variable_preview": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "normal",
+          "bold"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 581,
+            "max_width_px_at_48": 868
+          },
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 585,
+            "max_width_px_at_48": 881
+          }
+        ],
+        "scope": "Explicit bounded Malayalam corpus at normal/bold; not universal Unicode coverage or visual quality certification"
+      }
+    },
+    {
+      "family": "Nupuram Calligraphy",
+      "files": [
+        {
+          "path": "fonts/Nupuram-Calligraphy-VF.ttf",
+          "sha256": "e1ba7e79bd33f5abd9c9ef7cbffc825c83bda1e90a66df83f089f0df5eb411b7",
+          "upstream_url": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Calligraphy/ttf-variable/Nupuram-Calligraphy-VF.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Nupuram-OFL.txt",
+      "license_sha256": "82c63d52a7d840ec57b76890fe3bdd85171eae405f8cd3d7301ff761ae85f8e2",
+      "license_source": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Calligraphy.zip",
+      "license_archive_entry": "OFL.txt",
+      "source": "https://smc.org.in/fonts/nupuram-calligraphy/",
+      "author_source": "https://gitlab.com/smc/fonts/Nupuram",
+      "version": "1.000",
+      "upstream_archive_sha256": "f9187ecc72e5a39ec91fa18638b5055312730857c49c08c3ff2a05b84508b4a4",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "calligraphic heritage display and titles",
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 100,
+          "default": 400,
+          "max": 900
+        }
+      ],
+      "capabilities": {
+        "browser_variable_preview": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "normal",
+          "bold"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 613,
+            "max_width_px_at_48": 921
+          },
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 631,
+            "max_width_px_at_48": 947
+          }
+        ],
+        "scope": "Explicit bounded Malayalam corpus at normal/bold; not universal Unicode coverage or visual quality certification"
+      }
     }
   ],
   "caption_styles": [
@@ -460,5 +679,70 @@
     "validation": "Check actual width, missing/fallback glyphs, and visually inspect every final deliverable. Never claim copied film logos or guaranteed aesthetic match.",
     "recommend": "mck recommend title.txt title history 720x1280",
     "pack": "mck pack title.txt captions.srt output.zip heritage classic 720x1280"
-  }
+  },
+  "browser_only_fonts": [
+    {
+      "family": "Nupuram Color",
+      "files": [
+        {
+          "path": "browser-fonts/Nupuram-Color.colrv1.woff2",
+          "sha256": "9ecc1d480f010ab537d5e6f7bb64fcc9f0a348981c135b7eaa8d622fc4276857",
+          "upstream_url": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Color.zip",
+          "archive_entry": "fonts/Nupuram-Color/webfonts/Nupuram-Color.colrv1.woff2"
+        }
+      ],
+      "source": "https://smc.org.in/fonts/nupuram-color/",
+      "version": "1.000",
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Nupuram-OFL.txt",
+      "license_sha256": "82c63d52a7d840ec57b76890fe3bdd85171eae405f8cd3d7301ff761ae85f8e2",
+      "license_source": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Color.zip",
+      "license_archive_entry": "OFL.txt",
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 100,
+          "default": 400,
+          "max": 900
+        }
+      ],
+      "upstream_archive_sha256": "968d7488ac9a43faa9d6abee449e3440f9379470d6510ad69b7913c78281ebfe",
+      "use": "COLRv1 multicolor display typography",
+      "capabilities": {
+        "browser_color_preview": "verified-chromium",
+        "native_color_preservation": false,
+        "native_title_supported": false,
+        "native_variable_axes": false
+      },
+      "scope": "Browser proof only; do not offer in native title/export workflows. Existing Pango Cairo outline strips COLR paints."
+    },
+    {
+      "family": "Nupuram Arrows Color",
+      "files": [
+        {
+          "path": "browser-fonts/Nupuram-Arrows-Color.colrv1.woff2",
+          "sha256": "2a6dc5eb8c364be892746c89f3a86245a84314293555199aa63cfc768ab2db7c",
+          "upstream_url": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Arrows-Color.zip",
+          "archive_entry": "fonts/Nupuram-Arrows-Color/webfonts/Nupuram-Arrows-Color.colrv1.woff2"
+        }
+      ],
+      "source": "https://smc.org.in/fonts/nupuram-arrows/",
+      "version": "1.000",
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Nupuram-OFL.txt",
+      "license_sha256": "82c63d52a7d840ec57b76890fe3bdd85171eae405f8cd3d7301ff761ae85f8e2",
+      "license_source": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Arrows-Color.zip",
+      "license_archive_entry": "OFL.txt",
+      "axes": [],
+      "upstream_archive_sha256": "a5954105f59d436bb093312b6994f778ef6092484b8c7b40d929fac8428d822a",
+      "use": "COLRv1 educational stroke tracing",
+      "capabilities": {
+        "browser_color_preview": "verified-chromium",
+        "native_color_preservation": false,
+        "native_title_supported": false,
+        "native_variable_axes": false
+      },
+      "scope": "Browser proof only; do not offer in native title/export workflows. Existing Pango Cairo outline strips COLR paints."
+    }
+  ]
 }

@@ -5,6 +5,29 @@
   "transport": "stdio",
   "tools": [
     {
+      "name": "mck_browser_fonts",
+      "title": "Browser-only color font catalog",
+      "description": "Discover separately licensed browser-only color fonts, exact WOFF2 assets, supported variable axes and source/rights. They are intentionally not supported by native PNG title path rendering; use browser preview lab. This is metadata, not a native render claim.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "default": "",
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "mck_build_production_pack",
       "title": "Build a verified editor asset pack",
       "description": "Generate a real title PNG and measured ASS in one ZIP including exact font binaries, licenses and manifest. Default returns receipt only; set includeArchive=true for an embedded binary ZIP resource if the MCP client supports it. No arbitrary destination path.",

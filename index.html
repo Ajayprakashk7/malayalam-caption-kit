@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A free, open-source Malayalam typography collection with licensed fonts, cinematic title examples and subtitle production tools."><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Malayalam Typography Library</title><link rel="stylesheet" href="./style.css"><script defer src="./app.js"></script></head>
 <body>
-<header><a class="brand" href="./" aria-label="Malayalam Typography Library home"><span class="mark" lang="ml">മ</span><div><strong>Malayalam type studio</strong><span>Open-source type collection</span></div></a><nav aria-label="Studio navigation"><a id="nav-library" href="#library" aria-current="page">Collection</a><a id="nav-compare" href="#compare">Compare</a><a id="nav-editor" href="#editor">Studio</a><a href="./catalog.json" download="malayalam-typography-catalog.json">Catalog JSON</a></nav><div class="header-tools"><span class="local-indicator"><i></i> <span id="environment-label">Public gallery</span></span><button id="theme-toggle" aria-pressed="false" title="Switch light or dark appearance">Dark mode</button></div></header>
+<header><a class="brand" href="./" aria-label="Malayalam Typography Library home"><span class="mark" lang="ml">മ</span><div><strong>Malayalam type studio</strong><span>Open-source type collection</span></div></a><nav aria-label="Studio navigation"><a id="nav-library" href="#library" aria-current="page">Collection</a><a id="nav-compare" href="#compare">Compare</a><a id="nav-variation" href="#variation">Axis lab</a><a id="nav-editor" href="#editor">Studio</a><a href="./catalog.json" download="malayalam-typography-catalog.json">Catalog JSON</a></nav><div class="header-tools"><span class="local-indicator"><i></i> <span id="environment-label">Public gallery</span></span><button id="theme-toggle" aria-pressed="false" title="Switch light or dark appearance">Dark mode</button></div></header>
 <main>
 <section class="masthead" id="collection-intro"><div class="masthead-copy"><div class="edition">The Malayalam collection <span>01</span></div><h1>Letters with<br>character.</h1><p>Malayalam typography for film, design and everyday storytelling. Explore the collection, then make it yours in the studio.</p><div class="inventory"><span><b id="font-count">–</b> typefaces</span><span><b id="caption-count">–</b> caption styles</span><span><b id="title-count">–</b> film titles</span></div></div><div class="masthead-sample"><div class="poster-top"><span>മലയാളം</span><span>Unicode type specimen</span></div><div class="poster-word" lang="ml">അക്ഷരങ്ങൾ</div><div class="poster-bottom"><span id="featured-family">Noto Serif Malayalam</span><div class="poster-controls"><button id="prev-font" aria-label="Previous specimen font">←</button><button id="next-font" aria-label="Next specimen font">→</button></div></div></div></section>
 <div class="layout">
@@ -40,6 +40,29 @@
       <div class="compare-evidence" id="compare-b-evidence"><p>Measure the selected specimen to see width and coverage evidence.</p></div>
     </article>
   </div>
+</section>
+<section id="variation-view" class="axis-lab" aria-labelledby="axis-heading" hidden>
+  <div class="editor-heading"><div><a href="#library" class="back-link">Collection /</a><h1 id="axis-heading">The variable type lab.</h1><p>Explore the design space built into each font. Change only the axes the original font actually provides.</p></div><a href="#compare" class="outline">Compare typefaces</a></div>
+  <div class="axis-workspace">
+    <div class="axis-controls">
+      <p class="axis-overline">01 / Typeface &amp; text</p>
+      <label for="axis-family">Typeface</label><select id="axis-family"></select>
+      <p class="axis-family-note" id="axis-family-note"></p>
+      <label for="axis-text">Specimen text</label><textarea id="axis-text" rows="2" maxlength="180" lang="ml">മലയാളം
+അക്ഷരങ്ങൾ</textarea>
+      <div class="axis-control-heading"><p class="axis-overline">02 / Supported axes</p><button id="axis-reset" class="outline">Reset</button></div>
+      <div id="axis-sliders"></div><p id="axis-status" role="status" aria-live="polite">Loading font…</p>
+    </div>
+    <div class="axis-specimens">
+      <div class="axis-specimen-row"><div class="axis-specimen-label"><span>01 / Original defaults</span><span id="axis-default-settings"></span></div><div class="axis-preview" id="axis-default"><span lang="ml">മലയാളം<br>അക്ഷരങ്ങൾ</span></div></div>
+      <div class="axis-specimen-row"><div class="axis-specimen-label"><span>02 / Your instance</span><span id="axis-current-settings"></span></div><div class="axis-preview" id="axis-current"><span lang="ml">മലയാളം<br>അക്ഷരങ്ങൾ</span></div></div>
+      <div class="axis-css"><div><strong>Reproduce in CSS</strong><code id="axis-css"></code></div><button id="axis-copy" class="outline">Copy CSS</button></div>
+    </div>
+  </div>
+  <div id="axis-provenance" class="axis-provenance"></div>
+  <div class="axis-limit"><strong>Browser design space, not native rendering.</strong><p>Variable settings are previewed locally in the browser. Native caption and title workflows support normal/bold only. COLRv1 paint is not preserved by the native outline renderer; color families are excluded from native tools and editor packs. Review browser support before production use.</p></div>
+  <div class="axis-colour-intro"><div><p class="axis-overline">Special collection / COLRv1</p><h2>Color belongs to the type.</h2><p>These original SMC releases have actual layered color glyphs, not simulated CSS gradients. Browser only.</p></div></div>
+  <div id="axis-colour-cards" class="axis-colour-cards"></div>
 </section>
 <aside id="editor-view" aria-labelledby="work-title" hidden><div class="editor-heading"><div><a href="#library" class="back-link">Collection /</a><h1 id="work-title">Creative studio</h1><p>Shape your title, check your subtitles and export production assets.</p></div><a href="#library" class="outline">Browse typefaces</a></div><div class="editor-nav" role="group" aria-label="Editor mode"><button data-mode="title" aria-pressed="true">Titles</button><button data-mode="caption" aria-pressed="false">Captions</button><button data-mode="pack" aria-pressed="false">Export pack</button></div>
 <div id="host-notice" hidden class="host-notice"><strong>Public gallery</strong><p>Live font specimens and downloads run in this browser. Native title PNG, shaped caption QC and ZIP exports require the local production engine. Download your input and copy the exact command below.</p><a href="https://github.com/Ajayprakashk7/malayalam-caption-kit/pull/6" target="_blank" rel="noopener">Get the current studio source</a></div><div class="editor-workspace"><div class="editor-controls"><div class="tool" id="panel-title"><h3>Cinematic title</h3><p>Transparent full-frame PNG, using the actual native renderer.</p>

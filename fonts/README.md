@@ -85,3 +85,11 @@ caption/title presets remain unchanged; these additional families can be explore
 through the catalog, previewed in the studio, and used through the existing
 explicit `--font` flag in the local renderer. Visual/aesthetic inspection and
 final render QC remain necessary for production.
+
+## Variable and browser-color extension
+
+Three additional SMC families are bundled as exact upstream TTF downloads, not generated derivatives: [Malini](https://smc.org.in/fonts/malini/), [Nupuram](https://smc.org.in/fonts/nupuram/) and [Nupuram Calligraphy](https://smc.org.in/fonts/nupuram-calligraphy/). Their catalog records include byte-level digests, full OFL 1.1 licenses, and actual fvar ranges. The native preflight passed the project's bounded 46-line corpus for each at 32 px and 48 px, normal and bold, with zero fallback or unknown glyphs. Native helpers expose only normal/bold, not arbitrary variation settings today.
+
+The separate `browser-fonts/` directory and `browser_only_fonts` catalog field contain SMC's [Nupuram Color](https://smc.org.in/fonts/nupuram-color/) and [Nupuram Arrows Color](https://smc.org.in/fonts/nupuram-arrows/) official WOFF2 color files. Both retain OFL notices. They are **not** native bundled families or eligible for native title rendering; the current outline-path implementation removes COLR paint. Browser-only renderer integration is separate and must honor these flags.
+
+See [variable-font research](../docs/variable-font-research.md) for limitations, verified rendering observations and scope.

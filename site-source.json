@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "project": "malayalam-caption-kit",
-  "sourceCommit": "d439c1d85fd204e08df1b4b355655f4fb793bb97",
-  "builtAt": "2026-12-30T08:10:26.518Z",
+  "sourceCommit": "c9b9ecbfbe65f86773820cdb0614f13d43febeea",
+  "builtAt": "2026-12-30T08:14:55.537Z",
   "catalogVersion": 1,
-  "fonts": 12
+  "fonts": 15
 }

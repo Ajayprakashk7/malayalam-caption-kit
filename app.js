@@ -77,13 +77,15 @@ function resetPack(){
   el('pack-download').hidden=true;notice('pack-status','');
   if(packBlob){URL.revokeObjectURL(packBlob);packBlob=undefined;}
 }
-function routeView(){return location.hash==="#editor"?"editor":location.hash==="#compare"?"compare":"library";}
+function routeView(){return location.hash==="#editor"?"editor":location.hash==="#compare"?"compare":location.hash==="#variation"?"variation":"library";}
 function showView(view){
   el("collection-intro").hidden=view!=="library";
   el("library-view").hidden=view!=="library";
   el("editor-view").hidden=view!=="editor";
   el("compare-view").hidden=view!=="compare";
-  for(const name of ["library","compare","editor"]){
+  el("variation-view").hidden=view!=="variation";
+  if(view==="variation"&&!axisLabReady){axisLabReady=true;setupAxisLab();}
+  for(const name of ["library","compare","variation","editor"]){
     if(name===view)el("nav-"+name).setAttribute("aria-current","page");
     else el("nav-"+name).removeAttribute("aria-current");
   }
@@ -395,3 +397,95 @@ async function exportPack(){
     el("render").addEventListener("click",renderTitle);el("recommend-title").addEventListener("click",()=>recommend("title"));el("recommend-caption").addEventListener("click",()=>recommend("caption"));el("pack").addEventListener("click",exportPack);el("caption-check").addEventListener("click",()=>caption("check"));el("caption-export").addEventListener("click",()=>caption("export"));
   }catch(e){notice("result-count",e.message);}
 })();
+
+// The lab uses a separate FontFace alias with actual descriptor ranges. It never
+// enters the native family selectors or production tool calls.
+const axisLabels={wght:"Weight",wdth:"Width",slnt:"Slant",opsz:"Optical size",SOFT:"Softness"};
+let axisLabReady=false,axisRecords=[],axisSelection=null,axisValues={},axisEpoch=0;
+const axisFaces=new Map();
+function axisSpec(record){
+  return Array.isArray(record.axes)&&record.axes.every(x=>Object.hasOwn(axisLabels,x.tag)&&
+    [x.min,x.default,x.max].every(Number.isFinite)&&x.min<=x.default&&x.default<=x.max)&&
+    new Set(record.axes.map(x=>x.tag)).size===record.axes.length;
+}
+function axisCSS(values){return Object.entries(values).map(([k,v])=>`"${k}" ${v}`).join(", ");}
+function axisText(values){return Object.entries(values).map(([k,v])=>k+" "+v).join(" · ");}
+async function loadAxisFace(record,index){
+  if(axisFaces.has(record.family))return axisFaces.get(record.family);
+  const job=(async()=>{
+    const file=record.files[0]?.path;
+    if(!file||!(/^(fonts\/[A-Za-z0-9_-]+\.ttf|browser-fonts\/[A-Za-z0-9_-]+\.colrv1\.woff2)$/u).test(file))throw Error("Unlisted font path");
+    const name="mckAxis"+index,descriptor={weight:"400",style:"normal",stretch:"normal"};
+    const byTag=Object.fromEntries(record.axes.map(x=>[x.tag,x]));
+    if(byTag.wght)descriptor.weight=byTag.wght.min+" "+byTag.wght.max;
+    if(byTag.wdth)descriptor.stretch=byTag.wdth.min+"% "+byTag.wdth.max+"%";
+    if(byTag.slnt)descriptor.style="oblique "+(-byTag.slnt.max)+"deg "+(-byTag.slnt.min)+"deg";
+    const face=new FontFace(name,`url("./${file}")`,descriptor);
+    await face.load();document.fonts.add(face);
+    return name;
+  })();
+  axisFaces.set(record.family,job);
+  return job;
+}
+function axisRender(){
+  if(!axisSelection)return;
+  const defaults=Object.fromEntries(axisSelection.axes.map(x=>[x.tag,x.default]));
+  const text=el("axis-text").value||"മലയാളം";
+  for(const [id,values] of [["axis-default",defaults],["axis-current",axisValues]]){
+    const preview=el(id).querySelector("span");
+    preview.textContent=text;
+    preview.style.fontVariationSettings=axisCSS(values)||"normal";
+  }
+  notice("axis-default-settings",axisText(defaults)||"Static");
+  notice("axis-current-settings",axisText(axisValues)||"Static");
+  notice("axis-css","font-variation-settings: "+(axisCSS(axisValues)||"normal")+";");
+}
+async function selectAxis(record){
+  const rev=++axisEpoch;
+  axisSelection=record;axisValues=Object.fromEntries(record.axes.map(x=>[x.tag,x.default]));
+  const sliders=el("axis-sliders");sliders.replaceChildren();
+  el("axis-family").value=record.family;
+  el("axis-reset").disabled=!record.axes.length;el("axis-copy").disabled=true;
+  for(const id of ["axis-default","axis-current"]){const span=el(id).querySelector("span");span.hidden=true;span.style.fontFamily="";el(id).dataset.loaded="false";}
+  const color=record.capabilities?.native_title_supported===false;
+  notice("axis-family-note",color?"Browser-only COLRv1 · native title color unsupported":"Verified variable font · original axes");
+  if(!record.axes.length)sliders.append(node("p","axis-static","Static typeface. This release has no adjustable axes."));
+  for(const a of record.axes){
+    const item=node("div","axis-slider"),label=node("label","",axisLabels[a.tag]+" ("+a.tag+")"),input=node("input"),output=node("output","",String(a.default)),bounds=node("div","axis-bounds");
+    input.type="range";input.id="axis-"+a.tag;input.min=a.min;input.max=a.max;input.step=1;input.value=a.default;
+    label.htmlFor=input.id;output.setAttribute("for",input.id);label.append(output);
+    bounds.append(node("span","",String(a.min)),node("span","","Default "+a.default),node("span","",String(a.max)));
+    input.addEventListener("input",()=>{axisValues[a.tag]=Number(input.value);output.value=input.value;axisRender();});
+    item.append(label,input,bounds);sliders.append(item);
+  }
+  const prov=el("axis-provenance");prov.replaceChildren();
+  const desc=node("div","");desc.append(node("strong","",record.family+" · "+record.version),node("p","",record.use));
+  const actions=node("div","axis-links");
+  const source=new URL(record.source);if(source.protocol==="https:")actions.append(safeLink(source.href,"Official source ↗"));
+  actions.append(safeLink("./"+record.license_file,record.license+" license ↗"));
+  const dl=safeLink("./"+record.files[0].path,"Exact font ↓");dl.download=record.files[0].path.split("/").pop();actions.append(dl);
+  prov.append(desc,actions);notice("axis-status","Loading exact font…");axisRender();
+  try{
+    const alias=await loadAxisFace(record,axisRecords.indexOf(record));
+    if(rev!==axisEpoch)return;
+    for(const id of ["axis-default","axis-current"]){const span=el(id).querySelector("span");span.style.fontFamily=alias;span.hidden=false;el(id).dataset.loaded="true";}
+    notice("axis-status",color?"Font loaded. Color rendering depends on COLRv1 browser support.":"Font loaded · changes apply immediately.");el("axis-copy").disabled=false;axisRender();
+  }catch{if(rev===axisEpoch)notice("axis-status","Exact font unavailable. Preview is withheld, not replaced with a fallback.");}
+}
+function setupAxisLab(){
+  axisRecords=[...catalog.fonts.filter(f=>f.axes?.length),...(catalog.browser_only_fonts??[])].filter(axisSpec);
+  const family=el("axis-family");family.replaceChildren();
+  for(const record of axisRecords){const choice=node("option","",record.family+(record.capabilities?.native_title_supported===false?" · browser only":""));choice.value=record.family;family.append(choice);}
+  family.addEventListener("change",()=>{const record=axisRecords.find(x=>x.family===family.value);if(record)selectAxis(record);});
+  el("axis-text").addEventListener("input",axisRender);
+  el("axis-reset").addEventListener("click",()=>{if(!axisSelection)return;for(const a of axisSelection.axes){const input=el("axis-"+a.tag);input.value=a.default;input.dispatchEvent(new Event("input"));}});
+  el("axis-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(el("axis-css").textContent);notice("axis-status","CSS copied.");}catch{notice("axis-status","Clipboard unavailable; select and copy the CSS above.");}});
+  for(const record of axisRecords.filter(x=>x.capabilities?.native_title_supported===false)){
+    const card=node("article","axis-colour-card"),art=node("div","axis-colour-art"),sample=node("span","","മലയാളം");sample.lang="ml";sample.hidden=true;art.append(sample);
+    const body=node("div","axis-colour-body");body.append(node("p","axis-overline","Browser only · "+(record.axes.length?"Variable":"Static")),node("h3","",record.family),node("p","",record.use));
+    const button=node("button","outline","Explore typeface");button.addEventListener("click",()=>{selectAxis(record);el("axis-family").focus();});body.append(button);
+    card.append(art,body);el("axis-colour-cards").append(card);
+    loadAxisFace(record,axisRecords.indexOf(record)).then(alias=>{sample.style.fontFamily=alias;sample.hidden=false;art.dataset.loaded="true";}).catch(()=>{art.append(node("p","","Preview unavailable"));});
+  }
+  if(axisRecords.length)selectAxis(axisRecords[0]);else{family.disabled=true;el("axis-reset").disabled=true;el("axis-copy").disabled=true;notice("axis-status","No qualified variable fonts in this catalog.");}
+}
