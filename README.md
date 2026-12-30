@@ -1,4 +1,6 @@
-# malayalam-caption-kit
+# Malayalam Type Studio
+
+*Open-source typography and caption tools for Malayalam creators. Repository and CLI package: `malayalam-caption-kit`.*
 
 ![malayalam-caption-kit — Malayalam captions that break where readers break, with a 9:16 safe-area reference frame](docs/images/malayalam-caption-render-reference.png)
 
@@ -8,6 +10,45 @@
 Offline subtitle QC, grapheme-safe reflow, and vertical-caption ASS
 generation for **Malayalam** creators. CLI + library, TypeScript,
 zero runtime dependencies, Node ≥ 20.
+
+
+## Explore Malayalam Type Studio
+
+[**Open the live typography library**](https://ajayprakashk7.github.io/malayalam-caption-kit/) · [Variable-font Axis Lab](https://ajayprakashk7.github.io/malayalam-caption-kit/#variation) · [Verified development PR #6](https://github.com/Ajayprakashk7/malayalam-caption-kit/pull/6)
+
+The current stable command-line release includes Malayalam subtitle QC,
+grapheme-safe reflow and ASS export. The expanded, continuously tested
+**development preview** adds:
+
+- 15 licensed native Malayalam font families and two separate browser-only
+  COLRv1 color fonts, with source and license records.
+- Eight caption presets, ten original cinematic title treatments, and
+  transparent, measured Malayalam/English title lockups at 720p and 1080p.
+- Browser variable font exploration and native Pango fit checks, with explicit
+  distinctions between preview-only and native rendering support.
+- A local provider-neutral MCP adapter (12 tools at the verified revision),
+  plus a tested portable desktop plugin candidate; no marketplace approval
+  or automatic installation is claimed.
+
+![Actual native Malayalam cinematic title specimens from the development preview](docs/images/cinematic-title-reference.png)
+
+The gallery is free to explore. Native rendering and editor exports require the
+[review branch](https://github.com/Ajayprakashk7/malayalam-caption-kit/tree/friday/pango-shape-preflight)
+and its documented optional dependencies. These features are **not yet in the
+stable package**. The public preview site does not expose anyone's local
+machine or execute native rendering.
+
+### Help us improve Malayalam creator workflows
+
+We welcome Malayalam readers, font designers, video editors, accessibility
+reviewers and developers. Try the gallery or a synthetic caption fixture,
+then report a reproducible issue with the exact font, platform, editor,
+expected result and actual output (no private footage or subtitle data).
+
+Good starting tasks: [markup-only cues](https://github.com/Ajayprakashk7/malayalam-caption-kit/issues/7),
+[WebVTT entity measurement](https://github.com/Ajayprakashk7/malayalam-caption-kit/issues/8),
+and [orphan-sign detection](https://github.com/Ajayprakashk7/malayalam-caption-kit/issues/9).
+See [contribution guidance](CONTRIBUTING.md); no artificial stars or forks needed.
 
 ## The problem
 
@@ -61,7 +102,7 @@ Not yet published to npm — clone and run (Node ≥ 20, zero runtime dependenci
 ```bash
 git clone https://github.com/Ajayprakashk7/malayalam-caption-kit.git
 cd malayalam-caption-kit
-npm install && npm run build
+npm ci --ignore-scripts && npm run build
 node dist/cli.js check examples/sample.srt   # QC report; exit 1 on errors
 node dist/cli.js fix examples/sample.srt /tmp/sample-fixed.srt
 ```
@@ -84,7 +125,7 @@ it will have once published to npm.
 ```bash
 mck check captions.srt                      # QC report (exit 1 on errors)
 mck check captions.srt --format markdown    # or json
-mck fix captions.srt captions.fixed.srt     # reflow/split/merge/repair + change log
+mck fix captions.srt captions.fixed.srt     # conservative reflow + change log; never silently retime
 mck convert captions.srt captions.vtt       # SRT ⇄ WebVTT ⇄ ASS
 mck ass captions.srt captions.ass           # 1080×1920 burned-in ASS
 mck ass captions.srt captions.ass --profile 720x1280 --karaoke
