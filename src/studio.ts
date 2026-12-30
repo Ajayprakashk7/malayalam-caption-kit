@@ -3,11 +3,12 @@ import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {join} from "node:path";
 import {createHash,randomBytes} from "node:crypto";
+import {editorPack,type EditorPackInput} from "./editor-pack.js";
 import {fitCaption,recommendTypography,productionPack} from "./production.js";
 import {loadCatalog,searchCatalog,type CatalogKind} from "./catalog.js";
 import {compareSpecimen} from "./catalog-query.js";
 import {renderTitle} from "./title.js";
-import {renderTitleLockup,type TitleLockupInput} from "./title-lockup.js";
+import {renderTitleLockup,LOCKUP_THEMES,type TitleLockupInput} from "./title-lockup.js";
 import {parseSubtitles} from "./formats.js";
 import {checkDocument} from "./qc.js";
 import {breakLines} from "./reflow.js";
@@ -34,6 +35,38 @@ async function body(req:IncomingMessage):Promise<Record<string,unknown>>{
   const v=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks)));
   if(!v||typeof v!=="object"||Array.isArray(v))throw Error("JSON object required");
   return v;
+}
+function editorRequest(data:Record<string,unknown>,catalog:ReturnType<typeof loadCatalog>):EditorPackInput {
+  const allowed=(v:unknown,fields:string[]):v is Record<string,unknown>=>
+    !!v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).every(k=>fields.includes(k));
+  const text=(v:unknown,maxLength:number,maxBytes:number):v is string=>
+    typeof v==="string"&&v.trim().length>0&&v.length<=maxLength&&Buffer.byteLength(v,"utf8")<=maxBytes;
+  if(!allowed(data,["title","captions","format","captionStyle","profile","titleStartMs","titleEndMs","includeAss"])||
+    !text(data.captions,16000,48000)||(data.format!=="srt"&&data.format!=="vtt")||
+    typeof data.captionStyle!=="string"||!typographyNames().includes(data.captionStyle as TypographyName)||
+    (data.profile!=="720x1280"&&data.profile!=="1080x1920")||
+    (data.includeAss!==undefined&&typeof data.includeAss!=="boolean"))
+    throw Error("Invalid bounded editor-pack input");
+  const start=data.titleStartMs,end=data.titleEndMs;
+  if((start===undefined)!==(end===undefined)||
+    (start!==undefined&&(typeof start!=="number"||!Number.isSafeInteger(start)||start<0||start>86400000))||
+    (end!==undefined&&(typeof end!=="number"||!Number.isSafeInteger(end)||end<=0||end>86400000||
+      typeof start!=="number"||end<=start)))throw Error("Invalid title placement milliseconds");
+  const title=data.title;
+  if(!allowed(title,["kind","text","style","lockup"]))throw Error("Invalid title object");
+  if(title.kind==="legacy"){
+    if(!allowed(title,["kind","text","style"])||!text(title.text,300,2048)||
+       typeof title.style!=="string"||!catalog.title_styles.some(s=>s.id===title.style))throw Error("Invalid legacy title");
+  }else if(title.kind==="lockup"){
+    const lockup=title.lockup;
+    if(!allowed(title,["kind","lockup"])||!allowed(lockup,["title","translation","metadata","theme","layout"])||
+      !text(lockup.title,240,1024)||!text(lockup.translation,240,1024)||
+      (lockup.metadata!==undefined&&(typeof lockup.metadata!=="string"||lockup.metadata.length>120||Buffer.byteLength(lockup.metadata,"utf8")>1024))||
+      (lockup.theme!==undefined&&(typeof lockup.theme!=="string"||!Object.hasOwn(LOCKUP_THEMES,lockup.theme)))||
+      (lockup.layout!==undefined&&lockup.layout!=="center"&&lockup.layout!=="lower-left"))
+      throw Error("Invalid bilingual title lockup");
+  }else throw Error("Invalid title kind");
+  return data as unknown as EditorPackInput;
 }
 export async function startStudio(port=0){
   if(!Number.isInteger(port)||port<0||port>65535)throw Error("Invalid studio port");
@@ -89,6 +122,16 @@ export async function startStudio(port=0){
   }
   assets.set("/film-title-references.json",{file:"studio/film-title-references.json",type:"application/json; charset=utf-8"});
   assets.set("/heritage-lettering-reference.md",{file:"docs/heritage-lettering-reference.md",type:"text/plain; charset=utf-8"});
+  // Explicit public synthetic sample only, never a path supplied by a caller.
+  const sampleManifestFile="studio/editor-sample/manifest.json",sampleFile="studio/editor-sample/editor-handoff.zip";
+  const sample=JSON.parse(readFileSync(join(root,sampleManifestFile),"utf8"));
+  const sampleBytes=readFileSync(join(root,sampleFile));
+  if(sample.schema_version!==1||sample.kind!=="portable-editor-handoff-sample"||
+    sample.filename!=="editor-handoff.zip"||sample.bytes!==sampleBytes.length||
+    sample.sha256!==createHash("sha256").update(sampleBytes).digest("hex"))
+    throw Error("Editor sample integrity failed");
+  assets.set("/editor-sample/manifest.json",{file:sampleManifestFile,type:"application/json; charset=utf-8"});
+  assets.set("/editor-sample/editor-handoff.zip",{file:sampleFile,type:"application/zip"});
   let origin="";
   const server=createServer(async(req,res)=>{
     try{
@@ -111,11 +154,22 @@ export async function startStudio(port=0){
           req.headers["content-type"]!=="application/json"){
         json(res,403,{error:"Local studio session required"});return;
       }
-      if(!["/api/title","/api/captions","/api/recommend","/api/pack","/api/compare","/api/lockup"].includes(url.pathname)){json(res,404,{error:"Not found"});return;}
-      const data=await body(req);
+      if(!["/api/title","/api/captions","/api/recommend","/api/pack","/api/compare","/api/lockup","/api/editor-pack"].includes(url.pathname)){json(res,404,{error:"Not found"});return;}
+      const data=await body(req).catch(error=>{if(url.pathname==="/api/editor-pack")throw Error("Invalid or oversized editor-pack JSON request");throw error;});
 
       const profile=data.profile==="1080x1920"?VERTICAL_1080:data.profile==="720x1280"?VERTICAL_720:null;
       if(!profile)throw Error("Unsupported frame profile");
+      if(url.pathname==="/api/editor-pack"){
+        const input=editorRequest(data,catalog),r=editorPack(input);
+        const sha256=createHash("sha256").update(r.zip).digest("hex");
+        // Header is a small public receipt, no source wording or filesystem path.
+        const receipt={schema_version:1,kind:r.manifest.kind,bytes:r.zip.length,sha256,
+          cueCount:r.manifest.cueCount,profile:r.manifest.profile,scope:"Offline native assets; manual editor handoff; destination import not tested."};
+        res.setHeader("Content-Disposition",'attachment; filename="editor-handoff.zip"');
+        res.setHeader("X-MCK-SHA256",sha256);
+        res.setHeader("X-MCK-Editor-Pack-Receipt",JSON.stringify(receipt));
+        send(res,200,"application/zip",r.zip);return;
+      }
       if(url.pathname==="/api/lockup"){
         if(Object.keys(data).some(k=>!["title","translation","metadata","theme","layout","profile"].includes(k))||
           typeof data.title!=="string"||typeof data.translation!=="string"||

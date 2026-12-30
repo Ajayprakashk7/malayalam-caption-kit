@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "kind": "portable-editor-handoff-sample",
+  "filename": "editor-handoff.zip",
+  "bytes": 1212778,
+  "sha256": "aeaa6c13873bf65b00e70cd2969eec890e3699d84be3f398787e38f76ae212a0",
+  "profile": "720x1280",
+  "cueCount": 2,
+  "scope": "Original synthetic example; offline native assets; manual CapCut-compatible SRT/PNG handoff; actual editor import not tested.",
+  "source": "skills/malayalam-type-studio/fixtures/history-lockup.json and history-captions.srt",
+  "members": 13
+}
