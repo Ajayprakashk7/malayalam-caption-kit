@@ -85,6 +85,37 @@ Cue 5 · warning · cue-too-short — 400 ms (minimum 800 ms)
 From a clone, `node dist/cli.js` is the CLI; `mck` below is the binary name
 it will have once published to npm.
 
+## Running an extracted package
+
+The distributable npm-format archive includes compiled JavaScript and TypeScript source,
+the offline gallery, example inputs, licensed fonts, native C sources and the reusable
+skill. It does not include platform-specific native binaries or installed dependencies.
+
+From a fresh local npm-format archive or an installed package directory (not a global install),
+use `node dist/cli.js` directly. No core runtime dependencies or TypeScript rebuild are required.
+If the optional Pango/Cairo development libraries, pkg-config and compiler are already
+present, build the local native helpers **inside a writable package directory**:
+
+```sh
+node scripts/build-shape.mjs
+node dist/cli.js lockup examples/lockup.json new-title.png 720x1280
+```
+
+For the optional local MCP/JSON adapter, install its separate locked dependencies:
+
+```sh
+npm ci --prefix mcp --ignore-scripts
+node mcp/invoke.mjs schema
+npm test --prefix mcp
+```
+
+This uses npm for the adapter only; add `--offline` to the install command when the exact
+dependencies are already cached. No model credentials or paid API are needed for the
+local server. The [skill](skills/malayalam-type-studio/SKILL.md) and its bundled references
+and verification script work with that prepared package. Building the desktop plugin
+distribution still uses the reviewed source checkout (see [desktop candidate](desktop-plugin/README.md)).
+Native operations are unavailable until their optional helpers build successfully.
+
 ## CLI
 
 ```bash

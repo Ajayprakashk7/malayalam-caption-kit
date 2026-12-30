@@ -15,6 +15,12 @@ npm ci --prefix mcp --ignore-scripts
 npm test --prefix mcp
 ```
 
+If using an extracted npm-format archive instead of the source checkout, compiled core
+JavaScript is already included. Skip the root npm install/build; run
+`npm ci --prefix mcp --ignore-scripts` (add `--offline` if cached), then
+`node scripts/build-shape.mjs` only if native prerequisites are installed and needed.
+The adapter is optional, separately locked, and uses no core runtime dependency.
+
 Launch locally with `node /absolute/path/to/malayalam-caption-kit/mcp/server.mjs`. stdout is reserved for standard MCP messages. The server uses inline text inputs and never creates persistent user files; the native renderer uses isolated temporary outputs. No remote listener or network access.
 
 ## Tools
