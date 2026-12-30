@@ -288,3 +288,35 @@ button[aria-pressed=true]:not(.discovery-path){font-weight:700}
  header nav{gap:3px 6px}
  header nav a{font-size:11px;padding:8px 1px}
 }
+
+/* Workspaces use the same editorial voice as the collection. On phones only
+   the selected title proof moves before inputs; its actual DOM order follows
+   the visual order, while other modes retain their existing workflow. */
+.editor-heading h1,.comparison .editor-heading h1,.axis-lab .editor-heading h1{
+ font:500 clamp(37px,4.2vw,62px)/1.06 Georgia,serif;letter-spacing:-.045em
+}
+#host-notice{padding:12px 16px;border-radius:3px}
+#host-notice strong{display:block;font-size:13px}
+#host-notice p{font-size:13px;margin:3px 0 0;line-height:1.45}
+#host-notice a{text-decoration:underline;text-underline-offset:2px}
+#studio-preview-core{min-width:0}
+@media(max-width:760px){
+ .editor-heading,.comparison .editor-heading,.axis-lab .editor-heading{padding:17px 0 12px}
+ .editor-heading h1,.comparison .editor-heading h1,.axis-lab .editor-heading h1{font-size:37px;margin:4px 0 6px}
+ .editor-heading p{font-size:13px;line-height:1.4}
+ .editor-nav{gap:0;margin-bottom:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .editor-nav button{padding:5px 4px;min-height:44px;font-size:12px;line-height:1.25}
+ #host-notice{padding:9px 11px;margin-bottom:12px}
+ .editor-workspace{gap:12px}
+ .editor-workspace>#studio-preview-core .stage-head{margin-bottom:7px}
+ .editor-workspace>#studio-preview-core #empty-stage{padding:10px;margin:0 0 4px;border-radius:3px}
+ .editor-workspace>#studio-preview-core #empty-stage p{font-size:11px;margin:6px 0 0}
+ .editor-workspace>#studio-preview-core .stage-poster{border-radius:0}
+ .editor-workspace>#studio-preview-core .stage-head h3{font-size:17px}
+ .editor-workspace>#studio-preview-core .stage-head span{font-size:11px}
+}
+@media(max-width:760px){
+ #editor-view .editor-heading .back-link{display:none}
+ #editor-view .editor-heading{padding-top:13px}
+ #editor-view .editor-heading h1{font-size:35px}
+}

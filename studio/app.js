@@ -37,7 +37,7 @@ function updateTitleReference(id){
   setTitleArtwork(el("stage-poster"),id);
   const ref=titleReference(id);
   notice("title-reference-description",ref?
-    `Native fixed sample: ${ref.sample} · ${ref.profile}. ${hosted?"Download input and render locally; this is not your text.":"Render to replace this fixed sample with your own output."}`:
+    `${titleName(id)} · native fixed sample: ${ref.sample} · ${ref.profile}. ${hosted?"Download input and render locally; this is not your text.":"Render to replace this fixed sample with your own output."}`:
     "No native reference artwork available for this treatment. "+(hosted?"Render locally.":"Render your own title."));
 }
 async function loadFilmTitleRefs(){
@@ -176,17 +176,22 @@ function featureFont(step){
   if(aliases.has(r.family)){poster.style.fontFamily=aliases.get(r.family);poster.style.fontWeight=r.weights.includes("bold")?"700":"400";poster.textContent="അക്ഷരങ്ങൾ";}
   else poster.textContent="Preview unavailable";
 }
+function arrangeStudioPreview(){
+  const core=el("studio-preview-core"),workspace=document.querySelector(".editor-workspace"),stage=document.querySelector(".editor-stage");
+  const parent=compactGallery.matches&&activeMode==="title"?workspace:stage;
+  if(core.parentElement!==parent)parent.prepend(core);
+}
 function showEditor(mode){
   if(mode!==activeMode)diagnostics.event("mode_"+mode);
   activeMode=mode;
   if(mode==="handoff"&&!handoffReady){handoffReady=true;setupEditorHandoff();}
   if(mode==="lockup"&&!lockupReady){lockupReady=true;setupLockup();}
   for(const b of document.querySelectorAll('.editor-nav button'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-  for(const m of ['title','lockup','caption','pack','handoff'])el('panel-'+m).hidden=m!==mode;updateStage();
+  for(const m of ['title','lockup','caption','pack','handoff'])el('panel-'+m).hidden=m!==mode;updateStage();arrangeStudioPreview();
 }
 function selectStyle(kind,id){
   if(location.hash!=="#editor")location.hash="editor";showView("editor");showEditor(kind);
-  if(kind==="title"){el("title-style").value=id;resetTitle();resetPack();updateStage();el("title-style").focus();}
+  if(kind==="title"){el("title-style").value=id;resetTitle();resetPack();updateStage();if(compactGallery.matches){el("stage-title").focus({preventScroll:true});el("stage-title").scrollIntoView({block:"start",behavior:"instant"});}else el("title-style").focus();}
   if(kind==="caption"){el("caption-style").value=id;resetCaption();resetPack();updateStage();el("caption-style").focus();}
 }
 async function loadFonts(){
@@ -519,9 +524,9 @@ async function exportPack(){
     for(const [id,n] of [["font-count",catalog.fonts.filter(f=>!f.related_family).length],["browser-color-count",(catalog.browser_only_fonts??[]).length],["caption-count",catalog.caption_styles.length],["title-count",catalog.title_styles.length]])el(id).textContent=n;
     for(const [id,records] of [["title-style",catalog.title_styles],["caption-style",catalog.caption_styles]])for(const r of records){const o=node("option","",titleName(r.id)+" · "+r.font);o.value=r.id;el(id).append(o);}
     await loadFilmTitleRefs();await loadFonts();setupCompare();setupFontFacets();updateFacet();syncFacetSearch({reset:true});
-    compactGallery.addEventListener("change",()=>syncFacetSearch({reset:true}));
+    compactGallery.addEventListener("change",()=>{syncFacetSearch({reset:true});arrangeStudioPreview();});
     const related=catalog.fonts.filter(f=>f.related_family).length;el("related-count").textContent=related;el("related-label").textContent=related===1?"related variant":"related variants";el("related-inventory").hidden=!related;
-    await search();featureFont(0);updateStage();setupHosted();
+    await search();featureFont(0);updateStage();arrangeStudioPreview();setupHosted();
     el("prev-font").addEventListener("click",()=>featureFont(-1));el("next-font").addEventListener("click",()=>featureFont(1));
     setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
     showView(routeView());
