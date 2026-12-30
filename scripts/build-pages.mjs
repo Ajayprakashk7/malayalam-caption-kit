@@ -53,6 +53,18 @@ for(const record of lockupRefs.records){
   copy(path,'lockup-references/'+record.file);
 }
 copy('studio/lockup-references/manifest.json','lockup-references/manifest.json');
+const titleRefs=JSON.parse(readFileSync(resolve(root,'studio/film-title-references.json'),'utf8'));
+const allowedTitleRefs=new Set(['film-title-kinetic.png','film-title-etched.png','film-title-risograph.png','film-title-lumen.png']);
+if(titleRefs.schema_version!==1||!Array.isArray(titleRefs.records)||titleRefs.records.length!==allowedTitleRefs.size)throw Error('Invalid film title reference manifest');
+for(const record of titleRefs.records){
+  if(!allowedTitleRefs.delete(record.file)||record.file!=='film-title-'+record.id+'.png')throw Error('Invalid film title reference asset');
+  const path='docs/images/'+record.file;
+  if(createHash('sha256').update(readFileSync(resolve(root,path))).digest('hex')!==record.sha256)throw Error('Film title reference integrity failed');
+  copy(path,'title-references/'+record.file);
+}
+copy('studio/film-title-references.json','film-title-references.json');
+copy('docs/heritage-lettering-reference.md','heritage-lettering-reference.md');
+
 
 const html=readFileSync(resolve(root,'studio/index.html'),'utf8')
   .replace('<html lang="en">','<html lang="en" data-hosted="true">')
