@@ -301,6 +301,89 @@
       }
     },
     {
+      "name": "mck_plan_typography",
+      "title": "Plan a stateless typography recipe",
+      "description": "Choose an exact native role/style or font for measurement, or browser-preview family with declared axis values. Outputs a versioned recipe and catalog/font/license digests, never text or a new render/fit claim.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "native",
+              "browser-preview"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "title",
+              "caption"
+            ]
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "style": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "weight": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "bold"
+            ]
+          },
+          "profile": {
+            "default": "720x1280",
+            "type": "string",
+            "enum": [
+              "720x1280",
+              "1080x1920"
+            ]
+          },
+          "axes": {
+            "default": [],
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tag": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9]{4}$"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "tag",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "target",
+          "role"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "mck_query_database",
       "title": "Query normalized typography database",
       "description": "Apply structured AND filters by exact family, declared license, weight, intended use, genre and free text. Each row includes provenance and bounded prior-corpus evidence; prior evidence is not a measurement of new text.",

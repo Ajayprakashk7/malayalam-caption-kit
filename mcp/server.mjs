@@ -9,7 +9,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadCatalog, searchCatalog, frameProfile, parseSubtitles, checkDocument, REEL_PROFILE,
   checkShapedWidth, renderTitle, recommendTypography, fitCaption, productionPack, BUNDLED_FONTS,
-  typographyNames, TITLE_STYLES, graphemeCount, queryTypography, compareSpecimen, renderTitleLockup, LOCKUP_THEMES } from "../dist/index.js";
+  typographyNames, TITLE_STYLES, graphemeCount, queryTypography, compareSpecimen, renderTitleLockup, LOCKUP_THEMES, planTypographyRecipe } from "../dist/index.js";
 const catalog=loadCatalog();
 const annotations={readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false};
 const profile=z.enum(["720x1280","1080x1920"]).default("720x1280");
@@ -134,6 +134,10 @@ export function createServer(){
   register(server,"mck_font_details","Font source and license",
     "Look up one bundled Unicode Malayalam family (exact family from catalog); returns original asset SHA-256, source, license file, available weights, and any measured coverage in the catalog.",
     z.strictObject({family:z.string().min(1).max(128)}),({family})=>output(fontDetails(family)));
+  register(server,"mck_plan_typography","Plan a stateless typography recipe",
+    "Choose an exact native role/style or font for measurement, or browser-preview family with declared axis values. Outputs a versioned recipe and catalog/font/license digests, never text or a new render/fit claim.",
+    z.strictObject({target:z.enum(["native","browser-preview"]),role:type,family:z.string().min(1).max(128).optional(),style:z.string().min(1).max(64).optional(),weight:z.enum(["normal","bold"]).optional(),profile,axes:z.array(z.strictObject({tag:z.string().regex(/^[A-Za-z0-9]{4}$/),value:z.number().finite()})).max(16).default([])}),
+    args=>output(planTypographyRecipe(args,catalog)));
   register(server,"mck_compare_fonts","Measure Malayalam text across fonts",
     "Compare actual Pango-shaped widths, available width, missing glyphs and substitution for 1–6 bundled families. A passing horizontal check does not certify final video readability.",
     z.strictObject({text:title,families:z.array(z.string().min(1).max(128)).min(1).max(6),weight,profile,fontSizePx:z.number().int().min(8).max(256).optional()}),

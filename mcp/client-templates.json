@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "status": "Documented examples only; actual client installation and host workflows not tested",
+  "replace": {
+    "node": "/absolute/path/to/node",
+    "server": "/absolute/path/to/malayalam-caption-kit/mcp/server.mjs"
+  },
+  "clients": [
+    {
+      "name": "VS Code Copilot harness",
+      "documentedConfig": "workspace-root .mcp.json",
+      "source": "https://code.visualstudio.com/docs/agents/reference/mcp-configuration",
+      "config": {"mcpServers":{"mck":{"type":"stdio","command":"/absolute/path/to/node","args":["/absolute/path/to/malayalam-caption-kit/mcp/server.mjs"]}}}
+    },
+    {
+      "name": "GitHub Copilot CLI",
+      "documentedConfig": "project .mcp.json",
+      "source": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers",
+      "config": {"mcpServers":{"mck":{"type":"local","command":"/absolute/path/to/node","args":["/absolute/path/to/malayalam-caption-kit/mcp/server.mjs"]}}}
+    },
+    {
+      "name": "VS Code legacy Local harness",
+      "documentedConfig": ".vscode/mcp.json (deprecated Local harness)",
+      "source": "https://code.visualstudio.com/docs/agents/reference/mcp-configuration",
+      "config": {"servers":{"mck":{"type":"stdio","command":"/absolute/path/to/node","args":["/absolute/path/to/malayalam-caption-kit/mcp/server.mjs"]}}}
+    },
+    {
+      "name": "OpenCode V2",
+      "documentedConfig": "opencode.jsonc",
+      "source": "https://opencode.ai/docs/mcp-servers/",
+      "config": {"mcp":{"servers":{"mck":{"type":"local","command":["/absolute/path/to/node","/absolute/path/to/malayalam-caption-kit/mcp/server.mjs"],"codemode":false,"pool":false,"timeout":{"execution":35000}}}}}
+    },
+    {
+      "name": "Grok Build (Cursor-style compatible configuration)",
+      "documentedConfig": "project .cursor/mcp.json",
+      "source": "https://docs.grok.com/build/agents-window/mcp",
+      "config":{"mcpServers":{"mck":{"command":"/absolute/path/to/node","args":["/absolute/path/to/malayalam-caption-kit/mcp/server.mjs"]}}}
+    },
+    {
+      "name": "Continue Agent mode",
+      "documentedConfig": ".continue/mcpServers/mcp.json",
+      "source": "https://docs.continue.dev/customize/deep-dives/mcp",
+      "config":{"mcpServers":{"mck":{"command":"/absolute/path/to/node","args":["/absolute/path/to/malayalam-caption-kit/mcp/server.mjs"]}}}
+    },
+    {
+      "name": "Cline",
+      "documentedConfig": "Configure MCP Servers editor or Cline CLI settings",
+      "source": "https://docs.cline.bot/mcp/mcp-overview",
+      "config":{"mcpServers":{"mck":{"command":"/absolute/path/to/node","args":["/absolute/path/to/malayalam-caption-kit/mcp/server.mjs"],"disabled":false,"autoApprove":[]}}}
+    },
+    {
+      "name": "LM Studio",
+      "documentedConfig": "in-app Edit mcp.json",
+      "source": "https://lmstudio.ai/docs/app/mcp",
+      "config":{"mcpServers":{"mck":{"command":"/absolute/path/to/node","args":["/absolute/path/to/malayalam-caption-kit/mcp/server.mjs"]}}}
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import {readFileSync,existsSync,realpathSync} from 'node:fs';
 import {resolve,join,sep} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -21,7 +22,7 @@ assert.ok(realpathSync(args[0]).startsWith(root+sep));
 assert.equal(receipt.dependencyLockSha256,sha(readFileSync(join(root,'server/mcp/package-lock.json'))));
 const contract=read('server/mcp/tool-contract.json');
 assert.equal(receipt.toolContractSha256,sha(readFileSync(join(root,'server/mcp/tool-contract.json'))));
-assert.ok(!existsSync(join(root,'server/mcp/node_modules/@modelcontextprotocol/client')),'dev-only SDK client should not be packaged');
+assert.ok(existsSync(join(root,'server/mcp/node_modules/@modelcontextprotocol/client')),'one-shot adapter needs the locked SDK client');
 const c=new Client({name:'mck-packaged-host-test',version:'1.0.0'});
 const t=new StdioClientTransport({command:entry.command,args,cwd:entry.cwd.replace('${PLUGIN_ROOT}',root)});
 await c.connect(t);
@@ -30,8 +31,12 @@ try{
   const observed=tools.map(({name,title,description,inputSchema,annotations})=>({name,title,description,inputSchema,annotations})).sort((a,b)=>a.name.localeCompare(b.name));
   assert.deepEqual(observed,contract.tools);
   assert.deepEqual(observed.map(t=>t.name),receipt.toolNames);
-  assert.equal(observed.length,12);
+  assert.equal(observed.length,13);
   const call=(name,args={})=>c.callTool({name,arguments:args});
+  const samplePlanner={target:"browser-preview",role:"title",family:"Malini",axes:[{tag:"wght",value:650}]};
+  const bridge=spawnSync(process.execPath,[join(root,'server/mcp/invoke.mjs'),'call'],{input:JSON.stringify({tool:"mck_plan_typography",arguments:samplePlanner}),cwd:root,encoding:"utf8",timeout:30000});
+  assert.equal(bridge.status,0,bridge.stderr||bridge.stdout);assert.equal(bridge.stderr,"");
+  assert.deepEqual(JSON.parse(bridge.stdout).result,(await call('mck_plan_typography',samplePlanner)).structuredContent);
   const caps=(await call('mck_capabilities')).structuredContent;
   assert.equal(caps.network,false);
   const font=await call('mck_font_details',{family:'Nupuram'});assert.ok(font.structuredContent.axes.length);
@@ -53,5 +58,5 @@ try{
     assert.ok(result.isError);
     console.log('PACKAGED TEXT/CATALOG PASS; native rendering correctly unavailable');
   }
-  console.log('PACKAGED MANIFEST, LOCK, 12 TOOL CONTRACT AND STDIO PASS');
+  console.log('PACKAGED MANIFEST, LOCK, 13 TOOL CONTRACT AND STDIO PASS');
 }finally{await c.close();}
