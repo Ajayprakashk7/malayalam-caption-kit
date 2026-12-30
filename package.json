@@ -69,7 +69,9 @@
     "mcp/export-contract.mjs",
     "mcp/test.mjs",
     "mcp/invoke.test.mjs",
-    "desktop-plugin"
+    "desktop-plugin",
+    "native/cue-overlay.c",
+    "docs/cue-overlay-pack.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

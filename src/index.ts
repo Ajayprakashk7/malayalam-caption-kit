@@ -16,8 +16,10 @@ export * from "./production.js";
 export * from "./catalog-query.js";
 
 export * from "./title-lockup.js";
-export * from "./editor-pack.js";
+export {editorPack,type EditorPackInput} from "./editor-pack.js";
 
 export * from "./recipe.js";
 
 export * from "./native-variation.js";
+
+export * from "./cue-overlay.js";

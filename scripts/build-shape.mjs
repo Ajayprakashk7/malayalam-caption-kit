@@ -21,7 +21,7 @@ if(pkg.status===0) {
     '-lcairo','-lpangocairo-1.0','-lpangoft2-1.0','-lfontconfig','-lpango-1.0','-lgobject-2.0','-lglib-2.0'];
 } else throw Error('Install the Pango development package and pkg-config before building the optional checker.');
 const {renameSync}=await import('node:fs');
-for(const [source,output] of [['measure.c','mck-pango-measure'],['title.c','mck-pango-title'],['title-lockup.c','mck-pango-title-lockup']]){
+for(const [source,output] of [['measure.c','mck-pango-measure'],['title.c','mck-pango-title'],['title-lockup.c','mck-pango-title-lockup'],['cue-overlay.c','mck-pango-cue-overlay']]){
   const target=join(bin,output), tmp=target+'.building';
   try {
     const cc=spawnSync(process.env.CC||'cc',['-std=c11','-O2','-Wall','-Wextra','-Werror',join(root,'native',source),'-o',tmp,...flags,'-lm'],{stdio:'inherit'});

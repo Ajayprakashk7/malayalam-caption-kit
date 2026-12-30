@@ -31,7 +31,7 @@ function plainObject(x:unknown,keys:string[]):x is Record<string,unknown>{
 /** Preserve submitted words, line breaks and exact millisecond timings. Accept
  * UTF-8 BOM and CRLF normalization; reject ambiguous metadata/whitespace rather
  * than letting a permissive parser silently discard anything. */
-function plainEditorCaptions(source:string,format:"srt"|"vtt"):SubtitleDocument{
+export function plainEditorCaptions(source:string,format:"srt"|"vtt"):SubtitleDocument{
   if(typeof source!=="string"||!source.trim()||Buffer.byteLength(source,"utf8")>48000||
      /[\x00-\x09\x0b\x0c\x0e-\x1f\x7f-\x9f\u061c\u200b\u200e\u200f\u2028\u2029\u202a-\u202e\u2060-\u206f\uFFFD]|\p{Surrogate}/u.test(source))
     throw Error("Use plain UTF-8 subtitle content, up to 48 KiB, without unsupported controls");
@@ -65,8 +65,8 @@ function paeth(a:number,b:number,c:number){
 }
 /** Decode only the bounded 8-bit non-interlaced RGBA output of our own Cairo
  * renderer. No external media, arbitrary image inputs or FFmpeg dependency. */
-function alphaProof(png:Buffer,width:number,height:number):AlphaProof{
-  if(png.length<33||!png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||
+export function alphaProof(png:Buffer,width:number,height:number):AlphaProof{
+  if(!((width===720&&height===1280)||(width===1080&&height===1920))||png.length>8*1024*1024||png.length<33||!png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||
     png.readUInt32BE(8)!==13||png.toString("ascii",12,16)!=="IHDR"||
     png.readUInt32BE(16)!==width||png.readUInt32BE(20)!==height||
     png[24]!==8||png[25]!==6||png[26]!==0||png[27]!==0||png[28]!==0)

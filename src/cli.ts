@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import {loadCatalog,searchCatalog,type CatalogKind} from "./catalog.js";
 import {frameProfile,recommendTypography,productionPack} from "./production.js";
+import {cueOverlayPack,type OverlayRate} from "./cue-overlay.js";
 import {editorPack,type EditorPackInput} from "./editor-pack.js";
 import {startStudio} from "./studio.js";
 import {readFileSync,constants,openSync,closeSync,fstatSync,readSync,writeFileSync,mkdtempSync,linkSync,rmSync} from "node:fs";
@@ -32,6 +33,7 @@ Usage:
   mck pack <title.txt> <captions.srt|.vtt> <new.zip> <title-style> <caption-style> [profile]
   mck editor-pack <title.txt|lockup.json> <captions.srt|.vtt> <new.zip> <title-style|lockup> <caption-style> [profile]
                   [--include-ass] [--title-start-ms N --title-end-ms N]
+  mck cue-overlays <captions.srt|.vtt> <new.zip> <caption-style> <720x1280|1080x1920> <fps> <duration-ms>
   mck title <text.txt> <new-title.png> [--title-style ember|noir|heritage|electric|graphic|ink|monsoon|press|archive|brush|kinetic|etched|risograph|lumen]
                                        [--profile 720x1280|1080x1920]
   mck lockup <lockup.json> <new-title.png> [720x1280|1080x1920]
@@ -154,6 +156,14 @@ async function main(argv:string[]):Promise<number>{
     if(args.length<3||args.length>4||!["title","caption"].includes(args[1]))throw Error("Use mck recommend <input> <title|caption> <mood> [profile]");
     const r=recommendTypography(readInput(args[0]),args[1] as "title"|"caption",args[2],frameProfile(args[3]??"720x1280"),extname(args[0]).toLowerCase()===".vtt"?"vtt":"srt");
     console.log(JSON.stringify(r,null,2));return r.results.some(x=>x.viable)?0:1;
+  }
+  if(command==="cue-overlays"){
+    if(args.length!==6||![".srt",".vtt"].includes(extname(args[0]).toLowerCase())||extname(args[1]).toLowerCase()!==".zip"||
+      !["720x1280","1080x1920"].includes(args[3])||!/^\d+$/u.test(args[5]))
+      throw Error("Use mck cue-overlays <captions.srt|.vtt> <new.zip> <caption-style> <profile> <fps> <duration-ms>");
+    const result=cueOverlayPack({captions:readInput(args[0]),format:extname(args[0]).toLowerCase()===".vtt"?"vtt":"srt",captionStyle:args[2],
+      profile:args[3] as "720x1280"|"1080x1920",fps:args[4] as OverlayRate,durationMs:Number(args[5])});
+    writeOutput(args[1],result.zip);console.error("Portable cue overlays written; destination editor import not tested.");return 0;
   }
   if(command==="editor-pack"){
     if(args.length<5||extname(args[2]).toLowerCase()!==".zip"||![".srt",".vtt"].includes(extname(args[1]).toLowerCase()))
