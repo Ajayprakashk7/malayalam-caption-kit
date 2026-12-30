@@ -1,7 +1,7 @@
 import {createServer,type IncomingMessage,type ServerResponse} from "node:http";
-import {readFileSync} from "node:fs";
+import {closeSync,constants,fstatSync,lstatSync,openSync,readSync,realpathSync} from "node:fs";
 import {fileURLToPath} from "node:url";
-import {join} from "node:path";
+import {resolve,sep} from "node:path";
 import {createHash,randomBytes} from "node:crypto";
 import {cueOverlayPack,type CueOverlayInput} from "./cue-overlay.js";
 import {editorPack,type EditorPackInput} from "./editor-pack.js";
@@ -73,7 +73,47 @@ function editorRequest(data:Record<string,unknown>,catalog:ReturnType<typeof loa
 }
 export async function startStudio(port=0){
   if(!Number.isInteger(port)||port<0||port>65535)throw Error("Invalid studio port");
-  const catalog=loadCatalog(),token=randomBytes(24).toString("hex");
+  // Freeze only the fixed, reviewable local asset set. Never serve a live
+  // pathname after startup validation (including manifests and font licenses).
+  // Bounded memory: <=16 MiB per asset, <=64 MiB total, deduplicated by path.
+  const canonicalRoot=realpathSync(root),snapshots=new Map<string,Buffer>();
+  let snapshotBytes=0;
+  const snapshot=(file:string):Buffer=>{
+    const existing=snapshots.get(file);
+    if(existing)return existing;
+    let fd:number|undefined;
+    try{
+      const target=resolve(canonicalRoot,file);
+      if(!target.startsWith(canonicalRoot+sep)||realpathSync(target)!==target||!lstatSync(target).isFile())
+        throw Error("Unsafe asset");
+      fd=openSync(target,constants.O_RDONLY|(constants.O_NOFOLLOW??0)|(constants.O_NONBLOCK??0));
+      const before=fstatSync(fd);
+      if(!before.isFile()||before.size>16*1024*1024||snapshotBytes+before.size>64*1024*1024)
+        throw Error("Asset size limit");
+      const bytes=Buffer.alloc(before.size);
+      let offset=0;
+      while(offset<bytes.length){
+        const count=readSync(fd,bytes,offset,bytes.length-offset,null);
+        if(!count)throw Error("Asset changed");
+        offset+=count;
+      }
+      const after=fstatSync(fd);
+      if(readSync(fd,Buffer.alloc(1),0,1,null)!==0||before.size!==after.size||
+        before.mtimeMs!==after.mtimeMs||before.ctimeMs!==after.ctimeMs||
+        realpathSync(target)!==target||after.ino!==lstatSync(target).ino||after.dev!==lstatSync(target).dev)
+        throw Error("Asset changed");
+      snapshotBytes+=bytes.length;snapshots.set(file,bytes);return bytes;
+    }catch{throw Error("Studio asset integrity failed; restore the reviewed installation.");}
+    finally{if(fd!==undefined)closeSync(fd);}
+  };
+  const readManifest=(file:string)=>{
+    try{return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(snapshot(file)));}
+    catch{throw Error("Studio asset manifest integrity failed; restore the reviewed installation.");}
+  };
+  const catalog=readManifest("catalog.json") as ReturnType<typeof loadCatalog>;
+  if(catalog?.schema_version!==1||!Array.isArray(catalog.fonts)||!Array.isArray(catalog.caption_styles)||!Array.isArray(catalog.title_styles))
+    throw Error("Unsupported typography catalog");
+  const token=randomBytes(24).toString("hex");
   const assets=new Map<string,{file:string;type:string}>();
   for(const [url,file,type] of [["/","studio/index.html","text/html; charset=utf-8"],
     ["/app.js","studio/app.js","text/javascript; charset=utf-8"],
@@ -88,9 +128,11 @@ export async function startStudio(port=0){
   for(const f of catalog.fonts){
     for(const asset of f.files){
       if(!/^fonts\/[A-Za-z0-9_-]+\.ttf$/u.test(asset.path))throw Error("Unsafe catalog font path");
+      if(createHash("sha256").update(snapshot(asset.path)).digest("hex")!==asset.sha256)throw Error("Native font asset integrity failed");
       assets.set("/"+asset.path,{file:asset.path,type:"font/ttf"});
     }
     if(!/^fonts\/licenses\/[A-Za-z0-9_-]+\.txt$/u.test(f.license_file))throw Error("Unsafe catalog license path");
+    if(createHash("sha256").update(snapshot(f.license_file)).digest("hex")!==f.license_sha256)throw Error("Font license asset integrity failed");
     assets.set("/"+f.license_file,{file:f.license_file,type:"text/plain; charset=utf-8"});
   }
   // Browser-only COLRv1 assets must never enter fonts/ or native font discovery.
@@ -99,40 +141,40 @@ export async function startStudio(port=0){
     if(f.capabilities.native_title_supported!==false||f.capabilities.native_color_preservation!==false)
       throw Error("Browser-only font marked native");
     if(!/^fonts\/licenses\/[A-Za-z0-9_-]+\.txt$/u.test(f.license_file))throw Error("Unsafe browser font license path");
-    if(createHash("sha256").update(readFileSync(join(root,f.license_file))).digest("hex")!==f.license_sha256)throw Error("Browser font license integrity failed");
+    if(createHash("sha256").update(snapshot(f.license_file)).digest("hex")!==f.license_sha256)throw Error("Browser font license integrity failed");
     assets.set("/"+f.license_file,{file:f.license_file,type:"text/plain; charset=utf-8"});
     for(const asset of f.files){
       if(!allowedColorPaths.delete(asset.path))throw Error("Unsafe or duplicate browser font path");
-      if(createHash("sha256").update(readFileSync(join(root,asset.path))).digest("hex")!==asset.sha256)throw Error("Browser font integrity failed");
+      if(createHash("sha256").update(snapshot(asset.path)).digest("hex")!==asset.sha256)throw Error("Browser font integrity failed");
       assets.set("/"+asset.path,{file:asset.path,type:"font/woff2"});
     }
   }
   // Exact native-generated references for local/public comparison; never a generic file proxy.
-  const references=JSON.parse(readFileSync(join(root,"studio/lockup-references/manifest.json"),"utf8"));
+  const references=readManifest("studio/lockup-references/manifest.json");
   const referenceFiles=new Set(["monsoon.png","heritage.png","noir.png"]);
   if(references.schema_version!==1||!Array.isArray(references.records)||references.records.length!==referenceFiles.size)throw Error("Invalid lockup reference manifest");
   for(const record of references.records){
     if(!referenceFiles.delete(record.file))throw Error("Unexpected lockup reference file");
     const file="studio/lockup-references/"+record.file;
-    if(createHash("sha256").update(readFileSync(join(root,file))).digest("hex")!==record.sha256)throw Error("Lockup reference integrity failed");
+    if(createHash("sha256").update(snapshot(file)).digest("hex")!==record.sha256)throw Error("Lockup reference integrity failed");
     assets.set("/lockup-references/"+record.file,{file,type:"image/png"});
   }
   assets.set("/lockup-references/manifest.json",{file:"studio/lockup-references/manifest.json",type:"application/json; charset=utf-8"});
-  const titleRefs=JSON.parse(readFileSync(join(root,"studio/film-title-references.json"),"utf8"));
+  const titleRefs=readManifest("studio/film-title-references.json");
   const allowedTitleRefs=new Set(["film-title-kinetic.png","film-title-etched.png","film-title-risograph.png","film-title-lumen.png","film-title-rit-ala.png","film-title-rit-keram.png","film-title-rit-lasya.png","film-title-rit-indira.png","film-title-rit-thaara.png","film-title-rit-lekha.png","film-title-rit-ezhuthu.png","film-title-rit-kutty.png","film-title-rit-sundar.png","film-title-rit-uroob.png","film-title-rit-keraleeyam.png"]);
   if(titleRefs.schema_version!==1||!Array.isArray(titleRefs.records)||titleRefs.records.length!==allowedTitleRefs.size)throw Error("Invalid film title reference manifest");
   for(const record of titleRefs.records){
     if(!allowedTitleRefs.delete(record.file)||record.file!=="film-title-"+record.id+".png"||!catalog.title_styles.some(t=>t.id===record.id&&(!record.font||record.font===t.font)))throw Error("Unexpected film title reference");
     const file="docs/images/"+record.file;
-    if(createHash("sha256").update(readFileSync(join(root,file))).digest("hex")!==record.sha256)throw Error("Film title reference integrity failed");
+    if(createHash("sha256").update(snapshot(file)).digest("hex")!==record.sha256)throw Error("Film title reference integrity failed");
     assets.set("/title-references/"+record.file,{file,type:"image/png"});
   }
   assets.set("/film-title-references.json",{file:"studio/film-title-references.json",type:"application/json; charset=utf-8"});
   assets.set("/heritage-lettering-reference.md",{file:"docs/heritage-lettering-reference.md",type:"text/plain; charset=utf-8"});
   // Explicit public synthetic sample only, never a path supplied by a caller.
   const sampleManifestFile="studio/editor-sample/manifest.json",sampleFile="studio/editor-sample/editor-handoff.zip";
-  const sample=JSON.parse(readFileSync(join(root,sampleManifestFile),"utf8"));
-  const sampleBytes=readFileSync(join(root,sampleFile));
+  const sample=readManifest(sampleManifestFile);
+  const sampleBytes=snapshot(sampleFile);
   if(sample.schema_version!==1||sample.kind!=="portable-editor-handoff-sample"||
     sample.filename!=="editor-handoff.zip"||sample.bytes!==sampleBytes.length||
     sample.sha256!==createHash("sha256").update(sampleBytes).digest("hex"))
@@ -141,12 +183,13 @@ export async function startStudio(port=0){
   assets.set("/editor-sample/editor-handoff.zip",{file:sampleFile,type:"application/zip"});
   const overlaySamplePath="studio/overlay-sample/overlays.zip";
   const overlayReceiptPath="studio/overlay-sample/manifest.json";
-  const overlaySample=JSON.parse(readFileSync(join(root,overlayReceiptPath),"utf8"));
-  const overlayData=readFileSync(join(root,overlaySamplePath));
+  const overlaySample=readManifest(overlayReceiptPath);
+  const overlayData=snapshot(overlaySamplePath);
   if(overlaySample.kind!=="portable-cue-overlay-sample"||overlaySample.bytes!==overlayData.length||
      overlaySample.sha256!==createHash("sha256").update(overlayData).digest("hex"))throw Error("Overlay sample integrity failed");
   assets.set("/overlay-sample/overlays.zip",{file:overlaySamplePath,type:"application/zip"});
   assets.set("/overlay-sample/manifest.json",{file:overlayReceiptPath,type:"application/json; charset=utf-8"});
+  for(const {file} of assets.values())snapshot(file);
   let origin="";
   const server=createServer(async(req,res)=>{
     try{
@@ -161,7 +204,7 @@ export async function startStudio(port=0){
           json(res,200,searchCatalog(url.searchParams.get("q")??"",kind as CatalogKind|undefined,catalog));return;
         }
         const asset=assets.get(url.pathname);
-        if(asset){send(res,200,asset.type,readFileSync(join(root,asset.file)));return;}
+        if(asset){send(res,200,asset.type,snapshots.get(asset.file)!);return;}
         json(res,404,{error:"Not found"});return;
       }
       if(req.method!=="POST"){json(res,405,{error:"Method not allowed"});return;}
