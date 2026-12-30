@@ -685,7 +685,7 @@
       "family": "Nupuram Color",
       "files": [
         {
-          "path": "fonts/browser/Nupuram-Color.colrv1.woff2",
+          "path": "browser-fonts/Nupuram-Color.colrv1.woff2",
           "sha256": "9ecc1d480f010ab537d5e6f7bb64fcc9f0a348981c135b7eaa8d622fc4276857",
           "upstream_url": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Color.zip",
           "archive_entry": "fonts/Nupuram-Color/webfonts/Nupuram-Color.colrv1.woff2"
@@ -720,7 +720,7 @@
       "family": "Nupuram Arrows Color",
       "files": [
         {
-          "path": "fonts/browser/Nupuram-Arrows-Color.colrv1.woff2",
+          "path": "browser-fonts/Nupuram-Arrows-Color.colrv1.woff2",
           "sha256": "2a6dc5eb8c364be892746c89f3a86245a84314293555199aa63cfc768ab2db7c",
           "upstream_url": "https://smc.org.in/downloads/fonts/nupuram/Nupuram-Arrows-Color.zip",
           "archive_entry": "fonts/Nupuram-Arrows-Color/webfonts/Nupuram-Arrows-Color.colrv1.woff2"

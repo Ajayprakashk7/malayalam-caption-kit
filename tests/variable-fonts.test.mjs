@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {BUNDLED_FONTS} from '../dist/index.js';
 const catalog=JSON.parse(readFileSync(new URL('../catalog.json',import.meta.url),'utf8'));
@@ -23,9 +23,11 @@ for(const family of ['Malini','Nupuram','Nupuram Calligraphy'])test(family+' var
  assert.equal(f.coverage.unknown_glyphs,0);assert.equal(f.coverage.fallback_runs,0);assert.equal(f.coverage.corpus_cases,46);
 });
 test('COLRv1 browser-only files retain licenses and never appear in regular native families',()=>{
+ assert.ok(!readdirSync(new URL('../fonts/',import.meta.url)).includes('browser'));
  for(const f of catalog.browser_only_fonts){
   assert.ok(!BUNDLED_FONTS.includes(f.family));assert.ok(!catalog.fonts.some(x=>x.family===f.family));
   assert.equal(hash(read(f.license_file)),f.license_sha256);
+  assert.match(f.files[0].path,/^browser-fonts\/[^/]+\.woff2$/);
   const b=read(f.files[0].path);assert.equal(b.toString('ascii',0,4),'wOF2');
   assert.equal(hash(b),f.files[0].sha256);
   assert.equal(f.capabilities.native_title_supported,false);
