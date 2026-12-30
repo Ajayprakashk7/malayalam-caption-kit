@@ -43,3 +43,9 @@ A 25-second worker limit applies to MCP; the CLI remains suitable for longer
 valid renders. No arbitrary path arguments, credentials, editor launch,
 or upload. `mck_capabilities` reports cue-overlay helper presence and
 supported FPS; presence does not certify art or destination import.
+
+## Inspect in Type Studio
+
+Run `mck studio` after building the native helpers, open the local URL printed by the CLI, and choose **Cue overlays** in the top navigation. Paste plain subtitle content and set the exact footage duration (milliseconds), output profile, preset and rational frame rate. **Render & verify ZIP** uses the loopback-only studio session. The inspector reads the native archive, verifies SHA-256 for the archive and declared members, and displays the actual transparent PNG at the selected frame. It exposes uncovered gaps, selected cue text, source milliseconds, exclusive end frame and measured fit/alpha bounds. Changing an input invalidates the local result. Nothing is uploaded to an editor.
+
+The public static page can inspect and download the fixed synthetic sample only. It has no editable input, no native endpoint and no external submission; use its local command for your own captions. The sample uses 720 × 1280, 30000/1001 fps, 12,000 ms, three cues, two unique artworks. It is a synthetic demonstration, not an actual editor import or footage contrast test.

@@ -75,6 +75,17 @@ copy('studio/editor-sample/manifest.json','editor-sample/manifest.json');
 
 
 
+const overlaySample='studio/overlay-sample/overlays.zip';
+const overlayReceipt=JSON.parse(readFileSync(resolve(root,'studio/overlay-sample/manifest.json'),'utf8'));
+const overlayBytes=readFileSync(resolve(root,overlaySample));
+if(overlayReceipt.kind!=='portable-cue-overlay-sample'||overlayReceipt.bytes!==overlayBytes.length||
+  overlayReceipt.sha256!==createHash('sha256').update(overlayBytes).digest('hex'))throw Error('Overlay sample integrity failed');
+copy(overlaySample,'overlay-sample/overlays.zip');
+copy('studio/overlay-sample/manifest.json','overlay-sample/manifest.json');
+copy('studio/overlays.js','overlays.js');copy('studio/overlays.css','overlays.css');
+writeFileSync(resolve(dest,'overlays.html'),readFileSync(resolve(root,'studio/overlays.html'),'utf8')
+  .replace('<html lang="en">','<html lang="en" data-hosted="true">')
+  .replace('<meta charset="utf-8">',`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">`));
 const html=readFileSync(resolve(root,'studio/index.html'),'utf8')
   .replace('<html lang="en">','<html lang="en" data-hosted="true">')
   .replaceAll('./api/catalog','./catalog.json')

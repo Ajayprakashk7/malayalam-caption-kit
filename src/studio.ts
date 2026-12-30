@@ -3,6 +3,7 @@ import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {join} from "node:path";
 import {createHash,randomBytes} from "node:crypto";
+import {cueOverlayPack,type CueOverlayInput} from "./cue-overlay.js";
 import {editorPack,type EditorPackInput} from "./editor-pack.js";
 import {fitCaption,recommendTypography,productionPack} from "./production.js";
 import {loadCatalog,searchCatalog,type CatalogKind} from "./catalog.js";
@@ -74,6 +75,9 @@ export async function startStudio(port=0){
   const assets=new Map<string,{file:string;type:string}>();
   for(const [url,file,type] of [["/","studio/index.html","text/html; charset=utf-8"],
     ["/app.js","studio/app.js","text/javascript; charset=utf-8"],
+    ["/overlays.html","studio/overlays.html","text/html; charset=utf-8"],
+    ["/overlays.js","studio/overlays.js","text/javascript; charset=utf-8"],
+    ["/overlays.css","studio/overlays.css","text/css; charset=utf-8"],
     ["/feedback.js","studio/feedback.js","text/javascript; charset=utf-8"],
     ["/style.css","studio/style.css","text/css; charset=utf-8"],
     ["/preview.png","docs/images/cinematic-title-reference.png","image/png"]]){
@@ -133,6 +137,14 @@ export async function startStudio(port=0){
     throw Error("Editor sample integrity failed");
   assets.set("/editor-sample/manifest.json",{file:sampleManifestFile,type:"application/json; charset=utf-8"});
   assets.set("/editor-sample/editor-handoff.zip",{file:sampleFile,type:"application/zip"});
+  const overlaySamplePath="studio/overlay-sample/overlays.zip";
+  const overlayReceiptPath="studio/overlay-sample/manifest.json";
+  const overlaySample=JSON.parse(readFileSync(join(root,overlayReceiptPath),"utf8"));
+  const overlayData=readFileSync(join(root,overlaySamplePath));
+  if(overlaySample.kind!=="portable-cue-overlay-sample"||overlaySample.bytes!==overlayData.length||
+     overlaySample.sha256!==createHash("sha256").update(overlayData).digest("hex"))throw Error("Overlay sample integrity failed");
+  assets.set("/overlay-sample/overlays.zip",{file:overlaySamplePath,type:"application/zip"});
+  assets.set("/overlay-sample/manifest.json",{file:overlayReceiptPath,type:"application/json; charset=utf-8"});
   let origin="";
   const server=createServer(async(req,res)=>{
     try{
@@ -155,11 +167,22 @@ export async function startStudio(port=0){
           req.headers["content-type"]!=="application/json"){
         json(res,403,{error:"Local studio session required"});return;
       }
-      if(!["/api/title","/api/captions","/api/recommend","/api/pack","/api/compare","/api/lockup","/api/editor-pack"].includes(url.pathname)){json(res,404,{error:"Not found"});return;}
+      if(!["/api/title","/api/captions","/api/recommend","/api/pack","/api/compare","/api/lockup","/api/editor-pack","/api/cue-overlays"].includes(url.pathname)){json(res,404,{error:"Not found"});return;}
       const data=await body(req).catch(error=>{if(url.pathname==="/api/editor-pack")throw Error("Invalid or oversized editor-pack JSON request");throw error;});
 
       const profile=data.profile==="1080x1920"?VERTICAL_1080:data.profile==="720x1280"?VERTICAL_720:null;
       if(!profile)throw Error("Unsupported frame profile");
+      if(url.pathname==="/api/cue-overlays"){
+        const r=cueOverlayPack(data as unknown as CueOverlayInput);
+        const sha256=createHash("sha256").update(r.zip).digest("hex");
+        const receipt={schema_version:1,kind:r.manifest.kind,bytes:r.zip.length,sha256,
+          cueCount:r.manifest.cueCount,uniqueArtworkCount:r.manifest.uniqueArtworkCount,
+          profile:r.manifest.profile,frameRate:r.manifest.frameRate,scope:r.manifest.scope};
+        res.setHeader("Content-Disposition",'attachment; filename="cue-overlays.zip"');
+        res.setHeader("X-MCK-SHA256",sha256);
+        res.setHeader("X-MCK-Overlay-Receipt",JSON.stringify(receipt));
+        send(res,200,"application/zip",r.zip);return;
+      }
       if(url.pathname==="/api/editor-pack"){
         const input=editorRequest(data,catalog),r=editorPack(input);
         const sha256=createHash("sha256").update(r.zip).digest("hex");
