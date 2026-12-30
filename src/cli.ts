@@ -106,7 +106,7 @@ function verticalProfileFrom(options:Map<string,string|boolean>){
   return {...base,fontSize:pixel("font-size",base.fontSize,1,base.playResX),
     marginL:margin,marginR:margin,marginV:pixel("margin-bottom",base.marginV,0,base.playResY-1)};
 }
-function readInput(path:string):string{
+function readInput(path:string,preserveBom=false):string{
   const fd=path==="-"?0:openSync(path,constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));const chunks:Buffer[]=[];let total=0;
   try{
     if(path!=="-"){const st=fstatSync(fd);if(!st.isFile())throw new Error("Input must be a regular file");if(st.size>MAX_DOCUMENT_BYTES)throw new Error("Input exceeds 8 MiB");}
@@ -115,7 +115,7 @@ function readInput(path:string):string{
       if(!n)break;total+=n;if(total>MAX_DOCUMENT_BYTES)throw new Error("Input exceeds 8 MiB");
       chunks.push(buffer.subarray(0,n));
     }
-    return new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks));
+    return new TextDecoder("utf-8",{fatal:true,ignoreBOM:preserveBom}).decode(Buffer.concat(chunks));
   }finally{if(path!=="-")closeSync(fd);}
 }
 function writeOutput(path:string,content:string|Buffer):void{
@@ -161,7 +161,7 @@ async function main(argv:string[]):Promise<number>{
     if(args.length!==6||![".srt",".vtt"].includes(extname(args[0]).toLowerCase())||extname(args[1]).toLowerCase()!==".zip"||
       !["720x1280","1080x1920"].includes(args[3])||!/^\d+$/u.test(args[5]))
       throw Error("Use mck cue-overlays <captions.srt|.vtt> <new.zip> <caption-style> <profile> <fps> <duration-ms>");
-    const result=cueOverlayPack({captions:readInput(args[0]),format:extname(args[0]).toLowerCase()===".vtt"?"vtt":"srt",captionStyle:args[2],
+    const result=cueOverlayPack({captions:readInput(args[0],true),format:extname(args[0]).toLowerCase()===".vtt"?"vtt":"srt",captionStyle:args[2],
       profile:args[3] as "720x1280"|"1080x1920",fps:args[4] as OverlayRate,durationMs:Number(args[5])});
     writeOutput(args[1],result.zip);console.error("Portable cue overlays written; destination editor import not tested.");return 0;
   }

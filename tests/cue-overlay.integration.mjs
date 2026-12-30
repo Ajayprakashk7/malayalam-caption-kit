@@ -53,3 +53,14 @@ test('plain VTT exact source and canonical editable SRT retain millisecond bound
  assert.equal(map.get('source/captions.vtt').toString(),captions);
  assert.deepEqual(parseSubtitles(map.get('captions.srt').toString(),'captions.srt').cues.map(c=>[c.startMs,c.endMs,c.text]),parseSubtitles(captions,'source.vtt').cues.map(c=>[c.startMs,c.endMs,c.text]));
 });
+test('cue-overlays CLI archives original UTF-8 BOM and CRLF bytes without changing editable timings',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'mck-cue-bom-')),cli=fileURLToPath(new URL('../dist/cli.js',import.meta.url));
+ try{
+  for(const [format,original] of [['srt','\ufeff1\r\n00:00:00,001 --> 00:00:03,999\r\nകേരളം\r\n'],['vtt','\ufeffWEBVTT\r\n\r\n00:00:00.001 --> 00:00:03.999\r\nകേരളം\r\n']]){
+   const path=join(dir,`source.${format}`),out=join(dir,`${format}.zip`),bytes=Buffer.from(original,'utf8');writeFileSync(path,bytes);
+   const r=spawnSync(process.execPath,[cli,'cue-overlays',path,out,'classic','720x1280','24','4000'],{encoding:'utf8',timeout:30000});assert.equal(r.status,0,r.stderr);
+   const map=entries(readFileSync(out));assert.deepEqual(map.get(`source/captions.${format}`),bytes);
+   assert.deepEqual(parseSubtitles(map.get('captions.srt').toString(),'captions.srt').cues.map(c=>[c.startMs,c.endMs,c.text]),[[1,3999,'കേരളം']]);
+  }
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
