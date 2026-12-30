@@ -152,6 +152,163 @@
         "bold"
       ],
       "use": "bold and playful display"
+    },
+    {
+      "family": "Gayathri",
+      "files": [
+        {
+          "path": "fonts/Gayathri-Regular.ttf",
+          "sha256": "8cceba10b46122cda9f1ddcd91e081b95684ee6306d62fd1135e4acf06940261",
+          "upstream_url": "https://smc.org.in/downloads/fonts/gayathri/Gayathri-Regular.ttf"
+        },
+        {
+          "path": "fonts/Gayathri-Bold.ttf",
+          "sha256": "5b73aa43b47d276a5e0e92ac531899786269f695d20afb0ba3f7d0bc7ad8248e",
+          "upstream_url": "https://smc.org.in/downloads/fonts/gayathri/Gayathri-Bold.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Gayathri-OFL.txt",
+      "license_sha256": "172bec6611d75ccd36330ec1e6e24c728bb3151c486d7dfdff904ce517ae648b",
+      "license_source": "https://smc.org.in/downloads/fonts/gayathri/gayathri.zip",
+      "source": "https://smc.org.in/fonts/gayathri/",
+      "author_source": "https://gitlab.com/smc/fonts/gayathri",
+      "version": "1.300",
+      "weights": [
+        "normal",
+        "bold"
+      ],
+      "use": "clean Malayalam display and headline",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 486,
+            "max_width_px_at_48": 732
+          },
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 501,
+            "max_width_px_at_48": 749
+          }
+        ],
+        "scope": "Explicit bounded Malayalam corpus; not universal Unicode coverage or visual quality certification"
+      },
+      "license_archive_entry": "OFL.txt"
+    },
+    {
+      "family": "Meera",
+      "files": [
+        {
+          "path": "fonts/Meera-Regular.ttf",
+          "sha256": "1e20dc85e4d6e5139d301fe02a52d2ef005c8d97eb6a878b4b0686e4092c5d30",
+          "upstream_url": "https://smc.org.in/downloads/fonts/meera/Meera-Regular.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Meera-LICENSE.txt",
+      "license_sha256": "6e2243d6c1de055b8e625b6c33a6c29880e56df33b601482d9856562ff9b95a1",
+      "license_source": "https://gitlab.com/smc/fonts/meera/-/blob/aebe37081332d93e02a83a8649120401967fc379/LICENSE.txt",
+      "source": "https://smc.org.in/fonts/meera/",
+      "author_source": "https://gitlab.com/smc/fonts/meera",
+      "version": "7.0.0+20221109",
+      "weights": [
+        "normal"
+      ],
+      "use": "traditional Malayalam continuous text",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 443,
+            "max_width_px_at_48": 663
+          }
+        ],
+        "scope": "Explicit bounded Malayalam corpus; not universal Unicode coverage or visual quality certification"
+      },
+      "license_options": "OFL-1.1 or GPL-3.0-or-later with font exception; this distribution selects OFL-1.1"
+    },
+    {
+      "family": "AnjaliOldLipi",
+      "files": [
+        {
+          "path": "fonts/AnjaliOldLipi-Regular.ttf",
+          "sha256": "dc8cf3574c78338d3650d37fa208214fce9d22ecf08ec0a614325a26168bb131",
+          "upstream_url": "https://smc.org.in/downloads/fonts/anjalioldlipi/AnjaliOldLipi-Regular.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/AnjaliOldLipi-LICENSE.txt",
+      "license_sha256": "b3aac4ebf174f704a70a79e6525d496a6afed169da08afd9de4aeed4823c908c",
+      "license_source": "https://gitlab.com/smc/fonts/anjalioldlipi/-/blob/924e6bafca7c636869d2d6163f74ac945cff8e1f/LICENSE.txt",
+      "source": "https://smc.org.in/fonts/anjalioldlipi/",
+      "author_source": "https://gitlab.com/smc/fonts/anjalioldlipi",
+      "version": "7.1.0+20221109",
+      "weights": [
+        "normal"
+      ],
+      "use": "traditional Malayalam old-lipi body text",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 496,
+            "max_width_px_at_48": 742
+          }
+        ],
+        "scope": "Explicit bounded Malayalam corpus; not universal Unicode coverage or visual quality certification"
+      }
+    },
+    {
+      "family": "Karumbi",
+      "files": [
+        {
+          "path": "fonts/Karumbi-Regular.ttf",
+          "sha256": "6c65e35ec32f2c831170561e5c42d02dfffdc8caee553392ba3bccbbcd079e16",
+          "upstream_url": "https://smc.org.in/downloads/fonts/karumbi/Karumbi-Regular.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/Karumbi-LICENSE.txt",
+      "license_sha256": "48fe3b4f7d6cee2b51ca9254228edb3128f3e06d04f7743d19400187d18639b5",
+      "license_source": "https://gitlab.com/smc/fonts/karumbi/-/blob/3fd416e6aa0f55a1db00d2c973f04943a398e67f/LICENSE.txt",
+      "source": "https://smc.org.in/fonts/karumbi/",
+      "author_source": "https://gitlab.com/smc/fonts/karumbi",
+      "version": "1.1.0+20221109",
+      "weights": [
+        "normal"
+      ],
+      "use": "handwritten Malayalam display",
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 322,
+            "max_width_px_at_48": 484
+          }
+        ],
+        "scope": "Explicit bounded Malayalam corpus; not universal Unicode coverage or visual quality certification"
+      }
     }
   ],
   "caption_styles": [
