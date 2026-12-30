@@ -9,7 +9,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadCatalog, searchCatalog, frameProfile, parseSubtitles, checkDocument, REEL_PROFILE,
   checkShapedWidth, renderTitle, recommendTypography, fitCaption, productionPack, BUNDLED_FONTS,
-  typographyNames, TITLE_STYLES, graphemeCount, queryTypography, compareSpecimen, renderTitleLockup, LOCKUP_THEMES, planTypographyRecipe } from "../dist/index.js";
+  typographyNames, TITLE_STYLES, graphemeCount, queryTypography, compareSpecimen, renderTitleLockup, LOCKUP_THEMES, editorPack, planTypographyRecipe } from "../dist/index.js";
 const catalog=loadCatalog();
 const annotations={readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false};
 const profile=z.enum(["720x1280","1080x1920"]).default("720x1280");
@@ -45,7 +45,7 @@ function fontDetails(family){
   return f;
 }
 const handlers=new Map();
-const heavy=new Set(["mck_compare_fonts","mck_recommend_typography","mck_render_title","mck_render_title_lockup","mck_export_captions","mck_build_production_pack"]);
+const heavy=new Set(["mck_compare_fonts","mck_recommend_typography","mck_render_title","mck_render_title_lockup","mck_export_captions","mck_build_production_pack","mck_build_editor_pack"]);
 let active=false;
 let activeOperation=null;
 const failure=text=>({isError:true,content:[{type:"text",text}]});
@@ -170,6 +170,10 @@ export function createServer(){
     "Generate a real title PNG and measured ASS in one ZIP including exact font binaries, licenses and manifest. Default returns receipt only; set includeArchive=true for an embedded binary ZIP resource if the MCP client supports it. No arbitrary destination path.",
     z.strictObject({titleText:title,subtitles:input,format,titleStyle,captionStyle,profile,includeArchive:z.boolean().default(false)}),
     (args)=>{plainDoc(args.subtitles,args.format);const r=productionPack(args.titleText,args.subtitles,args.format,args.titleStyle,args.captionStyle,frameProfile(args.profile));if(r.zip.length>zipLimit)throw Error("Pack exceeds MCP archive size limit.");const receipt={filename:"typography-pack.zip",mimeType:"application/zip",bytes:r.zip.length,sha256:sha(r.zip),manifest:r.manifest,archiveIncluded:args.includeArchive};if(!args.includeArchive)return output(receipt);return {structuredContent:receipt,content:[{type:"text",text:JSON.stringify(receipt)},{type:"resource",resource:{uri:"mck://production/"+receipt.sha256+".zip",mimeType:"application/zip",blob:r.zip.toString("base64")}}]};});
+  register(server,"mck_build_editor_pack","Build portable video editor handoff",
+    "Generate editable UTF-8 SRT preserving exact millisecond cues, transparent native title PNG, verified original font files and licenses, placement and style recipes, and checksummed ZIP. Suitable for documented manual CapCut SRT/PNG imports where available, not a native CapCut project or certified editor rendering. Optional archive resource may contain submitted source text.",
+    z.strictObject({title:z.discriminatedUnion("kind",[z.strictObject({kind:z.literal("legacy"),text:title,style:titleStyle}),z.strictObject({kind:z.literal("lockup"),lockup:z.strictObject({title:z.string().min(1).max(240),translation:z.string().min(1).max(240),metadata:z.string().max(120).optional(),theme:z.enum(Object.keys(LOCKUP_THEMES)).optional(),layout:z.enum(["center","lower-left"]).optional()})})]),captions:input,format,captionStyle,profile,titleStartMs:z.number().int().min(0).max(86400000).optional(),titleEndMs:z.number().int().min(1).max(86400000).optional(),includeAss:z.boolean().default(false),includeArchive:z.boolean().default(false)}),
+    ({includeArchive,...args})=>{const r=editorPack(args);if(r.zip.length>zipLimit)throw Error("Editor pack exceeds MCP archive size limit; use local CLI.");const receipt={filename:"editor-handoff.zip",mimeType:"application/zip",bytes:r.zip.length,sha256:sha(r.zip),manifest:r.manifest,archiveIncluded:includeArchive};if(!includeArchive)return output(receipt);return {structuredContent:receipt,content:[{type:"text",text:JSON.stringify(receipt)},{type:"resource",resource:{uri:"mck://editor/"+receipt.sha256+".zip",mimeType:"application/zip",blob:r.zip.toString("base64")}}]};});
   return server;
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){

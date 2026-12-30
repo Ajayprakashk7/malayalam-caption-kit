@@ -31,7 +31,7 @@ try{
   const observed=tools.map(({name,title,description,inputSchema,annotations})=>({name,title,description,inputSchema,annotations})).sort((a,b)=>a.name.localeCompare(b.name));
   assert.deepEqual(observed,contract.tools);
   assert.deepEqual(observed.map(t=>t.name),receipt.toolNames);
-  assert.equal(observed.length,13);
+  assert.equal(observed.length,14);
   const call=(name,args={})=>c.callTool({name,arguments:args});
   const samplePlanner={target:"browser-preview",role:"title",family:"Malini",axes:[{tag:"wght",value:650}]};
   const bridge=spawnSync(process.execPath,[join(root,'server/mcp/invoke.mjs'),'call'],{input:JSON.stringify({tool:"mck_plan_typography",arguments:samplePlanner}),cwd:root,encoding:"utf8",timeout:30000});
@@ -58,5 +58,5 @@ try{
     assert.ok(result.isError);
     console.log('PACKAGED TEXT/CATALOG PASS; native rendering correctly unavailable');
   }
-  console.log('PACKAGED MANIFEST, LOCK, 13 TOOL CONTRACT AND STDIO PASS');
+  console.log('PACKAGED MANIFEST, LOCK, 14 TOOL CONTRACT AND STDIO PASS');
 }finally{await c.close();}

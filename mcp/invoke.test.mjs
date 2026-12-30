@@ -17,11 +17,11 @@ const call=(tool,args={},...flags)=>{
   assert.equal(p.stderr,"");assert.equal(p.status,0,p.stdout);return JSON.parse(p.stdout);
 };
 const sample="1\n00:00:00,000 --> 00:00:04,000\nകേരളം";
-test("schema is genuine 13-tool local MCP contract; JSON invoke matches real protocol result",async()=>{
+test("schema is genuine 14-tool local MCP contract; JSON invoke matches real protocol result",async()=>{
   const p=spawnSync(process.execPath,[invoke,"schema"],{encoding:"utf8",timeout:15_000});
   assert.equal(p.status,0,p.stdout);assert.equal(p.stderr,"");
   const tools=JSON.parse(p.stdout).tools,contract=JSON.parse(readFileSync(new URL("./tool-contract.json",import.meta.url),"utf8"));
-  assert.equal(tools.length,13);
+  assert.equal(tools.length,14);
   assert.deepEqual(tools.map(({name,title,description,inputSchema,annotations})=>({name,title,description,inputSchema,annotations})).sort((a,b)=>a.name.localeCompare(b.name)),contract.tools);
   const args={target:"browser-preview",role:"title",family:"Nupuram",axes:[{tag:"SOFT",value:77}]};
   const r=call("mck_plan_typography",args);

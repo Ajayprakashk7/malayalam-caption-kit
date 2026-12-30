@@ -14,7 +14,7 @@ test('studio serves catalog, search, font bytes; refuses remote or unauthorised 
   const {server,origin}=await startStudio();
   try{
     const home=await fetch(origin);assert.equal(home.status,200);
-    const html=await home.text();assert.match(html,/Malayalam Typography Library/);
+    const html=await home.text();assert.match(html,/Malayalam Type Studio/);
     for(const id of ['theme-toggle','specimen-size','panel-title','panel-caption','panel-pack','title-image','render','caption-check','pack','compare-view','compare-run','compare-a-family','compare-b-family','compare-profile','compare-text'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))??[]).length,1);
     const sheet=await fetch(origin+'/preview.png');assert.equal(sheet.status,200);assert.equal(sheet.headers.get('content-type'),'image/png');
     assert.ok((await sheet.arrayBuffer()).byteLength>1000);

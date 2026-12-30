@@ -34,6 +34,7 @@ Launch locally with `node /absolute/path/to/malayalam-caption-kit/mcp/server.mjs
 | mck_render_title_lockup | Measured bilingual transparent PNG, role bounds and SHA-256 |
 | mck_export_captions | Complete measured ASS text + receipt |
 | mck_build_production_pack | Actual ZIP receipt and opt-in embedded archive |
+| mck_build_editor_pack | Portable SRT, transparent title PNG, licensed fonts and placement recipe; optional archive |
 
 The native operations fail clearly when optional native tools are not built. Use exact catalog style/family IDs. One native compute request at a time, 25-second cancellation budget (POSIX subprocess group teardown; Windows native helpers are not certified). The server owns a private temporary directory per operation and removes it after normal completion, cancellation, client disconnect or graceful server termination. An uncatchable system/process kill can leave temporary data behind; the server cannot promise cleanup in that case. Up to 100 subtitle cues per MCP call; split longer documents or use CLI. An embedded ZIP may not be supported by every client; the CLI is the reliable fallback. A positive fit check is not visual, linguistic, or final-video approval.
 
