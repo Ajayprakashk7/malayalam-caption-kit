@@ -95,3 +95,14 @@ test("fixed film instances through one-shot capability, recipe and native title 
   const denied=raw(JSON.stringify({tool:"mck_plan_typography",arguments:{target:"native",role:"title",style:"kinetic",axes:[{tag:"wght",value:700}]}}));
   assert.equal(denied.status,1);assert.equal(JSON.parse(denied.stdout).ok,false);
 });
+
+test("one-shot tool failure preserves bounded fit diagnosis without raw subtitle text",{skip:!native},()=>{
+  const canary="W".repeat(60);
+  const args={title:{kind:"legacy",text:"കേരളം",style:"heritage"},captions:"1\n00:00:00,000 --> 00:00:05,000\n"+canary,captionStyle:"classic"};
+  const result=raw(JSON.stringify({tool:"mck_build_editor_pack",arguments:args}));
+  assert.equal(result.status,1);
+  const {error}=JSON.parse(result.stdout);assert.equal(error.code,"TOOL_FAILED");
+  assert.equal(error.fitFailure.code,"CAPTION_HORIZONTAL_OVERFLOW");
+  assert.ok(error.fitFailure.lines[0].widthPx>error.fitFailure.usableWidthPx);
+  assert.equal(error.fitFailure.artifactCreated,false);assert.ok(!result.stdout.includes(canary));
+});

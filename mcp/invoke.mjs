@@ -77,7 +77,16 @@ async function run(){
     if(!request)return {schemaVersion:1,ok:true,transport:"local-stdio",tools:list.tools};
     if(!list.tools.some(t=>t.name===request.tool))fail(INVALID_REQUEST);
     const result=await client.callTool({name:request.tool,arguments:request.arguments},{signal:controller.signal,timeout:30_000});
-    if(result.isError||!asObject(result.structuredContent))fail(TOOL_FAILED);
+    if(result.isError){
+      const fit=result.structuredContent?.fitFailure;
+      // Only our bounded, text-free typed caption diagnostic is forwarded.
+      // Other errors retain stable generic code; never reflect raw text.
+      if(asObject(fit)&&fit.schemaVersion===1&&["CAPTION_GLYPH_COVERAGE","CAPTION_HORIZONTAL_OVERFLOW"].includes(fit.code)&&fit.sourceChanged===false&&fit.artifactCreated===false&&Buffer.byteLength(JSON.stringify(fit))<16384){
+        const err=new Error(TOOL_FAILED);err.fitFailure=fit;throw err;
+      }
+      fail(TOOL_FAILED);
+    }
+    if(!asObject(result.structuredContent))fail(TOOL_FAILED);
     const body={...result.structuredContent};
     const artifact=validateArtifact(result,body,mode);
     if((["mck_render_title","mck_render_title_lockup"].includes(request.tool)||mode)&&!artifact)fail(TOOL_FAILED);
@@ -106,6 +115,6 @@ try{
 }catch(e){
   const allowed=[INVALID_REQUEST,TOOL_FAILED,TRANSPORT_FAILED,CANCELLED];
   const code=e instanceof Error&&allowed.includes(e.message)?e.message:TRANSPORT_FAILED;
-  process.stdout.write(JSON.stringify({schemaVersion:1,ok:false,error:{code}})+"\n");
+  process.stdout.write(JSON.stringify({schemaVersion:1,ok:false,error:{code,...(code===TOOL_FAILED&&e?.fitFailure?{fitFailure:e.fitFailure}:{})}})+"\n");
   process.exitCode=code===TOOL_FAILED?1:2;
 }

@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { loadCatalog, searchCatalog, frameProfile, parseSubtitles, checkDocument, REEL_PROFILE,
   checkShapedWidth, renderTitle, recommendTypography, fitCaption, productionPack, BUNDLED_FONTS,
   typographyNames, TITLE_STYLES, graphemeCount, queryTypography, compareSpecimen, renderTitleLockup, LOCKUP_THEMES, editorPack, planTypographyRecipe, fixedNativeTitleAxes } from "../dist/index.js";
+import {CaptionFitError} from "../dist/fit-error.js";
 const catalog=loadCatalog();
 const annotations={readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false};
 const profile=z.enum(["720x1280","1080x1920"]).default("720x1280");
@@ -59,7 +60,7 @@ const heavy=new Set(["mck_compare_fonts","mck_recommend_typography","mck_render_
 let active=false;
 let activeOperation=null;
 const failure=text=>({isError:true,content:[{type:"text",text}]});
-function run(fn,args){try{return fn(args);}catch(error){return failure(error instanceof Error?error.message:"Operation failed");}}
+function run(fn,args){try{return fn(args);}catch(error){if(error instanceof CaptionFitError)return {...failure(error.message),structuredContent:{fitFailure:error.details}};return failure(error instanceof Error?error.message:"Operation failed");}}
 async function bounded(name,args,signal){
   if(active)return failure("One native operation is already running. Retry after it completes.");
   if(signal?.aborted)return failure("Request cancelled.");

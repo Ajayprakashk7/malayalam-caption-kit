@@ -10,6 +10,7 @@ import {checkShapedWidth} from "./shape.js";
 import {renderTitle,TITLE_STYLES} from "./title.js";
 import {renderTitleLockup,type TitleLockupInput,type LockupReceipt,type LockupBounds} from "./title-lockup.js";
 import {fitCaption,frameProfile,zipFiles} from "./production.js";
+import {CaptionFitError} from "./fit-error.js";
 import {typographyProfile,typographyStyle,type FontWeight} from "./typography.js";
 
 export interface EditorPackInput {
@@ -129,13 +130,15 @@ export function editorPack(input:EditorPackInput){
   if(!styleRow||styleRow.font!==style.font||styleRow.weight!==style.weight)throw Error("Caption preset and catalog disagree");
   return withVerifiedFontSet(assets=>{
     // Measure the exact source lines; no silent reflow of the editable SRT.
-    let measured:ReturnType<typeof checkShapedWidth>|undefined;
+    let measured:ReturnType<typeof checkShapedWidth>|undefined,last:ReturnType<typeof checkShapedWidth>|undefined;
     for(const size of [...new Set([1,.95,.9,.85,.8,.75].map(r=>Math.ceil(vertical.fontSize*r)))]){
       const candidate=checkShapedWidth(doc,{...vertical,fontSize:size},style.font,style.weight);
-      if(candidate.missingGlyphs||candidate.fallbackLines||candidate.fontIntegrity!=="verified-bundled")throw Error("Missing or substituted caption glyphs");
+      last=candidate;
+      if(candidate.fontIntegrity!=="verified-bundled")throw Error("Caption font integrity check failed");
+      if(candidate.missingGlyphs||candidate.fallbackLines)throw new CaptionFitError(candidate,"exact-source-lines",vertical.fontSize);
       if(!candidate.overflow){measured=candidate;break;}
     }
-    if(!measured)throw Error("Exact SRT lines do not fit; revise line breaks or choose another preset");
+    if(!measured){if(last)throw new CaptionFitError(last,"exact-source-lines",vertical.fontSize);throw Error("Caption measurement unavailable");}
     const srt=writeSubtitles({...doc,format:"srt"}, "srt");
     const roundtrip=parseSubtitles(srt,"captions.srt");
     if(JSON.stringify(roundtrip.cues)!==JSON.stringify(doc.cues))throw Error("SRT preservation check failed");

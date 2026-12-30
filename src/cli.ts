@@ -2,6 +2,7 @@
 import {loadCatalog,searchCatalog,type CatalogKind} from "./catalog.js";
 import {frameProfile,recommendTypography,productionPack} from "./production.js";
 import {cueOverlayPack,type OverlayRate} from "./cue-overlay.js";
+import {CaptionFitError} from "./fit-error.js";
 import {editorPack,type EditorPackInput} from "./editor-pack.js";
 import {startStudio} from "./studio.js";
 import {readFileSync,constants,openSync,closeSync,fstatSync,readSync,writeFileSync,mkdtempSync,linkSync,rmSync} from "node:fs";
@@ -304,4 +305,4 @@ async function main(argv:string[]):Promise<number>{
     karaoke:options.has("karaoke"),font:options.get("font") as string|undefined,reflowProfile:p,allowLossy:lossy}));
   return 0;
 }
-main(process.argv.slice(2)).then(code=>{process.exitCode=code;}).catch(e=>{console.error(e instanceof Error?e.message:String(e));process.exitCode=2;});
+main(process.argv.slice(2)).then(code=>{process.exitCode=code;}).catch(e=>{console.error(e instanceof CaptionFitError?JSON.stringify({error:{code:e.details.code,fitFailure:e.details}}):e instanceof Error?e.message:String(e));process.exitCode=2;});

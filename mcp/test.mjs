@@ -125,3 +125,22 @@ test('plain MCP gates reject uppercase numeric and alphanumeric named references
  assert.equal((await call(c,'mck_check_captions',{subtitles:valid})).structuredContent.summary.error,0);
  assert.equal((await call(c,'mck_check_captions',{subtitles:valid+'\u0000'})).isError,true);
 }));
+
+test("editor pack fit failure gives bounded native width evidence without source or artifact", {skip:!native},()=>context(async c=>{
+  // Long wide Latin token with one valid timing interval, no private text.
+  const long="W".repeat(60);
+  const captions="1\n00:00:00,000 --> 00:00:05,000\n"+long;
+  const args={title:{kind:"legacy",text:"കേരളം",style:"heritage"},captions,format:"srt",captionStyle:"classic",profile:"720x1280"};
+  const rejected=await call(c,"mck_build_editor_pack",args);
+  assert.equal(rejected.isError,true);
+  const f=rejected.structuredContent.fitFailure;
+  assert.equal(f.code,"CAPTION_HORIZONTAL_OVERFLOW");
+  assert.equal(f.scope,"exact-source-lines");
+  assert.equal(f.artifactCreated,false);
+  assert.equal(f.sourceChanged,false);
+  assert.ok(f.lines[0].widthPx>f.usableWidthPx);
+  assert.equal(f.lines[0].cue,1);assert.equal(f.lines[0].line,1);
+  assert.ok(!JSON.stringify(rejected).includes(long));
+  const shorter=await call(c,"mck_build_editor_pack",{...args,captions:"1\n00:00:00,000 --> 00:00:05,000\nകേരളം"});
+  assert.equal(shorter.isError??false,false);
+}));
