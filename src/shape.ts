@@ -1,4 +1,5 @@
 import {spawnSync} from "node:child_process";
+import {BUNDLED_FONTS,bundledFontsDirectory} from "./typography.js";
 import {fileURLToPath} from "node:url";
 import type {SubtitleDocument} from "./types.js";
 import type {VerticalProfile} from "./assgen.js";
@@ -10,7 +11,7 @@ export interface ShapedLine {
   heightPx: number; unknownGlyphs: number; fallback: boolean; fits: boolean;
 }
 export interface ShapeReport {
-  engine: "pango"; font: string; weight:"normal"|"bold"; fontSizePx: number; usableWidthPx: number;
+  engine: "pango"; font: string; fontSource:"bundled"|"system"; weight:"normal"|"bold"; fontSizePx: number; usableWidthPx: number;
   lines: ShapedLine[]; overflow: number; missingGlyphs: number; fallbackLines: number;
 }
 export function checkShapedWidth(doc:SubtitleDocument, profile:VerticalProfile, font:string,weight:"normal"|"bold"="bold"):ShapeReport {
@@ -49,7 +50,8 @@ export function checkShapedWidth(doc:SubtitleDocument, profile:VerticalProfile, 
   // Only the locally compiled trusted helper is executed. No shell,
   // caption text stays on stdin, and there is no automatic installation.
   const helper=fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url));
-  const result=spawnSync(helper,[font,String(fontSize),weight],{input:[...unique.keys()].join("\n")+"\n",
+  const bundled=BUNDLED_FONTS.some(f=>f.toLowerCase()===font.toLowerCase());
+  const result=spawnSync(helper,[font,String(fontSize),weight,bundled?bundledFontsDirectory():""],{input:[...unique.keys()].join("\n")+"\n",
     encoding:"utf8",timeout:30_000,maxBuffer:1024*1024,windowsHide:true});
   if(result.error || result.status!==0) throw new Error("Pango measurement failed; run npm run build:shape and check the local font");
   const rows=result.stdout.trimEnd().split("\n");
@@ -65,7 +67,7 @@ export function checkShapedWidth(doc:SubtitleDocument, profile:VerticalProfile, 
     return {cue,line,graphemes:graphemeCount(text),widthPx,heightPx,unknownGlyphs,fallback:!!fallback,
       fits:widthPx<=usableWidthPx && !unknownGlyphs && !fallback};
   });
-  return {engine:"pango",font,weight,fontSizePx:fontSize,usableWidthPx,lines:measured,
+  return {engine:"pango",font,fontSource:bundled?"bundled":"system",weight,fontSizePx:fontSize,usableWidthPx,lines:measured,
     overflow:measured.filter(l=>l.widthPx>usableWidthPx).length,
     missingGlyphs:measured.filter(l=>l.unknownGlyphs>0).length,
     fallbackLines:measured.filter(l=>l.fallback).length};

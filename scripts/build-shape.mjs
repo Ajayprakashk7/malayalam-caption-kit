@@ -7,7 +7,7 @@ const bin=join(root,'native','bin');
 mkdirSync(bin,{recursive:true});
 const target=join(bin,'mck-pango-measure');
 const tmp=target+'.building';
-const pkg=spawnSync('pkg-config',['--cflags','--libs','pangocairo'],{encoding:'utf8'});
+const pkg=spawnSync('pkg-config',['--cflags','--libs','pangocairo','pangoft2','fontconfig'],{encoding:'utf8'});
 let flags;
 if(pkg.status===0) {
   // Standard pkg-config output, no shell interpretation. Paths containing
@@ -19,8 +19,8 @@ if(pkg.status===0) {
   const p=prefix.stdout.trim();
   flags=['-I'+join(p,'include','pango-1.0'),'-I'+join(p,'include','glib-2.0'),
     '-I'+join(p,'lib','glib-2.0','include'),'-I'+join(p,'include','harfbuzz'),
-    '-I'+join(p,'include','cairo'),'-L'+join(p,'lib'),
-    '-lpangocairo-1.0','-lpango-1.0','-lgobject-2.0','-lglib-2.0'];
+    '-I'+join(p,'include','cairo'),'-I'+join(p,'include','freetype2'),'-I'+join(p,'include'),'-L'+join(p,'lib'),
+    '-lpangocairo-1.0','-lpangoft2-1.0','-lfontconfig','-lpango-1.0','-lgobject-2.0','-lglib-2.0'];
 } else throw Error('Install the Pango development package and pkg-config before building the optional checker.');
 try {
   const cc=spawnSync(process.env.CC||'cc',['-std=c11','-O2','-Wall','-Wextra','-Werror',join(root,'native','measure.c'),'-o',tmp,...flags],{stdio:'inherit'});

@@ -34,9 +34,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - run: sudo apt-get update && sudo apt-get install -y libpango1.0-dev pkg-config fonts-noto-core
+      - run: sudo apt-get update && sudo apt-get install -y libpango1.0-dev pkg-config fonts-noto-core ffmpeg
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build:shape
       - run: npm run test:shape
         env:
           MCK_TEST_FONT: Noto Sans Malayalam
+      - run: node --test tests/render.integration.mjs

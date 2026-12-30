@@ -142,8 +142,8 @@ node dist/cli.js shape examples/sample-fixed.srt --profile 720x1280 --font "Noto
 
 By default the preflight measures bold, matching the generated ASS style.
 Select `--weight normal` for regular-weight subtitles.
-Use the exact locally installed font family (for example, `Malayalam Sangam MN`
-on macOS). The optional native checker needs Pango 1.44+ and currently targets
+Choose a bundled family or an exact locally installed font family (for example,
+`Malayalam Sangam MN` on macOS). The optional native checker needs Pango 1.44+ and Fontconfig, and currently targets
 macOS/Linux; ordinary CLI/library commands retain zero runtime dependencies.
 It does not install software or modify subtitles. Output is a horizontal
 preflight, not a final ASS/video render: font weight, kerning, final margins,
@@ -157,6 +157,56 @@ A Malayalam-only synthetic comparison of 12 simple ക clusters and 12
 സ്ത്രീ conjunct clusters measured 326 px and 937 px respectively;
 only the simple-cluster line fitted the same width.
 See [upstream acknowledgments](THIRD-PARTY.md) for licenses and attribution.
+
+## Five typography presets, four bundled fonts
+
+Choose genuine existing Malayalam typefaces, all distributed unchanged with
+their original [OFL licenses and source hashes](fonts/README.md). The
+bundled fonts are used by the Pango preflight without system installation.
+No glyphs are synthesised by the kit.
+
+![Five actual Pango font previews](docs/images/typography-reference.png)
+
+The reference sheet shows shaped glyphs, font size, weight and foreground
+colour; it is not an ASS-video burn-in proof.
+
+| Style | Font | Design |
+|---|---|---|
+| `classic` | Noto Sans Malayalam | Bold, neutral captions (default) |
+| `cinema` | Noto Serif Malayalam | Regular, warm-white storytelling |
+| `modern` | Anek Malayalam | Bolder, slightly larger creator style |
+| `editorial` | Manjari | Regular Malayalam lettering |
+| `high-contrast` | Noto Sans Malayalam | Larger bold text and stronger outline |
+
+```bash
+mck styles
+mck fonts-dir
+mck compare captions.srt --profile 720x1280
+mck shape captions.srt --typography cinema --profile 720x1280 --reflow
+mck ass captions.srt captions.ass --typography cinema --profile 720x1280 --fit
+```
+
+- `compare` checks all five presets against the same planned reflow.
+- `--verify-fit` refuses ASS output if the exact planned lines exceed the
+  measured horizontal width or contain missing/substituted glyphs.
+- `--fit` optionally tries up to six font sizes, never below 75% of the
+  requested size. It preserves source cue timing and words, rejects excess
+  line counts, and fails without creating an output if none fits.
+- `--font`, `--weight`, `--font-size` and the frame profile remain
+  explicit overrides. No letter spacing is inserted inside conjuncts.
+
+On the bundled Malayalam sample, Manjari fit at 32 px; cinema initially
+overflowed and the measured fit selected 29 px on macOS. Final display
+still depends on the actual player/libass build. To render in a verified
+FFmpeg build with its `subtitles`/libass filter, from the repository
+directory with the source and generated ASS files present:
+
+```bash
+ffmpeg -i input.mp4 -vf "subtitles=captions.ass:fontsdir=fonts" -c:a copy output.mp4
+```
+
+The package is not a video encoder and does not download/install FFmpeg.
+Check that the required filter is available on your machine.
 
 ## Vertical ASS
 

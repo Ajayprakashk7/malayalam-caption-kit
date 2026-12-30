@@ -4,18 +4,38 @@
  * Protocol: UTF-8 newline-delimited lines on stdin; numeric TSV on stdout.
  */
 #include <pango/pangocairo.h>
+#include <pango/pangofc-fontmap.h>
+#include <fontconfig/fontconfig.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
 
 int main(int argc, char **argv) {
-    if (argc != 4 || !argv[1][0] || (strcmp(argv[3], "normal") && strcmp(argv[3], "bold"))) return 2;
+    if (argc != 5 || !argv[1][0] || (strcmp(argv[3], "normal") && strcmp(argv[3], "bold"))) return 2;
     char *end = NULL;
     errno = 0;
     long size = strtol(argv[2], &end, 10);
     if (errno || *end || size < 1 || size > 8192) return 2;
-    PangoFontMap *map = pango_cairo_font_map_get_default();
+    /* For bundled families, a private Fontconfig map uses only the
+       packaged fonts, never changing the user's global fonts. */
+    PangoFontMap *map = NULL;
+    FcConfig *config = NULL;
+    if (argv[4][0]) {
+        config = FcConfigCreate();
+        if (!config || !FcConfigAppFontAddDir(config, (const FcChar8 *)argv[4]) ||
+            !FcConfigBuildFonts(config)) { if(config) FcConfigDestroy(config); return 2; }
+        map = pango_cairo_font_map_new_for_font_type(CAIRO_FONT_TYPE_FT);
+        if (!map || !PANGO_IS_FC_FONT_MAP(map)) {
+            if(map) g_object_unref(map);
+            FcConfigDestroy(config); return 2;
+        }
+        pango_fc_font_map_set_config(PANGO_FC_FONT_MAP(map),config);
+        FcConfigDestroy(config);
+    } else {
+        map = pango_cairo_font_map_get_default();
+        g_object_ref(map);
+    }
     PangoContext *context = pango_font_map_create_context(map);
     pango_context_set_language(context, pango_language_from_string("ml"));
     PangoFontDescription *desc = pango_font_description_new();
@@ -58,5 +78,6 @@ int main(int argc, char **argv) {
     pango_font_description_free(desc);
     g_object_unref(layout);
     g_object_unref(context);
+    g_object_unref(map);
     return result;
 }

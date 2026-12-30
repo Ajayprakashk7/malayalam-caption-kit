@@ -46,7 +46,9 @@
     "CHANGELOG.md",
     "native/measure.c",
     "scripts/build-shape.mjs",
-    "THIRD-PARTY.md"
+    "THIRD-PARTY.md",
+    "fonts",
+    "docs/images/typography-reference.png"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

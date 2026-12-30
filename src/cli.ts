@@ -6,6 +6,8 @@ import {checkDocument,formatReport} from "./qc.js";
 import {fixDocument} from "./fix.js";
 import {generateAss,VERTICAL_1080,VERTICAL_720} from "./assgen.js";
 import {BROADCAST_PROFILE,REEL_PROFILE,type Profile,type SubtitleFormat} from "./types.js";
+import {typographyNames,typographyStyle,typographyProfile,bundledFontsDirectory,type TypographyName} from "./typography.js";
+import {breakLines} from "./reflow.js";
 import {checkShapedWidth} from "./shape.js";
 import {MAX_DOCUMENT_BYTES,assertProfileValue} from "./limits.js";
 const VERSION="2.0.1";
@@ -14,9 +16,13 @@ Usage:
   mck check <input.srt|.vtt|.ass> [--format text|json|markdown] [profile flags]
   mck fix <in> <new-out> [profile flags] [--allow-lossy]
   mck convert <in> <new-out.srt|.vtt|.ass> [--allow-lossy]
+  mck styles                                 # list typography presets
+  mck compare <input.srt|.vtt> [--profile 720x1280|1080x1920] [--format text|json]
+  mck fonts-dir                              # bundled OFL fonts for renderers
   mck ass <in> <new-out.ass> [--profile 1080x1920|720x1280] [--karaoke] [--font NAME]
+                             [--typography STYLE] [--weight normal|bold] [--verify-fit|--fit]
                              [--font-size N] [--margin-x N] [--margin-bottom N] [--allow-lossy]
-  mck shape <input.srt|.vtt> --font NAME [--profile 1080x1920|720x1280]
+  mck shape <input.srt|.vtt> [--typography STYLE] [--font NAME] [--reflow] [--profile 1080x1920|720x1280]
                              [--font-size N] [--margin-x N] [--weight normal|bold] [--format text|json]
   mck stats <file> [profile flags]
   mck --version
@@ -27,12 +33,13 @@ convert requires an output extension). Exit 0 success, 1 QC errors, 2 invalid in
 `;
 const profileFlags=["profile","max-line","max-lines","max-cps","min-gap","min-duration"];
 const verticalFlags=["font-size","margin-x","margin-bottom"];
-const values=new Set([...profileFlags,...verticalFlags,"format","font","weight"]);
+const values=new Set([...profileFlags,...verticalFlags,"format","font","weight","typography"]);
 const flagSets:Record<string,Set<string>>={
   check:new Set([...profileFlags,"format"]),stats:new Set(profileFlags),
-  shape:new Set(["profile","font","font-size","margin-x","weight","format"]),
+  shape:new Set([...profileFlags,"font","font-size","margin-x","weight","format","typography","reflow"]),
+  compare:new Set([...profileFlags,"font-size","margin-x","format"]),
   fix:new Set([...profileFlags,"allow-lossy","no-split","no-merge"]),
-  convert:new Set(["allow-lossy"]),ass:new Set([...profileFlags,...verticalFlags,"karaoke","font","allow-lossy"])
+  convert:new Set(["allow-lossy"]),ass:new Set([...profileFlags,...verticalFlags,"karaoke","font","weight","typography","verify-fit","fit","allow-lossy"])
 };
 function parseArgs(command:string,args:string[]){
   const options=new Map<string,string|boolean>();const files:string[]=[];
@@ -48,7 +55,7 @@ function parseArgs(command:string,args:string[]){
       }else options.set(f,true);
     }else files.push(a);
   }
-  const required=command==="check"||command==="stats"||command==="shape"?1:2;
+  const required=command==="check"||command==="stats"||command==="shape"||command==="compare"?1:2;
   if(files.length!==required)throw new Error("Wrong number of input/output arguments");
   return {files,options};
 }
@@ -68,7 +75,7 @@ function profileFrom(opts:Map<string,string|boolean>,vertical=false):Profile{
     minCueMs:num("min-duration",base.minCueMs,1,base.maxCueMs)};
 }
 function verticalProfileFrom(options:Map<string,string|boolean>){
-  const base=options.get("profile")==="720x1280"?VERTICAL_720:VERTICAL_1080;
+  const base=typographyProfile(String(options.get("typography")??"classic"),options.get("profile")==="720x1280"?VERTICAL_720:VERTICAL_1080);
   function pixel(name:string,fallback:number,min:number,max:number){
     const raw=options.get(name);if(raw===undefined)return fallback;
     if(typeof raw!=="string"||!/^\d+$/u.test(raw))throw new Error("Invalid --"+name);
@@ -110,20 +117,42 @@ function main(argv:string[]):number{
   const [command,...args]=argv;
   if(command===undefined||command==="--help"||command==="-h"||command==="help"){console.log(HELP);return 0;}
   if(command==="--version"){if(args.length)throw new Error("Unexpected arguments");console.log(VERSION);return 0;}
+  if(command==="styles"||command==="fonts-dir"){
+    if(args.length)throw new Error("Unexpected arguments");
+    if(command==="fonts-dir") console.log(bundledFontsDirectory());
+    else for(const name of typographyNames()){const s=typographyStyle(name);console.log(`${name}: ${s.font} — ${s.weight}`);}
+    return 0;
+  }
   if(!flagSets[command])throw new Error("Unknown command: "+command);
   const {files,options}=parseArgs(command,args);
   const lossy=options.has("allow-lossy");
   const doc=parseSubtitles(readInput(files[0]),files[0],lossy);
+  if(command==="compare"){
+    const p=profileFrom(options,true);
+    const measured={...doc,cues:doc.cues.map(c=>({...c,text:breakLines(c.text,p).join("\n")}))};
+    const results=typographyNames().map(name=>{
+      const style=typographyStyle(name);
+      const opts=new Map(options);opts.set("typography",name);
+      const report=checkShapedWidth(measured,verticalProfileFrom(opts),style.font,style.weight);
+      return {typography:name,...report};
+    });
+    const fmt=options.get("format")??"text";
+    if(fmt==="json")console.log(JSON.stringify(results,null,2));
+    else if(fmt==="text")for(const r of results)console.log(`${r.typography}: ${r.font} ${r.weight} ${r.fontSizePx}px — ${r.overflow} overflow, ${r.missingGlyphs} missing-glyph, ${r.fallbackLines} fallback lines`);
+    else throw new Error("Compare report format must be text or json");
+    return results.some(r=>!r.overflow&&!r.missingGlyphs&&!r.fallbackLines)?0:1;
+  }
   if(command==="shape"){
-    if(!options.has("font")) throw new Error("Shape check requires --font NAME");
-    profileFrom(options,true);
-    const weight=options.get("weight")??"bold";
+    const p=profileFrom(options,true);
+    const style=typographyStyle(String(options.get("typography")??"classic"));
+    const weight=options.get("weight")??style.weight;
     if(weight!=="normal"&&weight!=="bold")throw new Error("Invalid --weight");
-    const report=checkShapedWidth(doc,verticalProfileFrom(options),String(options.get("font")),weight);
+    const measured=options.has("reflow")?{...doc,cues:doc.cues.map(c=>({...c,text:breakLines(c.text,p).join("\n")}))}:doc;
+    const report=checkShapedWidth(measured,verticalProfileFrom(options),String(options.get("font")??style.font),weight);
     const fmt=options.get("format")??"text";
     if(fmt==="json") console.log(JSON.stringify(report,null,2));
     else if(fmt==="text"){
-      console.log(`Pango font preflight: ${report.font} ${report.weight}, ${report.fontSizePx}px; usable width ${report.usableWidthPx}px`);
+      console.log(`Pango font preflight: ${report.font} ${report.weight} (${report.fontSource}), ${report.fontSizePx}px; usable width ${report.usableWidthPx}px`);
       for(const l of report.lines) if(!l.fits) console.log(`Cue ${l.cue}, line ${l.line}: ${l.widthPx}px / ${report.usableWidthPx}px${l.fallback?" (font fallback)":""}${l.unknownGlyphs?" (missing glyphs: "+l.unknownGlyphs+")":""}`);
       console.log(`${report.lines.length} lines · ${report.overflow} overflow · ${report.missingGlyphs} missing-glyph lines · ${report.fallbackLines} fallback lines`);
       console.log("Horizontal shaping preflight only; check the final ASS/video in its actual renderer.");
@@ -156,7 +185,29 @@ function main(argv:string[]):number{
   if(files[1]!=="-"&&formatOf(files[1])!=="ass")throw new Error("ASS output requires .ass extension");
   const p=profileFrom(options,true);
   if(checkDocument(doc,p).summary.error)throw new Error("Caption QC errors need correction before vertical export");
-  writeOutput(files[1],generateAss(doc,{profile:verticalProfileFrom(options),
+  const typography=String(options.get("typography")??"classic") as TypographyName;
+  const weight=options.get("weight");
+  if(weight!==undefined&&weight!=="normal"&&weight!=="bold")throw new Error("Invalid --weight");
+  let vertical=verticalProfileFrom(options);
+  if(options.has("verify-fit")&&options.has("fit"))throw new Error("Choose --verify-fit or --fit, not both");
+  if(options.has("verify-fit")||options.has("fit")){
+    const style=typographyStyle(typography);
+    const measured={...doc,cues:doc.cues.map(c=>({...c,text:breakLines(c.text,p).join("\n")}))};
+    if(measured.cues.some(c=>c.text.split("\n").length>p.maxLines))throw new Error("Caption exceeds line limit after reflow; edit the cue against the source audio");
+    const initial=vertical.fontSize;
+    // At most six samples; never shrink below 75% of requested font size.
+    const candidates=options.has("fit")?[...new Set([1,.95,.9,.85,.8,.75].map(s=>Math.ceil(initial*s)))]:[initial];
+    let found=false;
+    for(const size of candidates){
+      const candidate={...vertical,fontSize:size};
+      const report=checkShapedWidth(measured,candidate,String(options.get("font")??style.font),weight??style.weight);
+      if(report.missingGlyphs||report.fallbackLines)throw new Error("Font preflight found missing/substituted glyphs; choose a different font");
+      if(!report.overflow){vertical=candidate;found=true;break;}
+    }
+    if(!found)throw new Error("Font preflight: captions exceed horizontal width; choose another preset or edit line breaks");
+    console.error(`Pango fit: ${initial}px → ${vertical.fontSize}px; no measured overflow. Verify final video in its renderer.`);
+  }
+  writeOutput(files[1],generateAss(doc,{profile:vertical,resolvedProfile:true,typography,weight,
     karaoke:options.has("karaoke"),font:options.get("font") as string|undefined,reflowProfile:p,allowLossy:lossy}));
   return 0;
 }

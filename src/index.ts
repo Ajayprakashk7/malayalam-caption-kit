@@ -7,3 +7,4 @@ export * from "./qc.js";
 export * from "./fix.js";
 export * from "./assgen.js";
 export * from "./shape.js";
+export * from "./typography.js";

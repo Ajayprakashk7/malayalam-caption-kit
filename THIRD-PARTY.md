@@ -14,5 +14,7 @@ and remains under its own license. The small adapter in
 - Unicode UAX #29 and the host JavaScript runtime's Intl.Segmenter
   continue to provide grapheme segmentation.
 
-Fonts are user-installed and retain their own licenses. The project
-does not redistribute fonts, Pango binaries, or content from competitors.
+The project bundles unmodified **SIL OFL 1.1** Malayalam fonts with full
+license notices and upstream blob identities in [fonts/README.md](fonts/README.md).
+These fonts retain their original authorship. Pango and Fontconfig binaries
+are not bundled. No Subtitle Edit source was copied.

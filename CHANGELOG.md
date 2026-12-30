@@ -29,3 +29,4 @@ Initial Malayalam subtitle QC, reflow and vertical ASS prototype. No registry pu
 - Original native adapter with licensed upstream attribution and real
   integration tests; the core remains zero runtime dependencies.
 - Corrected documentation about conservative fix mode.
+- Five typography presets, four unchanged licensed Malayalam font families, comparison and bounded optional fit gate.

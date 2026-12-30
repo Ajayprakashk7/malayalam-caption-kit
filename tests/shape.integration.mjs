@@ -5,6 +5,7 @@ import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {parseSubtitles} from '../dist/index.js';
 const cli=fileURLToPath(new URL('../dist/cli.js',import.meta.url));
 const font=process.env.MCK_TEST_FONT??'Noto Sans Malayalam';
 const dir=mkdtempSync(join(tmpdir(),'mck-shape-'));
@@ -70,4 +71,30 @@ test('unknown glyph or fallback is flagged',()=>{
 test('markup and invalid profile fail rather than mismeasure',()=>{
   assert.equal(run(cue('<i>മലയാളം</i>')).status,2);
   assert.equal(run(cue('മലയാളം'),['--font-size','0']).status,2);
+});
+test('all bundled typography presets measure Malayalam without global installation',()=>{
+  writeFileSync(source,cue('കേരളത്തിന്റെ കഥകൾ\nകാലം മറന്നിട്ടില്ല.'));
+  const r=spawnSync(process.execPath,[cli,'compare',source,'--profile','720x1280','--format','json'],{encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr);
+  const j=JSON.parse(r.stdout);
+  assert.equal(j.length,5);
+  assert.ok(j.every(x=>x.fontSource==='bundled'&&!x.missingGlyphs&&!x.fallbackLines));
+  assert.ok(j.every(x=>x.lines.every(l=>l.fits)));
+});
+test('fit gates protect outputs and adaptive sizing preserves timing',()=>{
+  const sample=fileURLToPath(new URL('../examples/sample-fixed.srt',import.meta.url));
+  const out=join(dir,'verified.ass'), fitted=join(dir,'fitted.ass');
+  const args=[cli,'ass',sample];
+  const reject=spawnSync(process.execPath,[...args,out,'--profile','720x1280','--typography','high-contrast','--verify-fit'],{encoding:'utf8'});
+  assert.equal(reject.status,2,reject.stderr);
+  assert.throws(()=>readFileSync(out));
+  const ok=spawnSync(process.execPath,[...args,fitted,'--profile','720x1280','--typography','cinema','--fit'],{encoding:'utf8'});
+  assert.equal(ok.status,0,ok.stderr);
+  assert.match(ok.stderr,/Pango fit:/);
+  const ass=readFileSync(fitted,'utf8');
+  assert.match(ass,/Style: Default,Noto Serif Malayalam,\d+,/);
+  const original=parseSubtitles(readFileSync(sample,'utf8'),sample);
+  const output=parseSubtitles(ass,fitted);
+  assert.deepEqual(output.cues.map(c=>[c.startMs,c.endMs]),original.cues.map(c=>[c.startMs,c.endMs]));
+  assert.deepEqual(output.cues.map(c=>c.text.replace(/\s+/g,' ')),original.cues.map(c=>c.text.replace(/\s+/g,' ')));
 });
