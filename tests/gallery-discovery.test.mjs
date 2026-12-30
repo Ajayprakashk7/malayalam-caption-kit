@@ -9,9 +9,13 @@ test('Gallery entry renders discovery controls, explicit native/browser counts a
   assert.match(html,/id="browser-color-count">–<\/b> browser-only color/);
   assert.match(html,/id="quick-search"[^>]*role="search"/);
   assert.match(html,/id="quick-query"[^>]*type="search"/);
-  assert.ok(html.indexOf('id="quick-search"')<html.indexOf('class="masthead-sample"'));
+  assert.ok(html.indexOf('id="quick-search"')<html.indexOf('class="masthead-sample discovery-sample"'));
   assert.match(html,/data-kind="font" aria-pressed="true"/);
-  assert.match(html,/id="hero-titles"/);
+  assert.match(html,/id="hero-titles"[^>]*data-task="title"/);
+  assert.match(html,/id="hero-fonts"[^>]*data-task="font"/);
+  assert.match(html,/id="hero-captions"[^>]*data-task="caption"/);
+  assert.match(html,/id="font-facets"[^>]*aria-label="Filter typefaces by use"/);
+  assert.match(html,/id="related-count"/);
   const catalog=loadCatalog();
   const fonts=await(await fetch(origin+'/api/find?kind=font')).json();
   assert.equal(fonts.length,catalog.fonts.length);

@@ -76,3 +76,129 @@ button,.outline{border:1px solid var(--line);border-radius:23px;background:trans
 .creator-feedback-note{font-size:13px;line-height:1.55;color:var(--muted);max-width:42rem;margin:12px 0 0}.creator-feedback-note a{color:var(--ink);font-weight:650;text-decoration:underline;text-underline-offset:3px}.creator-feedback-note a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
 .feedback-diagnostics{width:100%;border-top:1px solid var(--line);padding-top:14px;max-width:60rem}.feedback-diagnostics summary{font-weight:650;color:var(--ink);cursor:pointer;font-size:14px}.feedback-diagnostics summary span{font-weight:400;color:var(--muted);margin-left:8px;font-size:12px}.feedback-diagnostics p{line-height:1.55;max-width:48rem}.feedback-diagnostics label{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}.feedback-diagnostics input{accent-color:var(--ink);width:18px;height:18px}.feedback-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.feedback-actions a{font-weight:600;text-decoration:underline}.feedback-actions button:disabled{opacity:.55}
+
+/* Collection discovery — an editorial type library, not a marketing landing.
+   Fontshare: discovery controls before specimens; Typotheque: type as the proof;
+   SMC: script-specific roles and direct source files. Original layout/letterforms. */
+.discovery-intro{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);gap:0 36px;margin:25px 0 22px;min-height:0;align-items:stretch}
+.discovery-intro .masthead-copy{padding:9px 0 16px;justify-content:flex-start}
+.collection-kicker{font-size:11px!important;letter-spacing:.12em;text-transform:uppercase;font-weight:750;color:var(--muted);margin:0 0 8px}
+.discovery-intro h1{font:500 clamp(43px,5.2vw,75px)/1.02 Georgia,serif;letter-spacing:-.06em;margin:0 0 8px}
+.discovery-intro .masthead-copy>p:not(.collection-kicker){font-size:16px;max-width:560px;margin:0;line-height:1.4}
+.discovery-intro .quick-search{display:block;margin-top:15px;padding:0;border:0;max-width:620px}
+.discovery-intro .quick-search label{font-size:12px;font-weight:650;margin:0 0 5px}
+.discovery-intro .quick-search>div{display:flex;gap:7px}
+.discovery-intro .quick-search input{min-width:0;flex:1;min-height:44px;border:1px solid var(--line);border-radius:3px}
+.discovery-intro .quick-search button{border-radius:3px;min-height:44px;padding:9px 20px}
+.discovery-intro .inventory{margin-top:12px;font-size:12px;row-gap:5px}
+.discovery-intro .inventory b{font-weight:700}
+.discovery-intro .discovery-sample{border-radius:0;padding:14px 20px;min-height:0;background:var(--poster);align-self:stretch;position:relative}
+.discovery-intro .poster-top,.discovery-intro .poster-bottom{padding:8px 0;align-items:center;font-size:11px}
+.discovery-intro .poster-top span:first-child{font-size:14px}
+.discovery-intro .poster-bottom #featured-family{font:650 12px system-ui,sans-serif}
+.discovery-intro .poster-word{min-height:108px;font-size:clamp(32px,4.2vw,66px);line-height:1.3;padding:8px 0;animation:none;white-space:normal;overflow-wrap:anywhere}
+.discovery-intro .poster-controls button{min-height:44px;min-width:44px;width:44px}
+.discovery-paths{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:18px}
+.discovery-paths .discovery-path{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border:0;border-radius:0;text-align:left;padding:14px 16px 14px 0;gap:3px;background:transparent;min-height:82px}
+.discovery-paths .discovery-path+.discovery-path{border-left:1px solid var(--line);padding-left:20px}
+.discovery-paths .discovery-path:hover{background:var(--surface);transform:none}
+.discovery-paths .discovery-path:focus-visible{outline-offset:-3px}
+.discovery-path .path-no{font:650 10px/1.4 system-ui,sans-serif;letter-spacing:.1em;color:var(--muted)}
+.discovery-path strong{font-size:20px;font-weight:650;letter-spacing:-.04em;line-height:1.2}
+.discovery-path span:last-child{font-size:12px;color:var(--muted);font-weight:500;display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+.discovery-path span:last-child b:last-child{font-size:16px;color:var(--ink);margin-left:4px}
+.discovery-library .section-head{margin:0 0 11px;align-items:center}
+.discovery-library .section-head h2{font:500 30px/1.1 Georgia,serif;letter-spacing:-.035em}
+.discovery-library .section-head p{margin:4px 0 0}
+.discovery-library .discovery-controls{grid-template-columns:minmax(220px,.72fr) minmax(300px,1.28fr);align-items:center;gap:10px 24px;padding:11px 0 10px;margin-bottom:12px}
+.discovery-controls #query{border-radius:3px;min-height:44px;padding:9px 12px}
+.discovery-controls #tabs{justify-content:flex-end;gap:4px}
+.discovery-controls #tabs button{min-height:44px;border-radius:0;border:0;border-bottom:2px solid transparent;padding:6px 16px;background:transparent}
+.discovery-controls #tabs button[aria-pressed=true]{border-bottom-color:var(--ink);background:var(--surface)}
+.discovery-controls .font-facets{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;border-bottom:1px solid var(--line);padding:0 0 9px}
+.discovery-controls .facet{min-height:38px;border-radius:0;border:0;border-bottom:2px solid transparent;padding:5px 1px;background:transparent;display:inline-flex;align-items:center;gap:5px;font-weight:550;color:var(--muted)}
+.discovery-controls .facet:hover{color:var(--ink);background:transparent;text-decoration:none}
+.discovery-controls .facet[aria-pressed=true]{border-bottom-color:var(--ink);color:var(--ink);background:transparent;font-weight:700}
+.facet-count{font-variant-numeric:tabular-nums;font-size:10px;font-weight:600}
+.discovery-controls .facet-external{margin-left:auto;color:var(--violet-dark);font-size:12px}
+.discovery-controls .specimen-controls{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(100px,220px);gap:5px 20px}
+.discovery-controls .specimen-controls textarea{font-size:16px;min-height:60px;border-radius:3px;padding:7px 10px}
+.discovery-controls .specimen-controls .hint{font-size:11px;line-height:1.5;color:var(--muted)}
+.discovery-library .cards{grid-template-columns:repeat(2,minmax(0,1fr));border-color:var(--line)}
+.discovery-library .cards[data-gallery-kind=title]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.discovery-library .card{border-color:var(--line);background:var(--white)}
+.discovery-library .card:hover{background:var(--surface)}
+.discovery-library .card-top{padding:18px 22px 6px;align-items:flex-start}
+.discovery-library .card-top h3{font-size:17px;line-height:1.35}
+.discovery-library .card-top .tag{font-size:10px;text-transform:none;text-align:right;max-width:45%;font-weight:650}
+.discovery-library .card[data-kind=font] .specimen{min-height:130px;justify-content:start;align-content:center;text-align:left;padding:18px 22px;font-size:calc(var(--specimen-size)*1.14);font-synthesis:none;overflow-wrap:anywhere}
+.discovery-library .card[data-kind=caption] .specimen{min-height:150px;align-content:end;background:#1d2927;color:white;border-radius:0;padding:24px 16px;font-synthesis:none}
+.discovery-library .card[data-kind=title] .specimen{min-height:54px;font-size:calc(var(--specimen-size)*.8);text-align:left;justify-content:start;padding:8px 22px}
+.discovery-library .card[data-kind=title] .title-thumb{margin-top:8px;border-radius:0}
+.discovery-library .card-body{padding:5px 22px 17px}
+.discovery-library .card-body .meta{font-size:11px;color:var(--muted)}
+.discovery-library .card-body p{margin:5px 0 6px;font-size:13px;line-height:1.4}
+.discovery-library .card-body .coverage-note{font-size:11px;color:var(--muted);margin:3px 0 9px}
+.discovery-library .actions{border-top:1px solid var(--line);padding-top:9px;gap:10px}
+.discovery-library .card-body .actions button{border-radius:3px;min-height:44px;padding:6px 12px}
+.discovery-library .card-body .actions a{min-height:44px;display:inline-flex;align-items:center;margin-right:0}
+.discovery-library .card-body .actions a[download]{margin-left:auto;color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.discovery-library .cards[data-layout=list]{grid-template-columns:1fr}
+.discovery-library .cards[data-layout=list] .card[data-kind=font]{grid-template-columns:minmax(150px,1fr) minmax(200px,2fr) minmax(190px,1.4fr)}
+.discovery-library .cards[data-layout=list] .card[data-kind=font] .specimen{min-height:110px}
+.gallery-more{display:grid;grid-template-columns:1fr 1.35fr;gap:20px;margin:32px 0 0;padding:20px 0 0;border-top:1px solid var(--line)}
+.gallery-more h3{font:500 28px/1.1 Georgia,serif;margin:4px 0 12px;letter-spacing:-.03em}
+.gallery-more p{font-size:13px;max-width:45ch;color:var(--muted)}
+.gallery-more>div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.gallery-more a{font-size:13px;font-weight:650;display:flex;align-items:center;border-bottom:1px solid var(--line);min-height:44px}
+@media(max-width:1100px){.discovery-intro{gap:0 20px}.discovery-controls #tabs button{padding:6px 10px}.discovery-library .cards[data-gallery-kind=title]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.discovery-intro{grid-template-columns:1fr;margin-top:17px;gap:0}.discovery-intro .masthead-copy{padding:4px 0 12px}.discovery-intro h1{font-size:45px}.discovery-intro .discovery-sample{padding:9px 14px;min-height:140px}.discovery-intro .poster-word{min-height:75px;font-size:45px}.discovery-intro .poster-top,.discovery-intro .poster-bottom{padding:4px 0}.discovery-intro .poster-controls button{min-height:44px}
+.discovery-paths{margin-top:12px;grid-template-columns:1fr;gap:0}
+.discovery-paths .discovery-path{min-height:58px;padding:9px 2px;display:grid;grid-template-columns:74px 1fr;gap:3px 6px}
+.discovery-paths .discovery-path+.discovery-path{border-left:0;border-top:1px solid var(--line);padding-left:2px}
+.discovery-path .path-no{grid-column:1;grid-row:1/3;align-self:center}
+.discovery-path strong{grid-column:2;font-size:17px}.discovery-path span:last-child{grid-column:2;font-size:11px}
+.discovery-library .discovery-controls{grid-template-columns:1fr;gap:8px}.discovery-controls #tabs{justify-content:space-between;grid-row:auto}.discovery-controls #tabs button{flex:1}
+.discovery-controls .font-facets{gap:2px 12px}.discovery-controls .facet{min-height:44px}.discovery-controls .facet-external{margin-left:0}
+.discovery-controls .specimen-controls{grid-template-columns:minmax(0,1fr) 100px;gap:5px 10px}
+.discovery-library .cards,.discovery-library .cards[data-gallery-kind=title]{grid-template-columns:1fr}
+.discovery-library .cards[data-layout=list] .card[data-kind=font]{display:flex}
+.discovery-library .cards[data-layout=list] .card[data-kind=font] .specimen{min-height:100px}
+.discovery-library .card-top,.discovery-library .card-body{padding-left:16px;padding-right:16px}
+.discovery-library .card[data-kind=font] .specimen{padding:14px 16px;min-height:112px}
+.gallery-more{grid-template-columns:1fr;gap:4px}}
+@media(max-width:360px){.discovery-intro .poster-word{font-size:38px}.discovery-intro h1{font-size:40px}.discovery-controls .specimen-controls{grid-template-columns:minmax(0,1fr) 80px}.discovery-controls #tabs button{padding:6px 5px;font-size:12px}.gallery-more>div:last-child{grid-template-columns:1fr}}
+/* Put action paths ahead of the secondary showcase on phones. Keep the catalog
+   JSON in the footer, not as a lone wrapped header item. */
+@media(max-width:760px){
+ header nav>a[href$="catalog"],header nav>a[href$="catalog.json"]{display:none}
+ .discovery-intro .masthead-copy{order:0}
+ .discovery-intro .discovery-paths{order:1;margin:4px 0 12px}
+ .discovery-intro .discovery-sample{order:2}
+ .discovery-intro .inventory{margin-top:8px}
+ .discovery-intro .discovery-sample .poster-word{min-height:55px}
+ .discovery-intro .poster-controls button{min-width:44px}
+ .discovery-paths .discovery-path{min-height:54px}
+ .discovery-library .card-body .actions{max-width:100%;min-width:0}
+ .discovery-library .card-body .actions a{max-width:100%;overflow-wrap:anywhere}
+}
+@media(min-width:761px){
+ .discovery-intro .masthead-copy{padding-bottom:8px}
+ .discovery-intro h1{font-size:clamp(42px,4.8vw,69px)}
+ .discovery-intro .discovery-sample{padding:10px 20px}
+ .discovery-intro .inventory{margin-top:8px}
+ .discovery-intro .quick-search{margin-top:10px}
+ .discovery-paths{margin-top:12px}
+ .discovery-paths .discovery-path{min-height:66px;padding-top:10px;padding-bottom:10px}
+ .discovery-library .discovery-controls{gap:7px 24px;padding-top:8px;padding-bottom:7px}
+ .discovery-controls .specimen-controls textarea{min-height:64px;height:64px}
+}
+@media(max-width:420px){
+ header{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ header .brand{width:auto;min-width:0;gap:8px}
+ header .brand>div{min-width:0}
+ header .brand strong{font-size:13px;overflow-wrap:anywhere}
+ header nav{min-width:0;gap:3px 9px}
+ header .header-tools{min-width:0}
+ header .header-tools button{padding:6px 9px;font-size:11px}
+}
