@@ -77,7 +77,7 @@ The actual config syntax, user approval and availability depend on the host vers
 
 - **Local clients:** stdio, same catalog and engine, client-specific configuration. [Gemini CLI MCP docs](https://geminicli.com/docs/tools/mcp-server/).
 - **ChatGPT:** [plugin connection guidance](https://developers.openai.com/plugins/deploy/connect-chatgpt); private Secure MCP Tunnel or authenticated, stable HTTPS Streamable HTTP for public submission; subject to account/workspace policies.
-- **Muse/JARVIS:** [official connector guidelines](https://platform.muse.ai/docs); needs supported external endpoint, test plan, auth/permissions and review. No claim of installation or approval.
+- **Muse:** [official connector guidelines](https://platform.muse.ai/docs); needs supported external endpoint, test plan, auth/permissions and review. No claim of installation or approval.
 - **Other MCP clients:** use standard protocol tools, resources, versioning and capability negotiation; test transferable image/text/embedded resource content in each real host.
 - **Public site:** GitHub Pages is intentionally static, not an MCP endpoint. It does not expose the host Mac or native processing.
 
