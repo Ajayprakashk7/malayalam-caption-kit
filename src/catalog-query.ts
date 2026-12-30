@@ -1,8 +1,5 @@
 /** Structured discovery and bounded evidence for the existing versioned catalog. */
-import { createHash } from "node:crypto";
-import { lstatSync, readFileSync, realpathSync, readdirSync } from "node:fs";
-import { resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import {withVerifiedFontSet,type VerifiedFontSet} from "./font-integrity.js";
 import { loadCatalog, type Catalog, type CatalogKind, type FontRecord } from "./catalog.js";
 import { checkShapedWidth, type ShapeReport } from "./shape.js";
 import { VERTICAL_720, VERTICAL_1080 } from "./assgen.js";
@@ -86,7 +83,7 @@ export function normalizeCatalog(catalog: Catalog = loadCatalog()): CatalogEntry
     requireValue(!families.has(family), "duplicate family");
     requireValue(boundedString(f.license, 128) && (f.license_options === undefined || boundedString(f.license_options)), "invalid license declaration");
     requireValue(validUrl(f.source) && (f.author_source === undefined || validUrl(f.author_source)), "invalid upstream");
-    requireValue(validPath(f.license_file, "fonts/licenses/", ".txt"), "invalid license asset");
+    requireValue(validPath(f.license_file, "fonts/licenses/", ".txt") && typeof f.license_sha256 === "string" && /^[a-f0-9]{64}$/u.test(f.license_sha256), "invalid license asset");
     requireValue(boundedString(f.use) && Array.isArray(f.weights) && f.weights.length > 0 &&
       f.weights.every(isWeight) && new Set(f.weights).size === f.weights.length, "invalid use or weights");
     if(f.axes!==undefined){
@@ -182,42 +179,6 @@ export interface SpecimenComparison {
   results:SpecimenEvidence[];
 }
 
-const root = fileURLToPath(new URL("..", import.meta.url));
-function verifyBundledFile(path:string, expected?:string):string {
-  const candidate = resolve(root,path);
-  const prefix = realpathSync(root)+sep;
-  const actualPath = realpathSync(candidate);
-  if (!actualPath.startsWith(prefix) || actualPath !== candidate || !lstatSync(candidate).isFile()) throw Error("Unsafe asset");
-  // Fonts and licenses are fixed catalog assets, capped before reading.
-  if(lstatSync(candidate).size > 16*1024*1024) throw Error("Oversized asset");
-  const actual = createHash("sha256").update(readFileSync(candidate)).digest("hex");
-  if (expected !== undefined && actual !== expected) throw Error("Asset digest mismatch");
-  return actual;
-}
-
-/** Fontconfig scans the packaged directory, so reject any undeclared face
- * before measuring. The exact catalog digest of every face must agree. */
-function verifyFontSet(catalog:Catalog): boolean {
-  const expected=new Map(catalog.fonts.flatMap(f=>f.files.map(a=>[a.path,a.sha256] as const)));
-  try {
-    const fontsDir=resolve(root,"fonts");
-    if(realpathSync(fontsDir)!==fontsDir) return false;
-    const fonts=readdirSync(fontsDir,{withFileTypes:true});
-    for(const entry of fonts){
-      if(entry.name==="licenses"){
-        if(!entry.isDirectory()||entry.isSymbolicLink())return false;
-        for(const license of readdirSync(resolve(fontsDir,"licenses"),{withFileTypes:true})){
-          if(!license.isFile()||!validPath("fonts/licenses/"+license.name,"fonts/licenses/",".txt"))return false;
-        }
-      }else if(entry.name==="README.md"||entry.name==="SHA256SUMS.txt"||entry.name==="coverage-corpus.txt"){
-        if(!entry.isFile())return false;
-      }else if(!entry.isFile()||!expected.has("fonts/"+entry.name))return false;
-    }
-    for(const [path,digest] of expected)verifyBundledFile(path,digest);
-    return true;
-  } catch { return false; }
-}
-
 /** Compare submitted plain text at a uniform size/profile. No private text appears in the report.
  * Catalog hash validation is independent of the Pango metrics; unsupported/missing native helpers
  * yield unavailable, not a passing measurement. Does not infer coverage of untested glyphs.
@@ -238,19 +199,18 @@ export function compareSpecimen(text:string, options:SpecimenOptions = {}):Speci
   const docs:SubtitleDocument={format:"srt",cues:[{index:1,startMs:0,endMs:1000,text}]};
   const catalog=loadCatalog();
   const rows=queryTypography({...filter,kind:"font"},catalog);
-  const setIntegrity=verifyFontSet(catalog);
   if(rows.length>24) throw new Error("Too many candidate fonts; narrow your query");
-  const results=rows.map((row):SpecimenEvidence=>{
+  const measure=(assets?:VerifiedFontSet)=>rows.map((row):SpecimenEvidence=>{
     const weight=filter.weight??(row.weights.includes("normal")?"normal":row.weights[0]);
     const evidence:SpecimenEvidence={family:row.family,weight,assets:row.provenance.assets,
       licensePath:row.provenance.licensePath,licenseSha256:null,integrity:"failed",status:"unavailable",coverage:"unmeasured",horizontalFit:null,report:null,
       reason:"asset-integrity-failed"};
-    if(!setIntegrity)return evidence;
-    try {
-      for (const asset of evidence.assets) verifyBundledFile(asset.path,asset.sha256);
-      evidence.licenseSha256=verifyBundledFile(evidence.licensePath,row.provenance.declaredLicenseSha256??undefined);
-      evidence.integrity="verified";
-    } catch { return evidence; }
+    if(!assets)return evidence;
+    const license=assets.get(evidence.licensePath);
+    if(!license||license.sha256!==row.provenance.declaredLicenseSha256)return evidence;
+    if(evidence.assets.some(asset=>assets.get(asset.path)?.sha256!==asset.sha256))return evidence;
+    evidence.licenseSha256=license.sha256;
+    evidence.integrity="verified";
     try {
       const report=checkShapedWidth(docs,profile,row.family,weight);
       if(report.fontSource!=="bundled"){evidence.reason="bundled-font-unavailable";return evidence;}
@@ -260,6 +220,8 @@ export function compareSpecimen(text:string, options:SpecimenOptions = {}):Speci
     } catch { evidence.reason="native-measurement-unavailable"; }
     return evidence;
   });
+  let results:SpecimenEvidence[];
+  try{results=withVerifiedFontSet(measure);}catch{results=measure();}
   return {schema_version:1,method:"native-pango-horizontal-preflight",
     scope:"submitted specimen only; not font-wide coverage or visual quality certification",
     profile:profileName,fontSizePx:size,specimenLines:text.split("\n").filter(s=>s.trim()).length,results};

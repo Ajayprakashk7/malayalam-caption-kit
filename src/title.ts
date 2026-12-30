@@ -1,3 +1,4 @@
+import {withVerifiedFontSet} from "./font-integrity.js";
 import {spawnSync} from "node:child_process";
 import {mkdtempSync,readFileSync,rmSync,statSync} from "node:fs";
 import {fileURLToPath} from "node:url";
@@ -27,6 +28,7 @@ export function renderTitle(text:string,style:string,width=720,height=1280):{png
     lines.some(l=>!l.trim()||startsWithOrphanSign(l))||
     /[\x00-\x09\x0b-\x1f\x7f\u2028\u2029\u202a-\u202e\u2066-\u2069\uFFFD]|\p{Surrogate}/u.test(text))
     throw new Error("Use one to three short, valid Unicode title lines (maximum 80 graphemes)");
+  return withVerifiedFontSet(()=>{
   const temp=mkdtempSync(join(tmpdir(),"mck-title-"));
   const output=join(temp,"title.png");
   try{
@@ -42,4 +44,5 @@ export function renderTitle(text:string,style:string,width=720,height=1280):{png
       throw new Error("Title renderer did not produce the required RGBA PNG");
     return {png,fontSize:Number(r.stdout.trim()),style:style as TitleStyle};
   }finally{rmSync(temp,{recursive:true,force:true});}
+  });
 }

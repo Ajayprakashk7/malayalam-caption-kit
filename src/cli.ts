@@ -200,7 +200,7 @@ async function main(argv:string[]):Promise<number>{
     const fmt=options.get("format")??"text";
     if(fmt==="json") console.log(JSON.stringify(report,null,2));
     else if(fmt==="text"){
-      console.log(`Pango font preflight: ${report.font} ${report.weight} (${report.fontSource}), ${report.fontSizePx}px; usable width ${report.usableWidthPx}px`);
+      console.log(`Pango font preflight: ${report.font} ${report.weight} (${report.fontSource}; ${report.fontIntegrity}), ${report.fontSizePx}px; usable width ${report.usableWidthPx}px`);
       for(const l of report.lines) if(!l.fits) console.log(`Cue ${l.cue}, line ${l.line}: ${l.widthPx}px / ${report.usableWidthPx}px${l.fallback?" (font fallback)":""}${l.unknownGlyphs?" (missing glyphs: "+l.unknownGlyphs+")":""}`);
       console.log(`${report.lines.length} lines · ${report.overflow} overflow · ${report.missingGlyphs} missing-glyph lines · ${report.fallbackLines} fallback lines`);
       console.log("Horizontal shaping preflight only; check the final ASS/video in its actual renderer.");

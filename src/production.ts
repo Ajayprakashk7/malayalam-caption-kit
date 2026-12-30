@@ -7,9 +7,7 @@ import {generateAss,VERTICAL_720,VERTICAL_1080,type VerticalProfile} from "./ass
 import {typographyStyle,typographyProfile,type TypographyName} from "./typography.js";
 import {checkShapedWidth} from "./shape.js";
 import {REEL_PROFILE} from "./types.js";
-import {readFileSync} from "node:fs";
-import {fileURLToPath} from "node:url";
-import {join} from "node:path";
+import {withVerifiedFontSet} from "./font-integrity.js";
 import {createHash} from "node:crypto";
 export function frameProfile(value:string):VerticalProfile{
   if(value==="720x1280")return VERTICAL_720;
@@ -23,6 +21,7 @@ export function fitCaption(text:string,format:string,styleName:string,profile:Ve
   const style=typographyStyle(styleName),vertical=typographyProfile(styleName,profile);
   const measured={...doc,cues:doc.cues.map(c=>({...c,text:breakLines(c.text,REEL_PROFILE).join("\n")}))};
   if(measured.cues.some(c=>c.text.split("\n").length>REEL_PROFILE.maxLines))throw Error("A cue exceeds the line limit");
+  return withVerifiedFontSet(()=>{
   for(const size of [...new Set([1,.95,.9,.85,.8,.75].map(r=>Math.ceil(vertical.fontSize*r)))]){
     const p={...vertical,fontSize:size};
     const report=checkShapedWidth(measured,p,style.font,style.weight);
@@ -30,6 +29,7 @@ export function fitCaption(text:string,format:string,styleName:string,profile:Ve
     if(!report.overflow)return {ass:generateAss(doc,{profile:p,resolvedProfile:true,typography:styleName as TypographyName}),report,fontSize:size,requestedSize:vertical.fontSize};
   }
   throw Error("Captions do not fit this style; choose another style or shorten cues");
+  });
 }
 export function recommendTypography(text:string,kind:"title"|"caption",mood:string,profile:VerticalProfile,format="srt"){
   if(kind!=="title"&&kind!=="caption")throw Error("Select title or caption");
@@ -37,6 +37,7 @@ export function recommendTypography(text:string,kind:"title"|"caption",mood:stri
   const catalog=loadCatalog();
   const rows=kind==="title"?catalog.title_styles:catalog.caption_styles;
   const matches=new Set(searchCatalog(mood,kind,catalog).map(x=>"id" in x.record?x.record.id:""));
+  return withVerifiedFontSet(()=>{
   const results=rows.map(r=>{
     const moodMatch=mood.trim().length>0&&matches.has(r.id);
     try{
@@ -45,6 +46,7 @@ export function recommendTypography(text:string,kind:"title"|"caption",mood:stri
     }catch(e){return {style:r.id,font:r.font,weight:r.weight,viable:false,moodMatch,fontSize:0,reason:e instanceof Error?e.message:"Could not verify"};}
   });
   return {kind,profile:profile.name,method:"Actual local render/shape fit, then catalog keyword match; artistic judgment still required",results:results.sort((a,b)=>Number(b.viable)-Number(a.viable)||Number(b.moodMatch)-Number(a.moodMatch)||b.fontSize-a.fontSize)};
+  });
 }
 const sha=(data:Buffer)=>createHash("sha256").update(data).digest("hex");
 // Minimal deterministic uncompressed ZIP writer. Only allow fixed, safe
@@ -69,22 +71,24 @@ export function zipFiles(files:Map<string,Buffer>):Buffer{
 export function productionPack(titleText:string,captions:string,format:string,titleStyle:string,captionStyle:string,profile:VerticalProfile){
   const catalog=loadCatalog(),title=catalog.title_styles.find(s=>s.id===titleStyle),caption=catalog.caption_styles.find(s=>s.id===captionStyle);
   if(!title||!caption)throw Error("Unknown title or caption style");
+  return withVerifiedFontSet(assets=>{
   const image=renderTitle(titleText,titleStyle,profile.playResX,profile.playResY);
   const fitted=fitCaption(captions,format,captionStyle,profile);
   const files=new Map<string,Buffer>([["title.png",image.png],["captions.ass",Buffer.from(fitted.ass)]]);
-  const root=fileURLToPath(new URL("..",import.meta.url));
   for(const family of new Set([title.font,caption.font])){
     const f=catalog.fonts.find(x=>x.family===family);if(!f)throw Error("Font provenance missing");
     for(const asset of f.files){
       if(!/^fonts\/[A-Za-z0-9_-]+\.ttf$/u.test(asset.path))throw Error("Unsafe font asset path");
-      const data=readFileSync(join(root,asset.path));if(sha(data)!==asset.sha256)throw Error("Font asset hash mismatch");
-      files.set(asset.path,data);
+      const verified=assets.get(asset.path);if(!verified||verified.sha256!==asset.sha256)throw Error("Font asset hash mismatch");
+      files.set(asset.path,verified.bytes);
     }
     if(!/^fonts\/licenses\/[A-Za-z0-9_-]+\.txt$/u.test(f.license_file))throw Error("Unsafe license path");
-    files.set(f.license_file,readFileSync(join(root,f.license_file)));
+    const license=assets.get(f.license_file);if(!license||license.sha256!==f.license_sha256)throw Error("License asset hash mismatch");
+    files.set(f.license_file,license.bytes);
   }
   files.set("README.txt",Buffer.from("Malayalam Caption Kit production pack\nTitle: full-frame transparent PNG; overlay on video.\nCaptions: ASS; pass -vf subtitles=captions.ass:fontsdir=fonts in a libass-enabled FFmpeg build. Fonts and upstream licenses included.\nCheck in the final renderer; no publication or aesthetic certification.\n"));
   const manifest={schema_version:1,profile:profile.name,title:{style:title.id,font:title.font,fontSize:image.fontSize},caption:{style:caption.id,font:caption.font,fontSize:fitted.fontSize,requestedSize:fitted.requestedSize,horizontalPreflight:fitted.report},files:[...files].map(([path,data])=>({path,sha256:sha(data),bytes:data.length}))};
   files.set("manifest.json",Buffer.from(JSON.stringify(manifest,null,2)+"\n"));
   return {zip:zipFiles(files),manifest};
+  });
 }
