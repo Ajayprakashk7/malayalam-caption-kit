@@ -580,7 +580,7 @@
     {
       "name": "mck_inspect_glyphs",
       "title": "Inspect actual native glyph cluster fallback",
-      "description": "Diagnose unknown or substituted Pango shaping clusters in supplied plain SRT/WebVTT. Returns parsed-line UTF-8 byte/grapheme ranges, actual family, original fit and measured full-input alternatives. No text or codepoints by default; includeText=true reveals affected source spans. No file paths, source rewriting or final-render approval.",
+      "description": "Diagnose unknown or substituted Pango shaping clusters in supplied plain SRT/WebVTT. Returns parsed-line UTF-8 byte/grapheme ranges, actual family, original fit and measured full-input alternatives with zero missing/fallback/overflow counts, line totals, same-size/frame metrics and verified local font/license hashes plus declared source/rights. These receipts already establish horizontal coverage for this exact submitted input; no repeated font details or glyph measurement is needed unless the input, size, profile, weight or font changes. No text or codepoints by default; includeText=true reveals affected source spans. No user filesystem inputs, source rewriting or final-render approval.",
       "inputSchema": {
         "type": "object",
         "properties": {

@@ -58,6 +58,12 @@ try{
     const bilingual=await call('mck_render_title_lockup',{title:'കേരളം',translation:'KERALA',metadata:'CHAPTER 01'});assert.equal(bilingual.isError??false,false);const lockup=Buffer.from(bilingual.content.find(x=>x.type==='image').data,'base64');assert.equal(sha(lockup),bilingual.structuredContent.sha256);assert.equal(bilingual.structuredContent.roles.length,3);
     const glyphArgs={subtitles:"1\n00:00:00,000 --> 00:00:04,000\nA ഠ ൠ സ്ത്രീ",family:"Dyuthi",weight:"normal"};
     const glyph=await call("mck_inspect_glyphs",glyphArgs);assert.equal(glyph.isError??false,false);assert.ok(glyph.structuredContent.fallbackLines>0);assert.ok(!JSON.stringify(glyph).includes("ൠ"));assert.ok(!JSON.stringify(glyph).includes("sourceText"));
+    assert.ok(glyph.structuredContent.alternatives.length>0);
+    for(const a of glyph.structuredContent.alternatives){
+      assert.equal(a.measuredLines,1);assert.equal(a.passingLines,1);
+      assert.deepEqual([a.missingGlyphs,a.fallbackLines,a.overflow],[0,0,0]);
+      assert.equal(a.fontIntegrity,"verified-bundled");assert.ok(/^[a-f0-9]{64}$/.test(a.provenance.licenseSha256));
+    }
     const glyphBridge=spawnSync(process.execPath,[join(root,"server/mcp/invoke.mjs"),"call"],{input:JSON.stringify({tool:"mck_inspect_glyphs",arguments:glyphArgs}),cwd:root,encoding:"utf8",timeout:40000});
     assert.equal(glyphBridge.status,0,glyphBridge.stderr||glyphBridge.stdout);assert.deepEqual(JSON.parse(glyphBridge.stdout).result,glyph.structuredContent);
     const overlayArgs={captions:sample,format:"srt",captionStyle:"classic",profile:"720x1280",fps:"24",durationMs:4000,includeArchive:true};

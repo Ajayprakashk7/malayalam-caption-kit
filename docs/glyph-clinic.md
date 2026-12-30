@@ -51,7 +51,16 @@ Font selection, Pango versions and available glyphs can vary; the tool measures
 fresh each run. It returns up to three caption-preset alternatives whose catalog
 declares the requested nominal weight and whose **full input** passes the same
 width/family gate, not merely the affected span. The original is never silently
-changed and candidates may be empty.
+changed and candidates may be empty. Every alternative includes its measured/passing
+line counts (including repeated occurrences), zero missing/fallback/overflow counts,
+maximum width, available width, frame and font size, plus verified local bundled
+font and license SHA-256 values and catalog-declared license/upstream URLs. This
+uses the same already-performed measurement and integrity snapshot, not another
+renderer call. A separate font-details lookup or identical recheck is unnecessary
+to establish this bounded evidence; recheck if the source, family, weight, size
+or profile changes. Hashes verify local installed bytes against the catalog, not
+independent upstream authenticity or the exact selected glyph face. No source
+text, source identifiers or local absolute paths are added to alternative receipts.
 
 ## Source and boundaries
 

@@ -23,9 +23,18 @@ export interface GlyphClusterIssue {
   sourceText?:string; codepoints?:string[];
 }
 export interface GlyphClinicLine extends ShapedLine { issues:GlyphClusterIssue[] }
+export interface GlyphClinicAlternative {
+  font:string; weight:"normal"|"bold"; maxWidthPx:number;
+  engine:"pango"; scope:"full-input-same-profile-and-size";
+  measuredLines:number; passingLines:number; missingGlyphs:0; fallbackLines:0; overflow:0;
+  fontSizePx:number; usableWidthPx:number; frame:{width:number;height:number};
+  fontIntegrity:"verified-bundled";
+  provenance:{status:"catalog-declared-verified-local-assets";license:string;licenseOptions:string|null;
+    upstream:string;licenseSource:string|null;licenseSha256:string;assets:{path:string;sha256:string}[]};
+}
 export interface GlyphClinicReport extends ShapeReport {
   offsetScope:"parsed-line-utf8"; lines:GlyphClinicLine[];
-  alternatives:{font:string;weight:"normal"|"bold";maxWidthPx:number}[];
+  alternatives:GlyphClinicAlternative[];
 }
 interface ClusterInfo {startByte:number;endByte:number;unknownGlyphs:number;substituted:boolean;actualFamily:string|null}
 function checkShapedWidthInternal(doc:SubtitleDocument,profile:VerticalProfile,font:string,weight:"normal"|"bold",clinic:true,includeText:boolean):ShapeReport & {lines:GlyphClinicLine[]};
@@ -155,8 +164,9 @@ export function checkShapedWidth(doc:SubtitleDocument,profile:VerticalProfile,fo
 export function inspectGlyphs(doc:SubtitleDocument,profile:VerticalProfile,font:string,weight:"normal"|"bold"="bold",options:{includeText?:boolean}={}):GlyphClinicReport {
   if(!BUNDLED_FONTS.some(f=>f===font))throw new Error("Glyph Clinic requires an exact bundled font family");
   if(!doc||(doc.format!=="srt"&&doc.format!=="vtt")||!Array.isArray(doc.cues))throw new Error("Glyph Clinic requires plain SRT or unstyled VTT");
-  return withVerifiedFontSet(()=>{
+  return withVerifiedFontSet(assets=>{
     const report=checkShapedWidthInternal(doc,profile,font,weight,true,options.includeText===true);
+    assertProfileValue(profile.playResY,"playResY",1,8192);
     const alternatives:GlyphClinicReport["alternatives"]=[];
     if(report.missingGlyphs||report.fallbackLines||report.overflow){
       const seen=new Set<string>([font]);
@@ -164,10 +174,23 @@ export function inspectGlyphs(doc:SubtitleDocument,profile:VerticalProfile,font:
       for(const name of typographyNames()){
         const candidate=typographyStyle(name).font;
         if(seen.has(candidate))continue;seen.add(candidate);
-        if(!catalog.fonts.find(f=>f.family===candidate)?.weights.includes(weight))continue;
+        const record=catalog.fonts.find(f=>f.family===candidate);
+        if(!record?.weights.includes(weight))continue;
         const measured=checkShapedWidth(doc,profile,candidate,weight);
-        if(!measured.missingGlyphs&&!measured.fallbackLines&&!measured.overflow){
-          alternatives.push({font:candidate,weight,maxWidthPx:Math.max(...measured.lines.map(l=>l.widthPx))});
+        if(!measured.missingGlyphs&&!measured.fallbackLines&&!measured.overflow&&
+          measured.lines.length===report.lines.length&&measured.lines.every(l=>l.fits&&l.widthPx>0)){
+          if(measured.fontIntegrity!=="verified-bundled"||!record.license_sha256||
+             assets.get(record.license_file)?.sha256!==record.license_sha256||
+             record.files.some(f=>assets.get(f.path)?.sha256!==f.sha256))
+            throw Error("Alternative font or license integrity failed");
+          alternatives.push({font:candidate,weight,maxWidthPx:Math.max(...measured.lines.map(l=>l.widthPx)),
+            engine:"pango",scope:"full-input-same-profile-and-size",measuredLines:measured.lines.length,
+            passingLines:measured.lines.filter(l=>l.fits).length,missingGlyphs:0,fallbackLines:0,overflow:0,
+            fontSizePx:measured.fontSizePx,usableWidthPx:measured.usableWidthPx,
+            frame:{width:profile.playResX,height:profile.playResY},fontIntegrity:measured.fontIntegrity,
+            provenance:{status:"catalog-declared-verified-local-assets",license:record.license,
+              licenseOptions:record.license_options??null,upstream:record.source,licenseSource:record.license_source??null,
+              licenseSha256:record.license_sha256,assets:record.files.map(f=>({path:f.path,sha256:f.sha256}))}});
           if(alternatives.length===3)break;
         }
       }

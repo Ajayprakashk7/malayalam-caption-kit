@@ -12,7 +12,7 @@ Read the live tools/list schema or mcp/tool-contract.json before calls; don't in
 | mck_plan_typography | {"target":"native","role":"title","style":"heritage","profile":"720x1280"} | Versioned recipe, not measured |
 | mck_plan_typography | {"target":"browser-preview","role":"title","family":"Malini","axes":[{"tag":"wght","value":650}]} | Declared axis preview recipe |
 | mck_compare_fonts | {"text":"കേരളം ക്ഷേത്രം സ്ത്രീ","families":["Rachana","Noto Sans Malayalam"],"weight":"bold","fontSizePx":48,"profile":"720x1280"} | Actual Pango width/fallback/fit |
-| mck_inspect_glyphs | {"subtitles":"<supplied plain subtitles>","format":"srt","family":"Dyuthi","weight":"normal","profile":"720x1280"} | Actual native cluster byte/grapheme ranges and full-input alternatives; source text omitted by default |
+| mck_inspect_glyphs | {"subtitles":"<supplied plain subtitles>","format":"srt","family":"Dyuthi","weight":"normal","profile":"720x1280"} | Actual native cluster byte/grapheme ranges and self-contained measured full-input alternatives (line counts, same size/frame, zero failures and verified local font/license hashes); source text omitted by default |
 | mck_check_captions | {"subtitles":"1\n00:00:00,000 --> 00:00:04,000\nകേരളം","format":"srt"} | Text QC |
 | mck_recommend_typography | {"text":"കേരളം","kind":"title","mood":"history","profile":"720x1280"} | Actual viability + keyword match, not artistic ranking |
 | mck_render_title | {"text":"കേരളം","style":"heritage","profile":"720x1280"} | PNG/receipt |

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {inspectGlyphs,checkShapedWidth,parseSubtitles,VERTICAL_720,VERTICAL_1080,graphemes} from '../dist/index.js';
+import {inspectGlyphs,checkShapedWidth,parseSubtitles,VERTICAL_720,VERTICAL_1080,graphemes,loadCatalog} from '../dist/index.js';
 const cue=text=>`1\n00:00:00,000 --> 00:00:05,000\n${text}\n`;
 const doc=text=>parseSubtitles(cue(text),'sample.srt');
 const cli=fileURLToPath(new URL('../dist/cli.js',import.meta.url));
@@ -24,6 +24,21 @@ test('actual Dyuthi fallback identifies the exact rare Malayalam glyph and Pango
       const verified=checkShapedWidth(d,profile,a.font,a.weight);
       assert.ok(verified.lines.every(x=>x.fits));
       assert.equal(verified.lines[0].widthPx,a.maxWidthPx);
+      assert.equal(a.engine,'pango');
+      assert.equal(a.scope,'full-input-same-profile-and-size');
+      assert.equal(a.measuredLines,verified.lines.length);
+      assert.equal(a.passingLines,verified.lines.length);
+      assert.deepEqual([a.missingGlyphs,a.fallbackLines,a.overflow],[0,0,0]);
+      assert.equal(a.fontSizePx,profile.fontSize);
+      assert.equal(a.usableWidthPx,verified.usableWidthPx);
+      assert.deepEqual(a.frame,{width:profile.playResX,height:profile.playResY});
+      assert.equal(a.fontIntegrity,verified.fontIntegrity);
+      const catalog=loadCatalog().fonts.find(f=>f.family===a.font);
+      assert.equal(a.provenance.status,'catalog-declared-verified-local-assets');
+      assert.equal(a.provenance.license,catalog.license);
+      assert.equal(a.provenance.upstream,catalog.source);
+      assert.equal(a.provenance.licenseSha256,catalog.license_sha256);
+      assert.deepEqual(a.provenance.assets,catalog.files.map(({path,sha256})=>({path,sha256})));
     }
   }
 });
@@ -58,6 +73,8 @@ test('default report excludes text and codepoints, retains duplicate line cue po
   const report=inspectGlyphs(parseSubtitles(input,'sample.srt'),VERTICAL_720,'Dyuthi','normal');
   assert.deepEqual(report.lines.map(x=>x.cue),[1,2]);
   assert.deepEqual(report.lines[0].issues,report.lines[1].issues);
+  for(const a of report.alternatives){assert.equal(a.measuredLines,2);assert.equal(a.passingLines,2);}
+  assert.throws(()=>inspectGlyphs(doc(specimen),{...VERTICAL_720,playResY:"PRIVATE_HEIGHT"},"Dyuthi","normal"),/Invalid/);
   assert.ok(!JSON.stringify(report).includes('ൠ'));
   assert.ok(!JSON.stringify(report).includes('codepoints'));
   assert.ok(!JSON.stringify(report).includes('sourceText'));

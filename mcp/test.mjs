@@ -216,7 +216,13 @@ test("Glyph Clinic actual native cluster evidence over stdio, default privacy an
   const cluster=y.lines[0].issues.find(v=>v.sourceText==="ൠ");
   assert.ok(cluster.substituted);assert.equal(cluster.startByte,Buffer.byteLength("A ഠ "));assert.equal(cluster.endByte,cluster.startByte+3);assert.deepEqual(cluster.codepoints,["U+0D60"]);
   const {parseSubtitles,checkShapedWidth,frameProfile}=await import("../dist/index.js");
-  for(const a of x.alternatives){const v=checkShapedWidth(parseSubtitles(subtitles,"synthetic.srt"),frameProfile("720x1280"),a.font,a.weight);assert.ok(v.lines.every(l=>l.fits));assert.equal(a.maxWidthPx,Math.max(...v.lines.map(l=>l.widthPx)));}
+  for(const a of x.alternatives){const v=checkShapedWidth(parseSubtitles(subtitles,"synthetic.srt"),frameProfile("720x1280"),a.font,a.weight);assert.ok(v.lines.every(l=>l.fits));assert.equal(a.maxWidthPx,Math.max(...v.lines.map(l=>l.widthPx)));
+    assert.equal(a.measuredLines,2);assert.equal(a.passingLines,2);assert.deepEqual([a.missingGlyphs,a.fallbackLines,a.overflow],[0,0,0]);
+    assert.deepEqual(a.frame,{width:720,height:1280});assert.equal(a.fontSizePx,v.fontSizePx);assert.equal(a.fontIntegrity,"verified-bundled");
+    assert.ok(/^[a-f0-9]{64}$/.test(a.provenance.licenseSha256));assert.ok(a.provenance.assets.every(f=>/^[a-f0-9]{64}$/.test(f.sha256)));
+  }
+  const resized=(await call(c,"mck_inspect_glyphs",{...args,fontSizePx:35,profile:"1080x1920"})).structuredContent;
+  for(const a of resized.alternatives){assert.equal(a.fontSizePx,35);assert.deepEqual(a.frame,{width:1080,height:1920});}
   const rtl="WEBVTT\n\n00:00:00.000 --> 00:00:05.000\nA שלום ൠ \u{10ffff}";
   const v=await call(c,"mck_inspect_glyphs",{...args,subtitles:rtl,format:"vtt",profile:"1080x1920",includeText:true});
   assert.equal(v.isError??false,false);assert.equal(v.structuredContent.profile,"1080x1920");
