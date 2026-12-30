@@ -11,6 +11,8 @@ const manifest=read('plugin.json'),mcp=read('mcp.json'),receipt=read('build-rece
 const sha=b=>createHash('sha256').update(b).digest('hex');
 assert.equal(manifest.$schema,'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
 assert.equal(manifest.name,'malayalam-caption-kit');
+assert.ok(readFileSync(join(root,'skills/malayalam-type-studio/SKILL.md'),'utf8').includes('name: malayalam-type-studio'));
+assert.ok(existsSync(join(root,'skills/malayalam-type-studio/references/workflows.md')));
 assert.equal(manifest.extensions['com.openai'].requires_local_executor,true);
 assert.ok(!manifest.extensions['com.openai'].hooks);
 assert.equal(mcp.$schema,'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json');

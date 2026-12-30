@@ -60,7 +60,10 @@
     "docs/images/film-title-etched.png",
     "docs/images/film-title-risograph.png",
     "docs/images/film-title-lumen.png",
-    "studio"
+    "studio",
+    "skills",
+    "docs/editor-handoff.md",
+    "docs/mcp-host-compatibility.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

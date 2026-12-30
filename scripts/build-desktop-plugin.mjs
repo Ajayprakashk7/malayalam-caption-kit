@@ -33,6 +33,7 @@ run('npm',['run','build'],root);
 mkdirSync(dest,{recursive:true});
 const server=join(dest,'server');
 for(const entry of ['plugin.json','mcp.json','skills','README.md'])copy(join(root,'desktop-plugin',entry),join(dest,entry));
+copy(join(root,'skills','malayalam-type-studio'),join(dest,'skills','malayalam-type-studio'));
 for(const entry of ['dist','src','catalog.json','fonts','browser-fonts','package.json','package-lock.json','tsconfig.json','README.md','LICENSE','THIRD-PARTY.md','SECURITY.md','native/measure.c','native/title.c','native/title-lockup.c','scripts/build-shape.mjs'])
   copy(join(root,entry),join(server,entry));
 for(const entry of ['package.json','package-lock.json','server.mjs','worker.mjs','invoke.mjs','tool-contract.json','client-templates.json','README.md'])copy(join(root,'mcp',entry),join(server,'mcp',entry));
