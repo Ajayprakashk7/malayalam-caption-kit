@@ -82,18 +82,31 @@ for w,h in profiles:
   rec={'style':sid,'profile':f'{w}x{h}','pngSha256':hashlib.sha256(png.read_bytes()).hexdigest(),'maskSha256':hashlib.sha256(mask.read_bytes()).hexdigest(),'fontSize':int(mp.stdout.strip()),'facePixels':len(idx),'nonzeroAlphaPixels':alphaPixels,'faceToAlphaRatio':round(len(idx)/alphaPixels,4),'edgeSamples':len(edgePairs),'medianFaceToOpaqueEdgeRatio':round(statistics.median(edgePairs),2) if edgePairs else None,'contrast':vals}
   records.append(rec);print(sid,w,[(x['background'],x['p10'],x['fractionBelow3']) for x in vals], 'edge',rec['medianFaceToOpaqueEdgeRatio'],flush=True)
 (out/'report.json').write_text(json.dumps({'scope':'Fixed synthetic swatches and exact native face mask; pixel-level contrast proxies, not WCAG or creative/native-language approval. Panel styles measured against panel.','sample':sample,'records':records},indent=2,ensure_ascii=False))
-# Browser proof contact sheets: background swatches CSS approximations visually show actual RGBA title art; exact numeric measurement above uses procedural functions.
-css='''*{box-sizing:border-box}body{margin:0;background:#111418;color:#eaedf0;font:15px system-ui}header{padding:24px 36px}h1{font-size:28px;margin:0 0 6px}h2{margin:0;font-size:17px}small{color:#bebfc0}.row{padding:12px 36px;border-top:1px solid #35383e}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:8px}.art{height:172px;overflow:hidden;position:relative}.art img{position:absolute;width:100%;top:50%;transform:translateY(-50%)}.art0{background:#191d22}.art1{background:#e7e0d3}.art2{background:linear-gradient(105deg,#2a4a54,#547678)}.art3{background:repeating-conic-gradient(#535665 0% 25%,#d0b9a1 25% 50%) 0/19px 19px}.label{text-align:center;padding:5px;color:#c1c3c6;background:#242831}'''
+# Browser QA pages: crop only fully transparent margins, verify every cropped
+# RGBA pixel, and fit the complete artwork within each tile. Numeric swatches
+# are the procedural fields above; CSS shows representative scene fields.
+def crop_complete_art(source,dest,w,h):
+ rgba=decode(source);assert len(rgba)==w*h*4
+ points=[i//4 for i in range(3,len(rgba),4) if rgba[i]>0];assert points
+ left=max(0,min(p%w for p in points)-12);right=min(w-1,max(p%w for p in points)+12)
+ top=max(0,min(p//w for p in points)-12);bottom=min(h-1,max(p//w for p in points)+12)
+ cw,ch=right-left+1,bottom-top+1
+ subprocess.run(["ffmpeg","-v","error","-i",str(source),"-vf",f"crop={cw}:{ch}:{left}:{top}:exact=1","-frames:v","1","-pix_fmt","rgba","-n",str(dest)],check=True)
+ expected=b"".join(rgba[(y*w+left)*4:(y*w+right+1)*4] for y in range(top,bottom+1))
+ assert decode(dest)==expected,"Proof crop changed decoded pixels"
+ return dest
+css='''*{box-sizing:border-box}body{margin:0;background:#111418;color:#eaedf0;font:15px system-ui}header{padding:24px 36px}h1{font-size:28px;margin:0 0 6px}h2{margin:0;font-size:17px}small{color:#bebfc0}.row{padding:12px 36px;border-top:1px solid #35383e}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:8px}.art{height:172px;padding:10px;display:flex;align-items:center;justify-content:center;overflow:visible}.art img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}.art0{background:#191d22}.art1{background:#e7e0d3}.art2{background:linear-gradient(105deg,#2a4a54,#547678)}.art3{background:repeating-conic-gradient(#535665 0% 25%,#d0b9a1 25% 50%) 0/19px 19px}.label{text-align:center;padding:5px;color:#c1c3c6;background:#242831}'''
 for k in range(0,len(styles),5):
  rows=[]
  for style in styles[k:k+5]:
   sid=style['id'];r=next(x for x in records if x['style']==sid and x['profile']==f'{profiles[0][0]}x{profiles[0][1]}')
-  b=base64.b64encode((out/f'{sid}-{profiles[0][0]}.png').read_bytes()).decode()
+  pw,ph=profiles[0]; source=out/f'{sid}-{pw}.png'
+  b=base64.b64encode(crop_complete_art(source,out/f'proof-crop-{sid}-{pw}.png',pw,ph).read_bytes()).decode()
   cards=[]
   for j,n in enumerate(bg_names):
    q=r['contrast'][j];cards.append(f'<div><div class="art art{j}"><img src="data:image/png;base64,{b}"/></div><div class="label">{n} · p10 {q["p10"]}:1</div></div>')
   rows.append(f'<section class="row"><h2>{html.escape(sid)} · {html.escape(style["font"])}</h2><small>{html.escape(style["effect"])}</small><div class="grid">'+''.join(cards)+'</div></section>')
- (out/f'proof-{k//5+1}.html').write_text(f'<!doctype html><meta charset="utf-8"><style>{css}</style><header><h1>Native title audit — {phase}</h1><small>Exact same words. Four illustrative backgrounds. Contrast proxy p10; not a universal readability verdict.</small></header>'+''.join(rows))
+ (out/f'proof-{k//5+1}.html').write_text(f'<!doctype html><meta charset="utf-8"><style>{css}</style><header><h1>Native title audit — {phase}</h1><small>Complete glyphs and exact same words. Four representative scene fields; numerical contrast from corresponding procedural swatches, not a universal readability verdict.</small></header>'+''.join(rows))
 
 # A bounded regression, not a claim of human readability. Use only the
 # intended background: dark field for luminous titles, ivory for dark

@@ -69,6 +69,17 @@ Selected 1080p native proof comparisons:
 
 ![Before and after appearance proof, second group](images/title-quality-before-after-2.png)
 
+![Before and after appearance proof, third group](images/title-quality-before-after-3.png)
+
+Each pair uses a shared, independently verified lossless crop rectangle that
+includes all visible source pixels, proportional scaling and clear margins.
+The displayed scene fields are representative; numerical metrics refer to
+their corresponding measured procedural swatches. Browser layout checks
+found zero clipped or unloaded images across all three evidence pages.
+See the [exact crop and layout receipts](title-proof-layout-evidence.json).
+For a cleaner editorial overview without metric labels, see the
+[optional title specimen sheet](images/title-editorial-specimen.png).
+
 The images are composited QA specimens using generated swatches, not actual
 film frames or a production-quality promotional poster.
 
@@ -83,6 +94,16 @@ npm run test:title-quality
 python3 scripts/audit-title-quality.py /path/to/new-audit --enforce
 ```
 
+To regenerate comparison pages after retaining the exact baseline and revised
+audit output folders:
+
+```sh
+python3 scripts/render-title-quality-proof.py /path/to/before-audit /path/to/after-audit /path/to/new-proof
+```
+
+The comparison helper verifies source hashes and every decoded pixel of
+each lossless shared crop. Open the generated HTML in a local browser at
+1500×1320 for the comparison pages (1500×1340 for the editorial specimen).
 The audit uses local Node, Python stdlib, a C compiler, Pango/Cairo/Fontconfig,
 and FFmpeg. No cloud, network or model call. It writes fresh proof PNGs,
 face masks, numerical reports and optional offline HTML specimen sheets.
