@@ -11,9 +11,9 @@ Offline subtitle QC, grapheme-safe reflow, and vertical-caption ASS
 generation for **Malayalam** creators. CLI + library, TypeScript,
 zero runtime dependencies, Node ≥ 20.
 
-[Browse the live typography library](https://ajayprakashk7.github.io/malayalam-caption-kit/) · [Try the variable-font Axis Lab](https://ajayprakashk7.github.io/malayalam-caption-kit/#variation) · [Connect an MCP client locally](mcp/README.md). Native production features in this development preview require the documented dependencies; see release notes for stable availability.
+[Browse the live typography library](https://ajayprakashk7.github.io/malayalam-caption-kit/) · [Try the variable-font Axis Lab](https://ajayprakashk7.github.io/malayalam-caption-kit/#variation) · [Connect an MCP client locally](mcp/README.md). Native production features require the documented optional dependencies; the local engine, public gallery and bundled licensed fonts remain free.
 
-[Download stable v2.0.1 package and SHA256SUMS](https://github.com/Ajayprakashk7/malayalam-caption-kit/releases/tag/v2.0.1) · [Find a contribution task](https://github.com/Ajayprakashk7/malayalam-caption-kit/contribute)
+[Download v2.1.0 package and SHA256SUMS](https://github.com/Ajayprakashk7/malayalam-caption-kit/releases/tag/v2.1.0) · [Find a contribution task](https://github.com/Ajayprakashk7/malayalam-caption-kit/contribute)
 
 ## The problem
 

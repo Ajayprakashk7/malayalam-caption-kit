@@ -4,7 +4,7 @@ One local, provider-neutral Model Context Protocol server for the same Unicode f
 
 ## Install from the reviewed source
 
-Clone the repository, then select the branch/tag containing this adapter. Until merged, use PR #6's review branch.
+Clone the repository and check out the v2.1.0 release tag or a newer reviewed version containing this adapter.
 
 ```sh
 npm ci --ignore-scripts
