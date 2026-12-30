@@ -3,6 +3,53 @@ const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.classNa
 const hosted=location.hostname!=="127.0.0.1"&&location.hostname!=="localhost"||document.documentElement.dataset.hosted==="true";
 let catalog,token,kind="font",searchSeq=0,titleBlob,captionBlob,packBlob,titleRev=0,captionRev=0,packRev=0;
 const aliases=new Map();
+const spriteTitleIds=new Set(["ember","noir","heritage","electric","ink","graphic","monsoon","press","archive","brush"]);
+const individualTitleIds=new Set(["kinetic","etched","risograph","lumen"]);
+let filmTitleRefs=new Map();
+function titleReference(id){
+  if(spriteTitleIds.has(id))return {sample:"നിഴലിന്റെ ദേശങ്ങൾ",profile:"720x1280",sprite:true};
+  return filmTitleRefs.get(id);
+}
+function setTitleArtwork(container,id){
+  const ref=titleReference(id);container.hidden=!ref;
+  if(!ref){container.replaceChildren();delete container.dataset.referenceKey;return;}
+  if(container.dataset.referenceKey===id)return;
+  container.dataset.referenceKey=id;container.dataset.title=id;
+  container.classList.toggle("title-individual",!ref.sprite);
+  container.setAttribute("role","img");
+  container.setAttribute("aria-label",titleName(id)+" native-rendered reference: "+ref.sample+"; fixed sample, not the current text");
+  container.replaceChildren();
+  if(!ref.sprite){
+    const image=node("img","native-title-png");image.src="./title-references/"+ref.file;image.alt="";image.loading="lazy";container.append(image);
+  }
+  const badge=node("span","native-reference-badge","Native sample");badge.setAttribute("aria-hidden","true");container.append(badge);
+}
+function updateTitleReference(id){
+  setTitleArtwork(el("stage-poster"),id);
+  const ref=titleReference(id);
+  notice("title-reference-description",ref?
+    `Native fixed sample: ${ref.sample} · ${ref.profile}. ${hosted?"Download input and render locally; this is not your text.":"Render to replace this fixed sample with your own output."}`:
+    "No native reference artwork available for this treatment. "+(hosted?"Render locally.":"Render your own title."));
+}
+async function loadFilmTitleRefs(){
+  try{
+    const data=await json("./film-title-references.json");
+    if(data.schema_version!==1||!Array.isArray(data.records))throw Error("Invalid title references");
+    for(const r of data.records){
+      if(individualTitleIds.has(r.id)&&r.file==="film-title-"+r.id+".png"&&typeof r.sample==="string"&&r.profile==="720x1280"&&/^[a-f0-9]{64}$/u.test(r.sha256))filmTitleRefs.set(r.id,r);
+    }
+  }catch{/* Keep legacy reference sheet; never substitute an unrelated sprite. */}
+  const grid=el("film-title-reference-grid");grid.replaceChildren();
+  for(const [id,ref] of filmTitleRefs){
+    const item=node("figure","film-title-reference");
+    const link=node("a","film-title-link");link.href="./title-references/"+ref.file;link.target="_blank";link.rel="noopener";
+    const art=node("div","title-thumb");setTitleArtwork(art,id);link.append(art);
+    const label=node("figcaption","",titleName(id)+" · "+ref.sample);
+    item.append(link,label);grid.append(item);
+  }
+  notice("native-reference-total",String(spriteTitleIds.size+filmTitleRefs.size));
+  el("film-title-reference-grid").hidden=!filmTitleRefs.size;
+}
 const safeLink=(href,text)=>{const a=node("a","",text);a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a;};
 function notice(id,text){el(id).textContent=text;}
 async function json(url){const r=await fetch(url);if(!r.ok)throw Error("Unable to load library");return r.json();}
@@ -31,7 +78,7 @@ async function refreshPublicSource(){
   try{
     const source=await json("./site-source.json");
     const revision=source.sourceCommit?.slice(0,8)||"unknown";
-    status.textContent="Gallery source: "+revision+" · "+source.fonts+" licensed families";
+    status.textContent="Gallery source: "+revision+" · "+source.fonts+" licensed native faces"+(source.relatedVariants?" ("+source.relatedVariants+" related variant)":"");
     try{
       const r=await fetch("https://api.github.com/repos/Ajayprakashk7/malayalam-caption-kit/releases/latest",{signal:AbortSignal.timeout(5000)});
       if(r.ok){const release=await r.json();if(typeof release.tag_name==="string")status.textContent+=" · latest released package "+release.tag_name.slice(0,70);}
@@ -41,7 +88,7 @@ async function refreshPublicSource(){
 function setupHosted(){
   if(!hosted)return;
   el("environment-label").textContent="Public gallery";void refreshPublicSource();
-  el("host-notice").hidden=false;el("empty-stage").querySelector("p").textContent="Native-rendered example. Download your text and use the local production command to render your own.";
+  el("host-notice").hidden=false;
   for(const id of ["native-title-actions","native-caption-actions","pack"])el(id).hidden=true;
   for(const id of ["host-title","host-caption","host-pack"])el(id).hidden=false;
   el("save-title-input").addEventListener("click",()=>downloadText("title.txt",el("title-text").value));
@@ -92,16 +139,15 @@ function showView(view){
 }
 let activeMode="title",featuredIndex=1;
 function updateStage(){
-  const title=activeMode==="title",caption=activeMode==="caption",lockup=activeMode==="lockup";
-  el("stage-title").textContent=title?"Title preview":caption?"Caption specimen":lockup?"Bilingual composition":"Production summary";
-  el("stage-meta").textContent=title?(hosted?"Rendered example":"Native PNG renderer"):caption?"Typeface preview":lockup?(hosted?"Native references only":"Native Pango / Cairo"):"Verified archive export";
+  const title=activeMode==="title",caption=activeMode==="caption",lockup=activeMode==="lockup",handoff=activeMode==="handoff";
+  el("stage-title").textContent=title?"Title preview":caption?"Caption specimen":lockup?"Bilingual composition":handoff?"Editor handoff":"Production summary";
+  el("stage-meta").textContent=title?(hosted?"Rendered example":"Native PNG renderer"):caption?"Typeface preview":lockup?(hosted?"Native references only":"Native Pango / Cairo"):handoff?(hosted?"Fixed native sample":"Portable ZIP"): "Verified archive export";
   el("caption-stage").hidden=!caption;el("pack-stage").hidden=activeMode!=="pack";
-  el("lockup-stage").hidden=!lockup;el("legacy-title-reference").hidden=lockup;el("legacy-ai-tool").hidden=lockup;
+  el("lockup-stage").hidden=!lockup;el("handoff-stage").hidden=!handoff;el("legacy-title-reference").hidden=lockup||handoff;el("legacy-ai-tool").hidden=lockup||handoff;
   el("empty-stage").hidden=!title||!!titleBlob;
   el("title-result").hidden=!title||!titleBlob;
   const ts=el("title-style").value,cs=el("caption-style").value;
-  el("stage-poster").dataset.title=ts;
-  el("stage-poster").setAttribute("aria-label",titleName(ts)+" native-rendered title example");
+  updateTitleReference(ts);
   hostedCommands();
   const style=catalog?.caption_styles.find(x=>x.id===cs),sample=el("caption-stage-text");
   const cue=el("caption-text").value.split(/\r?\n/).find(line=>/[\u0d00-\u0d7f]/u.test(line));
@@ -120,9 +166,10 @@ function featureFont(step){
 }
 function showEditor(mode){
   activeMode=mode;
+  if(mode==="handoff"&&!handoffReady){handoffReady=true;setupEditorHandoff();}
   if(mode==="lockup"&&!lockupReady){lockupReady=true;setupLockup();}
   for(const b of document.querySelectorAll('.editor-nav button'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-  for(const m of ['title','lockup','caption','pack'])el('panel-'+m).hidden=m!==mode;updateStage();
+  for(const m of ['title','lockup','caption','pack','handoff'])el('panel-'+m).hidden=m!==mode;updateStage();
 }
 function selectStyle(kind,id){
   if(location.hash!=="#editor")location.hash="editor";showView("editor");showEditor(kind);
@@ -134,7 +181,7 @@ async function loadFonts(){
     const name="mckFont"+index;aliases.set(font.family,name);
     for(const weight of ["normal","bold"]){
       if(!font.weights.includes(weight))continue;
-      const f=font.files.find(x=>x.path.includes(weight==="bold"?"-Bold":"-Regular"))??font.files[0];
+      const f=font.files.find(x=>x.path.toLowerCase().includes(weight==="bold"?"-bold":"-regular"))??font.files[0];
       try{const face=new FontFace(name,`url("./${f.path}")`,{weight:weight==="bold"?"700":"400"});await face.load();document.fonts.add(face);}
       catch{aliases.delete(font.family);break;}
     }
@@ -145,10 +192,8 @@ function addCard(match){
   const font=catalog.fonts.find(f=>f.family===family);
   const card=node("article","card");card.dataset.kind=kind;const head=node("div","card-top"),label=node("h3","",kind==="font"?r.family:titleName(r.id));
   head.append(label,node("span","tag",kind));card.append(head);
-  if(kind==="title"&&["ember","noir","heritage","electric","ink","graphic","monsoon","press","archive","brush"].includes(r.id)){
-    const reference=node("div","title-thumb");
-    reference.dataset.title=r.id;reference.setAttribute("role","img");
-    reference.setAttribute("aria-label",titleName(r.id)+" native-rendered example using sample text");
+  if(kind==="title"&&titleReference(r.id)){
+    const reference=node("div","title-thumb");setTitleArtwork(reference,r.id);
     card.append(reference);
   }
   const sample=node("div","specimen",el("specimen").value);sample.lang="ml";
@@ -156,12 +201,12 @@ function addCard(match){
   else sample.textContent="Font preview unavailable";
   card.append(sample);
   const body=node("div","card-body");
-  body.append(node("span","meta",kind==="font"?r.license:family+" · "+r.weight),
+  body.append(node("span","meta",kind==="font"?r.license:family+" · "+r.weight+(kind==="title"?" · live font specimen":"")),
     node("p","",kind==="font"?r.use:kind==="title"?r.genre+" · "+r.effect:r.description));
   const actions=node("div","actions");
   if(kind==="font"){const compare=node("button","outline","Compare");compare.setAttribute("aria-label","Compare "+r.family);compare.addEventListener("click",()=>startCompareFromCard(r.family));actions.append(compare);const src=new URL(r.source);if(src.protocol==="https:")actions.append(safeLink(src.href,"Source ↗"));actions.append(safeLink("./"+r.license_file,"License ↗"));for(const f of r.files){const a=safeLink("./"+f.path,"Font ↓");a.download=f.path.split("/").pop();actions.append(a);}}
   else{const choose=node("button","outline","Use "+kind);choose.addEventListener("click",()=>selectStyle(kind,r.id));actions.append(choose);
-    const copy=node("button","outline","Copy CLI");copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(r.command);copy.textContent="Copied";}catch{copy.textContent="Copy unavailable";}});actions.append(copy);if(font)actions.append(safeLink("./"+font.license_file,"License ↗"));}
+    const copy=node("button","outline","Copy CLI");copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(r.command);copy.textContent="Copied";}catch{copy.textContent="Copy unavailable";}});actions.append(copy);if(kind==="title"&&filmTitleRefs.has(r.id))actions.append(safeLink("./title-references/"+filmTitleRefs.get(r.id).file,"Native PNG ↗"));if(font)actions.append(safeLink("./"+font.license_file,"License ↗"));}
   body.append(actions);card.append(body);el("cards").append(card);
 }
 // The two panels share text, profile and size. Browser previews use loaded
@@ -319,6 +364,7 @@ function setupCompare(){
 }
 function setGalleryKind(value){
   kind=value;
+  el("heritage-reading-guide").hidden=kind!=="title"&&kind!=="";
   for(const b of el("tabs").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.kind===kind));
   el("query").placeholder=kind==="font"?"Search typefaces, e.g. Manjari":kind==="caption"?"Search caption styles, e.g. high contrast":kind==="title"?"Search titles, e.g. history":"Search fonts, genres and effects";
 }
@@ -335,6 +381,16 @@ async function search(){
         const heading=node("div","gallery-group");
         heading.setAttribute("role","heading");heading.setAttribute("aria-level","3");
         heading.append(node("span","",label),node("span","gallery-group-count",String(matches.length)));el("cards").append(heading);
+        for(const match of k==="title"?[...matches.filter(m=>filmTitleRefs.has(m.record.id)),...matches.filter(m=>!filmTitleRefs.has(m.record.id))]:matches)addCard(match);
+      }
+    }else if(kind==="title"&&results.length){
+      const newTitles=results.filter(m=>filmTitleRefs.has(m.record.id)),originalTitles=results.filter(m=>!filmTitleRefs.has(m.record.id));
+      for(const [label,matches] of [["New film-title treatments",newTitles],["Original title treatments",originalTitles]]){
+        if(!matches.length)continue;
+        if(newTitles.length&&originalTitles.length){
+          const heading=node("div","gallery-group");heading.setAttribute("role","heading");heading.setAttribute("aria-level","3");
+          heading.append(node("span","",label),node("span","gallery-group-count",String(matches.length)));el("cards").append(heading);
+        }
         for(const match of matches)addCard(match);
       }
     }else for(const r of results)addCard(r);
@@ -390,7 +446,7 @@ async function exportPack(){
   try{if(hosted)catalog=await json("./catalog.json");else [catalog,{token}]=await Promise.all([json("./api/catalog"),json("./api/session")]);
     for(const [id,n] of [["font-count",catalog.fonts.length],["browser-color-count",(catalog.browser_only_fonts??[]).length],["caption-count",catalog.caption_styles.length],["title-count",catalog.title_styles.length]])el(id).textContent=n;
     for(const [id,records] of [["title-style",catalog.title_styles],["caption-style",catalog.caption_styles]])for(const r of records){const o=node("option","",titleName(r.id)+" · "+r.font);o.value=r.id;el(id).append(o);}
-    await loadFonts();setupCompare();await search();featureFont(0);updateStage();setupHosted();
+    await loadFilmTitleRefs();await loadFonts();setupCompare();await search();featureFont(0);updateStage();setupHosted();
     el("prev-font").addEventListener("click",()=>featureFont(-1));el("next-font").addEventListener("click",()=>featureFont(1));
     setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
     showView(routeView());
@@ -592,4 +648,120 @@ function setupLockup(){
     if(data.schema_version!==1||!Array.isArray(data.records))throw Error("Invalid references");
     lockupRefs=data.records;if(!lockupUrl)lockupReference();
   }).catch(()=>{if(!lockupUrl)notice("lockup-preview-description","Native reference artwork unavailable.");});
+}
+
+// Portable editor handoff: native asset producer, not an editor integration.
+// Public mode only downloads source inputs and a fixed checksummed sample.
+let handoffReady=false,handoffRev=0,handoffUrl=null,handoffSample=null;
+function handoffTitle(){
+  return el("handoff-title-kind").value==="lockup"?
+    {kind:"lockup",lockup:{title:el("handoff-lockup-title").value,translation:el("handoff-translation").value,metadata:el("handoff-metadata").value,theme:el("handoff-theme").value,layout:el("handoff-layout").value}}:
+    {kind:"legacy",text:el("handoff-title-text").value,style:el("handoff-title-style").value};
+}
+function handoffTiming(){
+  const start=el("handoff-start").value,end=el("handoff-end").value;
+  if(!start&&!end)return {};
+  if(!/^\d+$/u.test(start)||!/^\d+$/u.test(end)||Number(start)>86400000||Number(end)>86400000||Number(end)<=Number(start))throw Error("Enter both integer title times in milliseconds, with end after start, or leave both blank.");
+  return {titleStartMs:Number(start),titleEndMs:Number(end)};
+}
+function handoffArgs(){
+  const captions=el("handoff-captions").value;
+  if(captions.length>16000||new TextEncoder().encode(captions).length>48000)throw Error("Caption input exceeds handoff limits.");
+  return {title:handoffTitle(),captions,format:el("handoff-format").value,captionStyle:el("handoff-caption-style").value,profile:el("handoff-profile").value,...handoffTiming(),includeAss:el("handoff-ass").checked};
+}
+function handoffTime(ms){
+  const h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60,frac=ms%1000;
+  return [h,m,s].map(x=>String(x).padStart(2,"0")).join(":")+"."+String(frac).padStart(3,"0");
+}
+function handoffCommand(){
+  const a=handoffArgs(),titleFile=a.title.kind==="lockup"?"lockup.json":"title.txt",style=a.title.kind==="lockup"?"lockup":a.title.style;
+  return ["mck","editor-pack",titleFile,"captions."+a.format,"new.zip",style,a.captionStyle,a.profile,
+    ...(a.includeAss?["--include-ass"]:[]),...(a.titleStartMs===undefined?[]:["--title-start-ms",a.titleStartMs,"--title-end-ms",a.titleEndMs])].join(" ");
+}
+function handoffPlan(){
+  const title=handoffTitle(),format=el("handoff-format").value;
+  el("handoff-lockup-fields").hidden=title.kind!=="lockup";el("handoff-legacy-fields").hidden=title.kind!=="legacy";
+  notice("handoff-plan-title",title.kind==="lockup"?"Bilingual lockup":titleName(title.style)+" title");
+  notice("handoff-plan-caption","Editable SRT"+(format==="vtt"?" (from VTT)":""));
+  notice("handoff-plan-ass",el("handoff-ass").checked?"Optional styled ASS requested":"ASS not included");
+  notice("handoff-plan-profile",el("handoff-profile").value);
+  notice("handoff-title-file",title.kind==="lockup"?"Download lockup.json":"Download title.txt");
+  notice("handoff-caption-file","Download captions."+format);
+  try{
+    const timing=handoffTiming();
+    notice("handoff-plan-timing",timing.titleStartMs===undefined?"Suggested 00:00:00.000 → 00:00:02.000":handoffTime(timing.titleStartMs)+" → "+handoffTime(timing.titleEndMs));
+    notice("handoff-cli-command",handoffCommand());el("handoff-cli-copy").disabled=false;el("handoff-mcp-copy").disabled=false;
+  }catch(e){notice("handoff-plan-timing","Check title times/input bounds");notice("handoff-cli-command",e.message);el("handoff-cli-copy").disabled=true;el("handoff-mcp-copy").disabled=true;}
+}
+function invalidateHandoff(){
+  handoffRev++;
+  if(handoffUrl){URL.revokeObjectURL(handoffUrl);handoffUrl=null;}
+  el("handoff-download").removeAttribute("href");el("handoff-download-wrap").hidden=true;
+  el("handoff-receipt").replaceChildren();notice("handoff-copy-status","");handoffPlan();
+  notice("handoff-status",hosted?"Public gallery: download input to build locally.":"Inputs changed. Build a fresh ZIP to export this version.");
+}
+function receiptValid(r,kind){
+  return r&&r.schema_version===1&&r.kind===kind&&Number.isSafeInteger(r.bytes)&&r.bytes>0&&r.bytes<=8*1024*1024&&
+    typeof r.sha256==="string"&&/^[a-f0-9]{64}$/u.test(r.sha256)&&Number.isSafeInteger(r.cueCount)&&r.cueCount>=1&&r.cueCount<=100&&
+    ["720x1280","1080x1920"].includes(r.profile)&&typeof r.scope==="string";
+}
+function receiptRows(id,r){
+  const dl=el(id);dl.replaceChildren();
+  for(const [label,value] of [["Frame",r.profile],["Editable cues",String(r.cueCount)],["ZIP bytes",r.bytes.toLocaleString()],["SHA-256",r.sha256],["Scope",r.scope]]){
+    dl.append(node("dt","",label),node("dd",label==="SHA-256"?"handoff-digest":"",value));
+  }
+}
+async function sha256Hex(bytes){
+  if(!globalThis.crypto?.subtle)throw Error("Browser cannot verify SHA-256 in this context.");
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function verifiedHandoffBlob(response,receipt){
+  const data=await response.arrayBuffer();
+  if(data.byteLength!==receipt.bytes||await sha256Hex(data)!==receipt.sha256)throw Error("ZIP integrity verification failed.");
+  const signature=new Uint8Array(data,0,Math.min(4,data.byteLength));
+  if(signature.length!==4||signature[0]!==0x50||signature[1]!==0x4b||signature[2]!==3||signature[3]!==4)throw Error("Invalid ZIP container.");
+  return new Blob([data],{type:"application/zip"});
+}
+function downloadHandoffBlob(blob,filename){
+  const url=URL.createObjectURL(blob),a=node("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function buildHandoff(){
+  if(hosted)return;
+  const rev=++handoffRev,button=el("handoff-build");button.disabled=true;
+  if(handoffUrl){URL.revokeObjectURL(handoffUrl);handoffUrl=null;}
+  el("handoff-download-wrap").hidden=true;el("handoff-download").removeAttribute("href");el("handoff-receipt").replaceChildren();
+  notice("handoff-status","Building locally: checking text, native font fit, title and ZIP…");
+  try{
+    const args=handoffArgs(),response=await post("/api/editor-pack",args),receipt=JSON.parse(response.headers.get("X-MCK-Editor-Pack-Receipt")||"null");
+    if(!receiptValid(receipt,"portable-editor-handoff")||receipt.profile!==args.profile||response.headers.get("Content-Type")!=="application/zip"||response.headers.get("X-MCK-SHA256")!==receipt.sha256)throw Error("Invalid editor pack receipt.");
+    const blob=await verifiedHandoffBlob(response,receipt);
+    if(rev!==handoffRev)return;
+    handoffUrl=URL.createObjectURL(blob);el("handoff-download").href=handoffUrl;receiptRows("handoff-receipt",receipt);el("handoff-download-wrap").hidden=false;
+    notice("handoff-status","ZIP verified in this browser. Download it and import files manually.");
+    if(window.matchMedia("(max-width:760px)").matches)el("handoff-download").focus({preventScroll:false});
+  }catch(e){if(rev===handoffRev)notice("handoff-status",e.message);}finally{button.disabled=false;}
+}
+async function downloadHandoffSample(){
+  if(!handoffSample)return;
+  const button=el("handoff-sample-download");button.disabled=true;notice("handoff-sample-status","Checking the published sample checksum…");
+  try{
+    const response=await fetch("./editor-sample/editor-handoff.zip");if(!response.ok)throw Error("Sample ZIP unavailable.");
+    const blob=await verifiedHandoffBlob(response,handoffSample);downloadHandoffBlob(blob,"editor-handoff-synthetic-sample.zip");notice("handoff-sample-status","Fixed synthetic example verified and downloaded.");
+  }catch(e){notice("handoff-sample-status",e.message);}finally{button.disabled=false;}
+}
+function setupEditorHandoff(){
+  for(const [id,records] of [["handoff-title-style",catalog.title_styles],["handoff-caption-style",catalog.caption_styles]]){
+    const s=el(id);s.replaceChildren();for(const r of records){const option=node("option","",titleName(r.id)+" · "+r.font);option.value=r.id;s.append(option);}
+  }
+  el("handoff-title-style").value="heritage";el("handoff-caption-style").value="classic";
+  if(hosted){el("handoff-native-actions").hidden=true;notice("handoff-local-note","Public gallery cannot run native validation or build your ZIP. Download the input files and use the exact local CLI or installed MCP tool. Your text stays in the browser.");notice("handoff-status","Public gallery: fixed sample available; custom bundles require the local engine.");}
+  for(const id of ["handoff-title-kind","handoff-lockup-title","handoff-translation","handoff-metadata","handoff-theme","handoff-layout","handoff-title-text","handoff-title-style","handoff-start","handoff-end","handoff-format","handoff-caption-style","handoff-captions","handoff-ass","handoff-profile"])el(id).addEventListener("input",invalidateHandoff);
+  el("handoff-title-file").addEventListener("click",()=>{const title=handoffTitle();downloadText(title.kind==="lockup"?"lockup.json":"title.txt",title.kind==="lockup"?JSON.stringify(title.lockup,null,2)+"\n":title.text);});
+  el("handoff-caption-file").addEventListener("click",()=>downloadText("captions."+el("handoff-format").value,el("handoff-captions").value));
+  for(const [id,value] of [["handoff-cli-copy",handoffCommand],["handoff-mcp-copy",()=>JSON.stringify({...handoffArgs(),includeArchive:true},null,2)]])el(id).addEventListener("click",async()=>{try{await navigator.clipboard.writeText(value());notice("handoff-copy-status","Copied.");}catch(e){notice("handoff-copy-status",e.message||"Clipboard unavailable.");}});
+  el("handoff-build").addEventListener("click",buildHandoff);el("handoff-sample-download").addEventListener("click",downloadHandoffSample);handoffPlan();
+  json("./editor-sample/manifest.json").then(r=>{
+    if(!receiptValid(r,"portable-editor-handoff-sample")||r.filename!=="editor-handoff.zip")throw Error("Invalid sample receipt.");
+    handoffSample=r;receiptRows("handoff-sample-receipt",r);el("handoff-sample-download").disabled=false;
+  }).catch(()=>notice("handoff-sample-status","Fixed synthetic sample unavailable."));
 }

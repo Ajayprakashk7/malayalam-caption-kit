@@ -18,3 +18,5 @@ The project bundles unmodified **SIL OFL 1.1** Malayalam fonts with full
 license notices and upstream blob identities in [fonts/README.md](fonts/README.md).
 These fonts retain their original authorship. Pango and Fontconfig binaries
 are not bundled. No Subtitle Edit source was copied.
+
+Additional original Rachana Institute of Typography fonts are distributed with the complete OFL-1.1 notices from official tagged archives. See [the font provenance table](fonts/README.md#rachana-institute-of-typography-expansion).

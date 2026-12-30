@@ -60,7 +60,11 @@
                       "monsoon",
                       "press",
                       "archive",
-                      "brush"
+                      "brush",
+                      "kinetic",
+                      "etched",
+                      "risograph",
+                      "lumen"
                     ]
                   }
                 },
@@ -231,7 +235,11 @@
               "monsoon",
               "press",
               "archive",
-              "brush"
+              "brush",
+              "kinetic",
+              "etched",
+              "risograph",
+              "lumen"
             ]
           },
           "captionStyle": {
@@ -470,7 +478,7 @@
     {
       "name": "mck_plan_typography",
       "title": "Plan a stateless typography recipe",
-      "description": "Choose an exact native role/style or font for measurement, or browser-preview family with declared axis values. Outputs a versioned recipe and catalog/font/license digests, never text or a new render/fit claim.",
+      "description": "Choose exact native role/style (including fixed title presets) or font for named-weight measurement, or a browser-preview family with declared axis values. Arbitrary native overrides are refused. Outputs versioned recipe and digests, never a new render/fit claim.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -699,7 +707,11 @@
               "monsoon",
               "press",
               "archive",
-              "brush"
+              "brush",
+              "kinetic",
+              "etched",
+              "risograph",
+              "lumen"
             ]
           },
           "profile": {
