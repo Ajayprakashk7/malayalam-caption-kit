@@ -12,10 +12,11 @@ const context=async(fn)=>{const client=new Client({name:"mck-regression",version
 const call=(c,name,args={})=>c.callTool({name,arguments:args});
 const sha=b=>createHash("sha256").update(b).digest("hex");
 test("actual MCP stdio handshake and catalog, strict inputs",()=>context(async c=>{
-  const {tools}=await c.listTools();assert.equal(tools.length,9);assert.ok(tools.every(t=>t.annotations.readOnlyHint&&t.annotations.openWorldHint===false));
+  const {tools}=await c.listTools();assert.equal(tools.length,10);assert.ok(tools.every(t=>t.annotations.readOnlyHint&&t.annotations.openWorldHint===false));
   const caps=await call(c,"mck_capabilities");assert.equal(caps.structuredContent.network,false);
   const r=await call(c,"mck_search_catalog",{query:"history",kind:"title",limit:1});assert.equal(r.structuredContent.matches[0].record.id,"heritage");
   const all=await call(c,"mck_search_catalog",{limit:1});assert.equal(all.structuredContent.nextOffset,1);
+  const structured=await call(c,"mck_query_database",{family:"Gayathri",kind:"font",weight:"bold"});assert.equal(structured.structuredContent.matches[0].family,"Gayathri");assert.equal(structured.structuredContent.matches[0].coverage.priorCorpus.corpus_cases,46);
   const f=await call(c,"mck_font_details",{family:"Rachana"});assert.match(f.structuredContent.files[0].sha256,/^[a-f0-9]{64}$/);
   const path=await call(c,"mck_font_details",{family:"/etc/passwd"});assert.equal(path.isError,true);
   const bad=await call(c,"mck_search_catalog",{query:"x",path:"/etc/passwd"});assert.equal(bad.isError,true);

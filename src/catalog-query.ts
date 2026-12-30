@@ -35,11 +35,14 @@ export interface CatalogEntry {
     upstream: string;
     authorUpstream: string | null;
     licensePath: string;
-    assets: ReadonlyArray<{ path: string; sha256: string }>;
+    assets: ReadonlyArray<FontRecord["files"][number]>;
+    declaredLicenseSha256: string | null;
+    licenseSource: string | null;
+    releaseVersion: string | null;
     /** A declaration, not an independent upstream license audit. */
     status: "catalog-declared";
   };
-  coverage: { status: "unmeasured"; scope: "no text checked" };
+  coverage: { status: "unmeasured"; scope: "no submitted text checked"; priorCorpus: FontRecord["coverage"] | null };
 }
 
 const canonical = (s: string) => s.normalize("NFC").toLowerCase().trim();
@@ -118,8 +121,8 @@ function toEntry(kind: CatalogKind, id: string, f: FontRecord, weight: FontWeigh
     use:f.use, genre, description, command,
     provenance:{declaredLicense:f.license, declaredLicenseOptions:f.license_options ?? null,
       upstream:f.source,authorUpstream:f.author_source ?? null,licensePath:f.license_file,
-      assets:f.files.map(a=>({...a})),status:"catalog-declared"},
-    coverage:{status:"unmeasured",scope:"no text checked"},
+      assets:f.files.map(a=>({...a})),declaredLicenseSha256:f.license_sha256??null,licenseSource:f.license_source??null,releaseVersion:f.version??null,status:"catalog-declared"},
+    coverage:{status:"unmeasured",scope:"no submitted text checked",priorCorpus:f.coverage??null},
   };
 }
 
@@ -200,7 +203,7 @@ function verifyFontSet(catalog:Catalog): boolean {
         for(const license of readdirSync(resolve(fontsDir,"licenses"),{withFileTypes:true})){
           if(!license.isFile()||!validPath("fonts/licenses/"+license.name,"fonts/licenses/",".txt"))return false;
         }
-      }else if(entry.name==="README.md"||entry.name==="SHA256SUMS.txt"){
+      }else if(entry.name==="README.md"||entry.name==="SHA256SUMS.txt"||entry.name==="coverage-corpus.txt"){
         if(!entry.isFile())return false;
       }else if(!entry.isFile()||!expected.has("fonts/"+entry.name))return false;
     }
@@ -239,7 +242,7 @@ export function compareSpecimen(text:string, options:SpecimenOptions = {}):Speci
     if(!setIntegrity)return evidence;
     try {
       for (const asset of evidence.assets) verifyBundledFile(asset.path,asset.sha256);
-      evidence.licenseSha256=verifyBundledFile(evidence.licensePath);
+      evidence.licenseSha256=verifyBundledFile(evidence.licensePath,row.provenance.declaredLicenseSha256??undefined);
       evidence.integrity="verified";
     } catch { return evidence; }
     try {

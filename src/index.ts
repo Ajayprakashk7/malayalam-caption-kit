@@ -12,3 +12,5 @@ export * from "./title.js";
 export * from "./catalog.js";
 export * from "./studio.js";
 export * from "./production.js";
+
+export * from "./catalog-query.js";

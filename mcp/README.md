@@ -23,6 +23,7 @@ Launch locally with `node /absolute/path/to/malayalam-caption-kit/mcp/server.mjs
 |---|---|
 | mck_capabilities | Version, supported frames, local native helper presence |
 | mck_search_catalog | Paged search across fonts, caption and title styles |
+| mck_query_database | Composable structured filters, provenance and bounded corpus evidence |
 | mck_font_details | Exact family, licenses, source, font SHA-256 |
 | mck_compare_fonts | Actual Pango widths and fit, missing/fallback evidence |
 | mck_check_captions | Timing and grapheme-based QC for SRT/VTT |
@@ -31,7 +32,7 @@ Launch locally with `node /absolute/path/to/malayalam-caption-kit/mcp/server.mjs
 | mck_export_captions | Complete measured ASS text + receipt |
 | mck_build_production_pack | Actual ZIP receipt and opt-in embedded archive |
 
-The native operations fail clearly when optional native tools are not built. Use exact catalog style/family IDs. Up to 100 subtitle cues per MCP call; split longer documents or use CLI. An embedded ZIP may not be supported by every client; the CLI is the reliable fallback. A positive fit check is not visual, linguistic, or final-video approval.
+The native operations fail clearly when optional native tools are not built. Use exact catalog style/family IDs. One native compute request at a time, 25-second cancellation budget (POSIX subprocess group teardown; Windows native helpers are not certified). Up to 100 subtitle cues per MCP call; split longer documents or use CLI. An embedded ZIP may not be supported by every client; the CLI is the reliable fallback. A positive fit check is not visual, linguistic, or final-video approval.
 
 ## Client setup (examples, not installed)
 

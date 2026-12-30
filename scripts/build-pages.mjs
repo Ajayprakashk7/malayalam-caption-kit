@@ -24,7 +24,7 @@ for(const f of catalog.fonts){
   if(!/^fonts\/licenses\/[A-Za-z0-9_-]+\.txt$/u.test(f.license_file))throw Error('Invalid license asset');
   copy(f.license_file);
 }
-for(const file of ['catalog.json','LICENSE','THIRD-PARTY.md','fonts/SHA256SUMS.txt'])copy(file);
+for(const file of ['catalog.json','LICENSE','THIRD-PARTY.md','fonts/SHA256SUMS.txt','fonts/README.md','fonts/coverage-corpus.txt'])copy(file);
 copy('studio/app.js','app.js');copy('studio/style.css','style.css');
 copy('docs/images/cinematic-title-reference.png','preview.png');
 const html=readFileSync(resolve(root,'studio/index.html'),'utf8')

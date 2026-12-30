@@ -7,7 +7,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadCatalog, searchCatalog, frameProfile, parseSubtitles, checkDocument, REEL_PROFILE,
   checkShapedWidth, renderTitle, recommendTypography, fitCaption, productionPack, BUNDLED_FONTS,
-  typographyNames, TITLE_STYLES, graphemeCount } from "../dist/index.js";
+  typographyNames, TITLE_STYLES, graphemeCount, queryTypography, compareSpecimen } from "../dist/index.js";
 const catalog=loadCatalog();
 const annotations={readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false};
 const profile=z.enum(["720x1280","1080x1920"]).default("720x1280");
@@ -106,13 +106,21 @@ export function createServer(){
     "Search the canonical catalog by genre, font family, effect or use. Result includes exact font provenance or style commands. Page with offset and limit.",
     z.strictObject({query:z.string().max(200).default(""),kind:kind.optional(),limit:z.number().int().min(1).max(25).default(12),offset:z.number().int().min(0).max(10000).default(0)}),
     ({query,kind,limit,offset})=>{const all=searchCatalog(query,kind,catalog),matches=all.slice(offset,offset+limit);return output({catalogVersion:catalog.schema_version,total:all.length,offset,matches,nextOffset:offset+matches.length<all.length?offset+matches.length:null});});
+  register(server,"mck_query_database","Query normalized typography database",
+    "Apply structured AND filters by exact family, declared license, weight, intended use, genre and free text. Each row includes provenance and bounded prior-corpus evidence; prior evidence is not a measurement of new text.",
+    z.strictObject({kind:kind.optional(),family:z.string().min(1).max(128).optional(),license:z.string().min(1).max(128).optional(),weight:z.enum(["normal","bold"]).optional(),use:z.string().min(1).max(128).optional(),genre:z.string().min(1).max(128).optional(),query:z.string().max(200).default(""),limit:z.number().int().min(1).max(25).default(12),offset:z.number().int().min(0).max(10000).default(0)}),
+    ({limit,offset,...filter})=>{const rows=queryTypography(filter,catalog),matches=rows.slice(offset,offset+limit);return output({catalogVersion:catalog.schema_version,total:rows.length,offset,matches,nextOffset:offset+matches.length<rows.length?offset+matches.length:null});});
   register(server,"mck_font_details","Font source and license",
     "Look up one bundled Unicode Malayalam family (exact family from catalog); returns original asset SHA-256, source, license file, available weights, and any measured coverage in the catalog.",
     z.strictObject({family:z.string().min(1).max(128)}),({family})=>output(fontDetails(family)));
   register(server,"mck_compare_fonts","Measure Malayalam text across fonts",
     "Compare actual Pango-shaped widths, available width, missing glyphs and substitution for 1–6 bundled families. A passing horizontal check does not certify final video readability.",
-    z.strictObject({text:title,families:z.array(z.string().min(1).max(128)).min(1).max(6),weight,profile}),
-    ({text,families,weight,profile})=>{if(text.split("\n").length>3)throw Error("Compare up to three lines");const results=[];for(const family of [...new Set(families)]){const f=fontDetails(family);if(!f.weights.includes(weight)){results.push({family,weight,measured:false,coveragePass:false,fits:false,reason:"Requested weight is not shipped"});continue;}try{const result=checkShapedWidth({format:"srt",cues:[{index:1,startMs:0,endMs:3000,text}]},frameProfile(profile),family,weight);results.push({family,weight,measured:true,coveragePass:result.missingGlyphs===0&&result.fallbackLines===0,fits:result.overflow===0&&result.missingGlyphs===0&&result.fallbackLines===0,report:previewReport(result)});}catch(error){results.push({family,weight,measured:false,coveragePass:false,fits:false,reason:error instanceof Error?error.message:"Measurement failed"});}}return output({profile,engine:"Pango native",results});});
+    z.strictObject({text:title,families:z.array(z.string().min(1).max(128)).min(1).max(6),weight,profile,fontSizePx:z.number().int().min(8).max(256).optional()}),
+    ({text,families,weight,profile,fontSizePx})=>{if(text.split("\n").length>3)throw Error("Compare up to three lines");const results=[];for(const family of [...new Set(families)]){const f=fontDetails(family);if(!f.weights.includes(weight)){results.push({family,weight,measured:false,coveragePass:null,fits:null,reason:"Requested weight is not shipped"});continue;}
+      const e=compareSpecimen(text,{family,weight,profile,...(fontSizePx?{fontSizePx}:{})}).results[0];
+      if(!e||e.status!=="measured"||!e.report){results.push({family,weight,measured:false,coveragePass:null,fits:null,integrity:e?.integrity??"failed",reason:e?.reason??"Measurement unavailable"});continue;}
+      results.push({family,weight,measured:true,integrity:e.integrity,licenseSha256:e.licenseSha256,coveragePass:e.coverage==="supported-for-specimen",fits:e.horizontalFit,report:previewReport(e.report)});}
+      return output({profile,engine:"Pango native",scope:"Submitted specimen only; no visual quality certification.",results});});
   register(server,"mck_check_captions","Check subtitle timing and text",
     "Check plain SRT or WebVTT for cue timing, overlap, grapheme reading rate, line length and QC problems. This is text QC, not shaped width or video review.",
     z.strictObject({subtitles:input,format}),
