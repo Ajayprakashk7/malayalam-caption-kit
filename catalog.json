@@ -18,6 +18,7 @@
       ],
       "license": "OFL-1.1",
       "license_file": "fonts/licenses/Noto-OFL.txt",
+      "license_sha256": "1df18163a0bf60f02131401ba1609df90051f40c4047684dda1c8a2e9586f7f2",
       "source": "https://github.com/google/fonts/tree/main/ofl/notosansmalayalam",
       "weights": [
         "normal",
@@ -35,6 +36,7 @@
       ],
       "license": "OFL-1.1",
       "license_file": "fonts/licenses/Noto-OFL.txt",
+      "license_sha256": "1df18163a0bf60f02131401ba1609df90051f40c4047684dda1c8a2e9586f7f2",
       "source": "https://github.com/google/fonts/tree/main/ofl/notoserifmalayalam",
       "weights": [
         "normal",
@@ -52,6 +54,7 @@
       ],
       "license": "OFL-1.1",
       "license_file": "fonts/licenses/Anek-OFL.txt",
+      "license_sha256": "de62be758bba267e653a5f457dfebb4680957e2c343eb3e7de15aff4746bed05",
       "source": "https://github.com/google/fonts/tree/main/ofl/anekmalayalam",
       "weights": [
         "normal",
@@ -74,6 +77,7 @@
       ],
       "license": "OFL-1.1",
       "license_file": "fonts/licenses/Manjari-OFL.txt",
+      "license_sha256": "2e144823e28b854ff5e1d41db9a2180fdb1d8e44a71c2ae4fca5c4b2a5adde4c",
       "source": "https://github.com/smc/manjari",
       "weights": [
         "normal",
@@ -91,6 +95,7 @@
       ],
       "license": "OFL-1.1",
       "license_file": "fonts/licenses/Dyuthi-LICENSE.txt",
+      "license_sha256": "3c039a91d61ba6b48397d0c1b1af9306686c79cfd0bd0735089b8499955a3e30",
       "source": "https://github.com/smc/Dyuthi",
       "weights": [
         "normal"
@@ -112,6 +117,7 @@
       ],
       "license": "OFL-1.1",
       "license_file": "fonts/licenses/Rachana-LICENSE.txt",
+      "license_sha256": "8454343e7d16a7b4ee5ddc594ee67761531a4ca84cb47cf2a8196223b3d568ac",
       "source": "https://github.com/smc/Rachana",
       "weights": [
         "normal",
@@ -130,6 +136,7 @@
       ],
       "license": "OFL-1.1",
       "license_file": "fonts/licenses/Chilanka-OFL.txt",
+      "license_sha256": "f7516c3dde20383922ee27750d432cc2b95b4ba275204d374b7305ef95ed2d14",
       "source": "https://github.com/smc/Chilanka",
       "weights": [
         "normal"
@@ -146,6 +153,7 @@
       ],
       "license": "OFL-1.1",
       "license_file": "fonts/licenses/Baloo-OFL.txt",
+      "license_sha256": "ad09b05dc8bc678c9daf7c4c5f7ef1f55e5726127f4330b2e98e40b9dffcb860",
       "source": "https://github.com/google/fonts/tree/main/ofl/baloochettan2",
       "weights": [
         "normal",

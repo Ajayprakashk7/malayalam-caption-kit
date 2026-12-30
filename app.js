@@ -1,7 +1,7 @@
 const el=id=>document.getElementById(id);
 const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const hosted=location.hostname!=="127.0.0.1"&&location.hostname!=="localhost"||document.documentElement.dataset.hosted==="true";
-let catalog,token,kind="",searchSeq=0,titleBlob,captionBlob,packBlob,titleRev=0,captionRev=0,packRev=0;
+let catalog,token,kind="font",searchSeq=0,titleBlob,captionBlob,packBlob,titleRev=0,captionRev=0,packRev=0;
 const aliases=new Map();
 const safeLink=(href,text)=>{const a=node("a","",text);a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a;};
 function notice(id,text){el(id).textContent=text;}
@@ -315,12 +315,27 @@ function setupCompare(){
   if(hosted){notice("compare-method","Browser width estimate");notice("compare-scope","Estimates width using packaged browser fonts. Glyph coverage, fallback and native horizontal fit are not verified here. Open the local studio for native Pango evidence.");el("compare-run").textContent="Estimate both widths";}
   el("compare-run").addEventListener("click",runComparison);
 }
+function setGalleryKind(value){
+  kind=value;
+  for(const b of el("tabs").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.kind===kind));
+  el("query").placeholder=kind==="font"?"Search typefaces, e.g. Manjari":kind==="caption"?"Search caption styles, e.g. high contrast":kind==="title"?"Search titles, e.g. history":"Search fonts, genres and effects";
+}
+function jumpToGallery(){const heading=el("browse-title");heading.focus({preventScroll:true});heading.scrollIntoView({block:"start",behavior:"instant"});}
 async function search(){
   const current=++searchSeq;
   try{const q=new URLSearchParams({q:el("query").value});if(kind)q.set("kind",kind);
     const results=hosted?searchStatic(el("query").value,kind):await json("./api/find?"+q);
     if(current!==searchSeq)return;el("cards").replaceChildren();el("result-count").textContent=results.length+(results.length===1?" result":" results");
-    for(const r of results)addCard(r);
+    if(!kind&&results.length){
+      const groups=[["font","Typefaces"],["caption","Caption styles"],["title","Rendered title treatments"]];
+      for(const [k,label] of groups){
+        const matches=results.filter(x=>x.kind===k);if(!matches.length)continue;
+        const heading=node("div","gallery-group");
+        heading.setAttribute("role","heading");heading.setAttribute("aria-level","3");
+        heading.append(node("span","",label),node("span","gallery-group-count",String(matches.length)));el("cards").append(heading);
+        for(const match of matches)addCard(match);
+      }
+    }else for(const r of results)addCard(r);
     if(!results.length)el("cards").append(node("p","","No matching fonts or styles. Try a different term."));
   }catch(e){if(current===searchSeq)notice("result-count",e.message);}
 }
@@ -371,7 +386,7 @@ async function exportPack(){
 }
 (async()=>{
   try{if(hosted)catalog=await json("./catalog.json");else [catalog,{token}]=await Promise.all([json("./api/catalog"),json("./api/session")]);
-    for(const [id,n] of [["font-count",catalog.fonts.length],["caption-count",catalog.caption_styles.length],["title-count",catalog.title_styles.length]])el(id).textContent=n;
+    for(const [id,n] of [["font-count",catalog.fonts.length],["browser-color-count",(catalog.browser_only_fonts??[]).length],["caption-count",catalog.caption_styles.length],["title-count",catalog.title_styles.length]])el(id).textContent=n;
     for(const [id,records] of [["title-style",catalog.title_styles],["caption-style",catalog.caption_styles]])for(const r of records){const o=node("option","",titleName(r.id)+" · "+r.font);o.value=r.id;el(id).append(o);}
     await loadFonts();setupCompare();await search();featureFont(0);updateStage();setupHosted();
     el("prev-font").addEventListener("click",()=>featureFont(-1));el("next-font").addEventListener("click",()=>featureFont(1));
@@ -390,10 +405,13 @@ async function exportPack(){
     for(const id of ['title-style','title-text','title-profile'])el(id).addEventListener('input',()=>{resetTitle();resetPack();updateStage();});
     for(const id of ['caption-style','caption-format','caption-text','caption-profile'])el(id).addEventListener('input',()=>{resetCaption();resetPack();updateStage();});
     el("mood").addEventListener("input",()=>{resetTitle();resetCaption();});
-    el("query").addEventListener("input",search);el("specimen").addEventListener("input",()=>{for(const sample of el("cards").querySelectorAll('.specimen'))if(sample.dataset.loaded==='true')sample.textContent=el('specimen').value;});
+    el("query").addEventListener("input",()=>{el("quick-query").value=el("query").value;search();});el("specimen").addEventListener("input",()=>{for(const sample of el("cards").querySelectorAll('.specimen'))if(sample.dataset.loaded==='true')sample.textContent=el('specimen').value;});
     el('specimen-size').addEventListener('input',()=>{const size=el('specimen-size').value;el('size-value').value=size;document.documentElement.style.setProperty('--specimen-size',size+'px');});
     for(const b of document.querySelectorAll('.editor-nav button'))b.addEventListener('click',()=>showEditor(b.dataset.mode));
-    for(const b of el("tabs").querySelectorAll("button"))b.addEventListener("click",()=>{kind=b.dataset.kind;for(const other of el("tabs").querySelectorAll("button"))other.setAttribute("aria-pressed",String(other===b));search();});
+    for(const b of el("tabs").querySelectorAll("button"))b.addEventListener("click",()=>{setGalleryKind(b.dataset.kind);search();});
+    el("hero-titles").addEventListener("click",()=>{el("query").value="";el("quick-query").value="";setGalleryKind("title");search();jumpToGallery();});
+    el("quick-query").disabled=false;el("quick-submit").disabled=false;
+    el("quick-search").addEventListener("submit",e=>{e.preventDefault();el("query").value=el("quick-query").value;setGalleryKind("");search();jumpToGallery();});
     el("render").addEventListener("click",renderTitle);el("recommend-title").addEventListener("click",()=>recommend("title"));el("recommend-caption").addEventListener("click",()=>recommend("caption"));el("pack").addEventListener("click",exportPack);el("caption-check").addEventListener("click",()=>caption("check"));el("caption-export").addEventListener("click",()=>caption("export"));
   }catch(e){notice("result-count",e.message);}
 })();
