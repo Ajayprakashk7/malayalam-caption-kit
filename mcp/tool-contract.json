@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "server": "malayalam-caption-kit-mcp",
-  "adapterVersion": "0.1.0",
+  "adapterVersion": "0.2.0",
   "transport": "stdio",
   "tools": [
     {
@@ -17,6 +17,86 @@
             "maxLength": 128
           }
         },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mck_build_cue_overlay_pack",
+      "title": "Build native timed caption overlay handoff",
+      "description": "Generate real transparent full-frame PNGs per unique source cue, exact editable SRT and original UTF-8 input, licensed fonts and frame-start placement ledger. Explicit profile, frame rate and footage duration required. Default is receipt only; opt in to the binary ZIP (contains submitted text). Manual editor handoff, not a native editor project or certified destination import.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "captions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "format": {
+            "default": "srt",
+            "type": "string",
+            "enum": [
+              "srt",
+              "vtt"
+            ]
+          },
+          "captionStyle": {
+            "type": "string",
+            "enum": [
+              "classic",
+              "cinema",
+              "modern",
+              "editorial",
+              "high-contrast",
+              "documentary",
+              "classic-text",
+              "traditional"
+            ]
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "720x1280",
+              "1080x1920"
+            ]
+          },
+          "fps": {
+            "type": "string",
+            "enum": [
+              "24",
+              "25",
+              "30",
+              "50",
+              "60",
+              "24000/1001",
+              "30000/1001",
+              "60000/1001"
+            ]
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600000
+          },
+          "includeArchive": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "captions",
+          "captionStyle",
+          "profile",
+          "fps",
+          "durationMs"
+        ],
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false
       },

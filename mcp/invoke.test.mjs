@@ -17,11 +17,11 @@ const call=(tool,args={},...flags)=>{
   assert.equal(p.stderr,"");assert.equal(p.status,0,p.stdout);return JSON.parse(p.stdout);
 };
 const sample="1\n00:00:00,000 --> 00:00:04,000\nകേരളം";
-test("schema is genuine 14-tool local MCP contract; JSON invoke matches real protocol result",async()=>{
+test("schema is genuine 15-tool local MCP contract; JSON invoke matches real protocol result",async()=>{
   const p=spawnSync(process.execPath,[invoke,"schema"],{encoding:"utf8",timeout:15_000});
   assert.equal(p.status,0,p.stdout);assert.equal(p.stderr,"");
   const tools=JSON.parse(p.stdout).tools,contract=JSON.parse(readFileSync(new URL("./tool-contract.json",import.meta.url),"utf8"));
-  assert.equal(tools.length,14);
+  assert.equal(tools.length,15);
   assert.deepEqual(tools.map(({name,title,description,inputSchema,annotations})=>({name,title,description,inputSchema,annotations})).sort((a,b)=>a.name.localeCompare(b.name)),contract.tools);
   const args={target:"browser-preview",role:"title",family:"Nupuram",axes:[{tag:"SOFT",value:77}]};
   const r=call("mck_plan_typography",args);
@@ -112,4 +112,12 @@ test("one-shot title blocker includes typed native dimensions without source tex
   assert.equal(r.status,1);const {error}=JSON.parse(r.stdout);assert.equal(error.code,"TOOL_FAILED");
   assert.equal(error.fitFailure.code,"TITLE_INK_OVERFLOW");assert.ok(error.fitFailure.inkWidthPx>error.fitFailure.usableWidthPx);
   assert.equal(error.fitFailure.artifactCreated,false);assert.ok(!r.stdout.includes(text));
+});
+
+test("one-shot cue overlay archive requires explicit binary opt-in and returns exact digest",{skip:!native||!existsSync(fileURLToPath(new URL("../native/bin/mck-pango-cue-overlay",import.meta.url)))},()=>{
+  const args={captions:sample,format:"srt",captionStyle:"classic",profile:"720x1280",fps:"24",durationMs:4000};
+  const receipt=call("mck_build_cue_overlay_pack",args);assert.equal(receipt.result.archiveIncluded,false);assert.equal(receipt.artifact,undefined);
+  const binary=call("mck_build_cue_overlay_pack",{...args,includeArchive:true},"--include-binary");
+  const bytes=Buffer.from(binary.artifact.base64,"base64");assert.equal(sha(bytes),binary.result.sha256);assert.equal(sha(bytes),receipt.result.sha256);assert.equal(bytes.readUInt32LE(0),0x04034b50);
+  for(const [a,flags] of [[{...args,includeArchive:true},[]],[args,["--include-binary"]]]){const denied=raw(JSON.stringify({tool:"mck_build_cue_overlay_pack",arguments:a}),...flags);assert.equal(denied.status,2);assert.equal(JSON.parse(denied.stdout).error.code,"INVALID_REQUEST");}
 });

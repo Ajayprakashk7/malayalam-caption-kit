@@ -8,6 +8,7 @@ import {plainEditorCaptions,alphaProof} from "./editor-pack.js";
 import {loadCatalog} from "./catalog.js";
 import {withVerifiedFontSet} from "./font-integrity.js";
 import {checkShapedWidth} from "./shape.js";
+import {CaptionFitError} from "./fit-error.js";
 import {typographyProfile,typographyStyle,bundledFontsDirectory} from "./typography.js";
 import {frameProfile,zipFiles} from "./production.js";
 import {parseSubtitles,writeSubtitles} from "./formats.js";
@@ -15,6 +16,7 @@ import {startsWithOrphanSign} from "./grapheme.js";
 
 const rates={"24":[24,1],"25":[25,1],"30":[30,1],"50":[50,1],"60":[60,1],"24000/1001":[24000,1001],"30000/1001":[30000,1001],"60000/1001":[60000,1001]} as const;
 export type OverlayRate=keyof typeof rates;
+export const OVERLAY_RATES=Object.freeze(Object.keys(rates) as OverlayRate[]);
 export interface CueOverlayInput{
   captions:string;format:"srt"|"vtt";captionStyle:string;profile:"720x1280"|"1080x1920";
   fps:OverlayRate;durationMs:number;
@@ -48,13 +50,15 @@ export function cueOverlayPack(input:CueOverlayInput){
   if(!styleRow||styleRow.font!==style.font||styleRow.weight!==style.weight||!font||!font.weights.includes(style.weight))
     throw Error("Caption preset and verified catalog disagree");
   return withVerifiedFontSet(assets=>{
-    let fit:ReturnType<typeof checkShapedWidth>|undefined;
+    let fit:ReturnType<typeof checkShapedWidth>|undefined,last:ReturnType<typeof checkShapedWidth>|undefined;
     for(const size of [...new Set([1,.95,.9,.85,.8,.75].map(r=>Math.ceil(vertical.fontSize*r)))]){
       const m=checkShapedWidth(doc,{...vertical,fontSize:size},style.font,style.weight);
-      if(m.missingGlyphs||m.fallbackLines||m.fontIntegrity!=="verified-bundled")throw Error("Missing or substituted caption glyphs");
+      last=m;
+      if(m.fontIntegrity!=="verified-bundled")throw Error("Caption font integrity check failed");
+      if(m.missingGlyphs||m.fallbackLines)throw new CaptionFitError(m,"exact-source-lines",vertical.fontSize);
       if(!m.overflow){fit=m;break;}
     }
-    if(!fit)throw Error("Exact caption lines do not fit; revise source explicitly");
+    if(!fit){if(last)throw new CaptionFitError(last,"exact-source-lines",vertical.fontSize);throw Error("Caption measurement unavailable");}
     const srt=writeSubtitles({...doc,format:"srt"},"srt");
     if(JSON.stringify(parseSubtitles(srt,"captions.srt").cues)!==JSON.stringify(doc.cues))throw Error("SRT preservation check failed");
     const files=new Map<string,Buffer>([["captions.srt",Buffer.from(srt)],["source/captions."+input.format,Buffer.from(input.captions)]]);

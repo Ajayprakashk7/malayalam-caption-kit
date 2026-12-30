@@ -21,12 +21,12 @@ test("stdio entry starts when launched through a symlinked installation director
     symlinkSync(dirname(server),alias,process.platform==="win32"?"junction":"dir");
     const transport=new StdioClientTransport({command:process.execPath,args:[join(alias,"server.mjs")]});
     await client.connect(transport);
-    assert.equal((await client.listTools()).tools.length,14);
+    assert.equal((await client.listTools()).tools.length,15);
     assert.equal((await call(client,"mck_capabilities")).structuredContent.transport,"stdio");
   }finally{await client.close();rmSync(root,{recursive:true,force:true});}
 });
 test("actual MCP stdio handshake and catalog, strict inputs",()=>context(async c=>{
-  const {tools}=await c.listTools();assert.equal(tools.length,14);assert.ok(tools.every(t=>t.annotations.readOnlyHint&&t.annotations.openWorldHint===false));
+  const {tools}=await c.listTools();assert.equal(tools.length,15);assert.ok(tools.every(t=>t.annotations.readOnlyHint&&t.annotations.openWorldHint===false));
   const actual=tools.map(({name,title,description,inputSchema,annotations})=>({name,title,description,inputSchema,annotations})).sort((a,b)=>a.name.localeCompare(b.name));
   const contract=JSON.parse(readFileSync(new URL("./tool-contract.json",import.meta.url),"utf8"));assert.deepEqual(actual,contract.tools,"MCP contract changed without regenerating the versioned snapshot");
   const caps=await call(c,"mck_capabilities");assert.equal(caps.structuredContent.network,false);
@@ -153,3 +153,40 @@ test("native title failure identifies measured overflow and glyph coverage separ
   const success=await call(c,"mck_render_title",{text,style:"heritage"});assert.equal(success.isError??false,false);assert.ok(success.content.some(x=>x.type==="image"));
   const glyph=await call(c,"mck_render_title",{text:"\u{10ffff}",style:"noir"});assert.equal(glyph.structuredContent.fitFailure.code,"TITLE_GLYPH_COVERAGE");
 }));
+
+const overlayNative=existsSync(fileURLToPath(new URL("../native/bin/mck-pango-cue-overlay",import.meta.url)))&&native;
+const overlaySource="1\n00:00:00,001 --> 00:00:03,800\nകേരളത്തിന്റെ കഥകൾ\n\n2\n00:00:04,100 --> 00:00:08,000\nഅവൾ ഒരു കഥ പറഞ്ഞു.\n\n3\n00:00:08,250 --> 00:00:12,000\nകേരളത്തിന്റെ കഥകൾ\n";
+const overlayArgs={captions:overlaySource,format:"srt",captionStyle:"classic",profile:"720x1280",fps:"30000/1001",durationMs:12000};
+function zipEntries(zip){let p=0;const map=new Map();while(zip.readUInt32LE(p)===0x04034b50){const size=zip.readUInt32LE(p+18),n=zip.readUInt16LE(p+26),e=zip.readUInt16LE(p+28),offset=p+30+n+e;const name=zip.toString("utf8",p+30,p+30+n);assert.ok(!map.has(name));map.set(name,zip.subarray(offset,offset+size));p=offset+size;}return map;}
+test("cue overlay tool verifies actual native archive, exact SRT and frame-start placement without receipt text leakage",{skip:!overlayNative},()=>context(async c=>{
+  const caps=await call(c,"mck_capabilities");assert.equal(caps.structuredContent.nativeHelpersPresent.cueOverlay,true);assert.equal(caps.structuredContent.cueOverlay.uniqueArtworkMax,24);
+  const receipt=await call(c,"mck_build_cue_overlay_pack",overlayArgs);
+  assert.equal(receipt.isError??false,false);assert.equal(receipt.structuredContent.archiveIncluded,false);assert.ok(!receipt.content.some(x=>x.type==="resource"));assert.ok(!JSON.stringify(receipt).includes("കേരളത്തിന്റെ"));
+  const r=await call(c,"mck_build_cue_overlay_pack",{...overlayArgs,includeArchive:true});assert.equal(r.isError??false,false);
+  const zip=Buffer.from(r.content.find(x=>x.type==="resource").resource.blob,"base64");
+  assert.equal(zip.length,r.structuredContent.bytes);assert.equal(sha(zip),r.structuredContent.sha256);assert.equal(sha(zip),receipt.structuredContent.sha256);
+  const map=zipEntries(zip),placement=JSON.parse(map.get("placement.json")),manifest=JSON.parse(map.get("manifest.json"));
+  assert.equal(map.get("source/captions.srt").toString(),overlaySource);
+  const {parseSubtitles}=await import("../dist/index.js");
+  assert.deepEqual(parseSubtitles(map.get("captions.srt").toString(),"x.srt").cues,parseSubtitles(overlaySource,"source.srt").cues);
+  assert.deepEqual(placement.frameRate,{numerator:30000,denominator:1001});
+  for(const cue of placement.cues){assert.equal(cue.startFrame,Math.ceil(cue.startMs*30000/1001000));assert.equal(cue.endFrameExclusive,Math.ceil(cue.endMs*30000/1001000));}
+  assert.equal(placement.cues[0].file,placement.cues[2].file);assert.equal(placement.artworks.length,2);
+  for(const item of manifest.files){assert.equal(sha(map.get(item.path)),item.sha256);assert.equal(map.get(item.path).length,item.bytes);}
+  for(const art of placement.artworks){const png=map.get(art.file);assert.equal(sha(png),art.sha256);assert.equal(png.readUInt32BE(16),720);assert.equal(png.readUInt32BE(20),1280);assert.equal(png[25],6);assert.ok(art.alpha.visiblePixels>0&&art.alpha.transparentPixels>720*1280*.9);}
+  for(const args of [{...overlayArgs,fps:"29.97"},{...overlayArgs,durationMs:1},{...overlayArgs,durationMs:600001},{...overlayArgs,path:"/tmp/PRIVATE_CANARY"},{...overlayArgs,profile:undefined},{...overlayArgs,captions:overlaySource.replace("00:00:04,100","00:00:03,700")},{...overlayArgs,captions:"1\n00:00:00,000 --> 00:00:05,000\n"+ "W".repeat(60)}]){
+    const denied=await call(c,"mck_build_cue_overlay_pack",args);assert.ok(denied.isError);assert.ok(!JSON.stringify(denied).includes("PRIVATE_CANARY"));assert.ok(denied.content.every(x=>x.type!=="resource"));
+  }
+}));
+test("overlay operation cancellation cleans private render directory and leaves unrelated data",{skip:!overlayNative||process.platform==="win32"},async()=>{
+  const root=mkdtempSync(join(tmpdir(),"mck-overlay-cancel-"));writeFileSync(join(root,"keep"),"unrelated");
+  const c=new Client({name:"mck-overlay-cancel",version:"1"});const transport=new StdioClientTransport({command:process.execPath,args:[server],env:{TMPDIR:root,TMP:root,TEMP:root}});
+  const captions=Array.from({length:24},(_,i)=>{const timing=n=>new Date(n*1000).toISOString().slice(11,23).replace(".",",");return `${i+1}\n${timing(i*3)} --> ${timing(i*3+2)}\nകേരളം കഥ ${i+1}`}).join("\n\n");
+  try{await c.connect(transport);const ctrl=new AbortController();
+    const pending=c.callTool({name:"mck_build_cue_overlay_pack",arguments:{...overlayArgs,captions,profile:"1080x1920",durationMs:72000,includeArchive:true}},{signal:ctrl.signal}).then(result=>({result}),error=>({error}));
+    await until(()=>readdirSync(root).some(name=>name.startsWith("mck-operation-")&&readdirSync(join(root,name)).some(n=>n.startsWith("mck-overlay-"))),"live overlay rendering");
+    ctrl.abort();assert.ok((await pending).error);
+    await until(()=>readdirSync(root).length===1,"overlay cancellation cleanup");assert.deepEqual(readdirSync(root),["keep"]);
+    assert.equal((await call(c,"mck_capabilities")).structuredContent.nativeHelpersPresent.cueOverlay,true);
+  }finally{await c.close();rmSync(root,{recursive:true,force:true});}
+});

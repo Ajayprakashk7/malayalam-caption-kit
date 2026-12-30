@@ -30,7 +30,7 @@ Without native helpers, provide a browser preview or plan-only result with that 
 
 ## 4. Render and verify
 
-Use mck_render_title for one native title, mck_render_title_lockup for measured bilingual hierarchy, or the matching local CLI. Use mck_export_captions for measured ASS and mck_build_editor_pack for editable SRT/PNG handoff.
+Use mck_render_title for one native title, mck_render_title_lockup for measured bilingual hierarchy, or the matching local CLI. Use mck_export_captions for measured ASS and mck_build_editor_pack for editable SRT/PNG handoff. If a destination cannot preserve Malayalam shaping, use mck_build_cue_overlay_pack with actual footage profile, rational FPS and duration to obtain full-frame transparent PNGs, exact SRT and frame-start placement. Ask only for missing material timing metadata; no guessing, retiming or duplicate SRT/image render.
 
 Verify the actual artifact exists, is nonempty, matches the receipt SHA-256 and bytes, has expected frame dimensions/role proof, and retains rights documentation. Assess negative space, hierarchy, actual background contrast and mobile legibility against intended footage. Without footage and destination-renderer inspection, label creative/destination checks pending. A checksum proves an artifact, not cinematic quality or Malayalam correctness.
 

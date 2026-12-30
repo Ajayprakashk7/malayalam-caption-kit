@@ -41,6 +41,7 @@ Launch locally with `node /absolute/path/to/malayalam-caption-kit/mcp/server.mjs
 | mck_export_captions | Complete measured ASS text + receipt |
 | mck_build_production_pack | Actual ZIP receipt and opt-in embedded archive |
 | mck_build_editor_pack | Portable SRT, transparent title PNG, licensed fonts and placement recipe; optional archive |
+| mck_build_cue_overlay_pack | Native transparent PNG cue artwork, exact editable subtitles and frame placement; optional archive |
 
 The native operations fail clearly when optional native tools are not built. Use exact catalog style/family IDs. One native compute request at a time, 25-second cancellation budget (POSIX subprocess group teardown; Windows native helpers are not certified). The server owns a private temporary directory per operation and removes it after normal completion, cancellation, client disconnect or graceful server termination. An uncatchable system/process kill can leave temporary data behind; the server cannot promise cleanup in that case. Up to 100 subtitle cues per MCP call; split longer documents or use CLI. An embedded ZIP may not be supported by every client; the CLI is the reliable fallback. A positive fit check is not visual, linguistic, or final-video approval.
 
@@ -109,7 +110,7 @@ not publish or write user files.
 
 By default, binary outputs contain a checksum/size receipt, and ASS export
 omits the generated subtitle body. For actual asset delivery add
-`--include-binary` on title or lockup calls; on production-pack calls also set
+`--include-binary` on title or lockup calls; on production/editor/cue-overlay pack calls also set
 `"includeArchive":true` in arguments. Add `--include-text` for the complete ASS
 body. Explicit results are verified against declared SHA-256 and byte counts.
 Do not send those assets or private scripts to a remote model unless the
@@ -231,3 +232,28 @@ the same diagnosis. All failed outputs remain absent. Try a different
 declared style using exactly the original words; if needed, explicitly
 approve edited wording or up to two line breaks. A successful alternative
 must still be rendered and checked; a failure receipt is not a rendering.
+
+
+### Native caption overlay handoff
+
+Use the same local operation as the [cue-overlays CLI/API](../docs/cue-overlay-pack.md)
+when the destination cannot preserve Malayalam glyph shaping. Supply the actual
+plain SRT/VTT, exact caption preset, explicit vertical profile, accurate frame
+rate (including supported rational rates) and declared footage duration. No
+footage is read, and no source lines or milliseconds are changed.
+
+```json
+{"tool":"mck_build_cue_overlay_pack","arguments":{"captions":"1\n00:00:00,001 --> 00:00:03,999\nകേരളം","format":"srt","captionStyle":"classic","profile":"720x1280","fps":"30000/1001","durationMs":4000}}
+```
+
+Pipe into `node mcp/invoke.mjs call` for a hash-and-size receipt only. For
+actual ZIP bytes explicitly add `"includeArchive":true` to arguments and
+`--include-binary` to the command. The archive contains submitted text;
+only share it with an authorized destination. The local MCP operation uses
+the existing 25-second worker limit, 100 cues, 24 unique PNG artworks,
+48 KiB input, 4 MiB aggregate PNG and 7 MiB ZIP bounds. Narrow the segment
+or use longer-running local CLI if necessary; do not arbitrarily retime
+or drop cues. The receipt alone is not a delivered asset. The package is not
+a CapCut project or plugin, no destination import or footage contrast is
+certified. The adapter version is 0.2.0 with 15 tool schemas; the preceding
+14 tool schemas are unchanged.

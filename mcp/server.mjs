@@ -9,7 +9,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadCatalog, searchCatalog, frameProfile, parseSubtitles, checkDocument, REEL_PROFILE,
   checkShapedWidth, renderTitle, recommendTypography, fitCaption, productionPack, BUNDLED_FONTS,
-  typographyNames, TITLE_STYLES, graphemeCount, queryTypography, compareSpecimen, renderTitleLockup, LOCKUP_THEMES, editorPack, planTypographyRecipe, fixedNativeTitleAxes } from "../dist/index.js";
+  typographyNames, TITLE_STYLES, graphemeCount, queryTypography, compareSpecimen, renderTitleLockup, LOCKUP_THEMES, editorPack, cueOverlayPack, OVERLAY_RATES, planTypographyRecipe, fixedNativeTitleAxes } from "../dist/index.js";
 import {CaptionFitError} from "../dist/fit-error.js";
 import {TitleFitError} from "../dist/title.js";
 const catalog=loadCatalog();
@@ -25,7 +25,7 @@ const titleStyle=z.enum(Object.keys(TITLE_STYLES));
 const captionStyle=z.enum(typographyNames());
 const weight=z.enum(["normal","bold"]).default("normal");
 const pngLimit=4*1024*1024,zipLimit=7*1024*1024;
-const version="0.1.0";
+const version="0.2.0";
 function sha(bytes){return createHash("sha256").update(bytes).digest("hex");}
 function output(data){
   const text=JSON.stringify(data);
@@ -57,7 +57,7 @@ function fontDetails(family){
   return {...f,arbitraryNativeAxisOverrides:false,nativeFixedTitleStyles:fixedStyleList(family)};
 }
 const handlers=new Map();
-const heavy=new Set(["mck_compare_fonts","mck_recommend_typography","mck_render_title","mck_render_title_lockup","mck_export_captions","mck_build_production_pack","mck_build_editor_pack"]);
+const heavy=new Set(["mck_compare_fonts","mck_recommend_typography","mck_render_title","mck_render_title_lockup","mck_export_captions","mck_build_production_pack","mck_build_editor_pack","mck_build_cue_overlay_pack"]);
 let active=false;
 let activeOperation=null;
 const failure=text=>({isError:true,content:[{type:"text",text}]});
@@ -131,7 +131,8 @@ export function createServer(){
     z.strictObject({}),()=>output({adapterVersion:version,catalogVersion:catalog.schema_version,transport:"stdio",network:false,
       profiles:catalog.profiles,fonts:catalog.fonts.length,browserOnlyFonts:catalog.browser_only_fonts?.length??0,titleStyles:catalog.title_styles.length,captionStyles:catalog.caption_styles.length,
       nativeCustomization:{namedWeights:["normal","bold"],arbitraryAxisOverrides:false,fixedTitleStyles:fixedStyleList(),scope:"Fixed axes are built into named title presets; no arbitrary native axes or new render evidence from capability listing."},
-      nativeHelpersPresent:{measure:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url))),title:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title",import.meta.url))),lockup:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title-lockup",import.meta.url)))},
+      nativeHelpersPresent:{measure:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url))),title:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title",import.meta.url))),lockup:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title-lockup",import.meta.url))),cueOverlay:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-cue-overlay",import.meta.url)))},
+      cueOverlay:{frameRates:OVERLAY_RATES,durationMsMax:600000,cuesMax:100,uniqueArtworkMax:24,archiveBytesMax:zipLimit,scope:"Native PNG cue assets and exact editable source; manual destination placement only."},
       limitations:"No arbitrary file input/output, no network, no publishing. Native checks require the local build."}));
   register(server,"mck_search_catalog","Search licensed fonts and styles",
     "Search the canonical catalog by genre, font family, effect or use. Result includes exact font provenance or style commands. Page with offset and limit.",
@@ -187,6 +188,10 @@ export function createServer(){
     "Generate editable UTF-8 SRT preserving exact millisecond cues, transparent native title PNG, verified original font files and licenses, placement and style recipes, and checksummed ZIP. Suitable for documented manual CapCut SRT/PNG imports where available, not a native CapCut project or certified editor rendering. Optional archive resource may contain submitted source text.",
     z.strictObject({title:z.discriminatedUnion("kind",[z.strictObject({kind:z.literal("legacy"),text:title,style:titleStyle}),z.strictObject({kind:z.literal("lockup"),lockup:z.strictObject({title:z.string().min(1).max(240),translation:z.string().min(1).max(240),metadata:z.string().max(120).optional(),theme:z.enum(Object.keys(LOCKUP_THEMES)).optional(),layout:z.enum(["center","lower-left"]).optional()})})]),captions:input,format,captionStyle,profile,titleStartMs:z.number().int().min(0).max(86400000).optional(),titleEndMs:z.number().int().min(1).max(86400000).optional(),includeAss:z.boolean().default(false),includeArchive:z.boolean().default(false)}),
     ({includeArchive,...args})=>{const r=editorPack(args);if(r.zip.length>zipLimit)throw Error("Editor pack exceeds MCP archive size limit; use local CLI.");const receipt={filename:"editor-handoff.zip",mimeType:"application/zip",bytes:r.zip.length,sha256:sha(r.zip),manifest:r.manifest,archiveIncluded:includeArchive};if(!includeArchive)return output(receipt);return {structuredContent:receipt,content:[{type:"text",text:JSON.stringify(receipt)},{type:"resource",resource:{uri:"mck://editor/"+receipt.sha256+".zip",mimeType:"application/zip",blob:r.zip.toString("base64")}}]};});
+  register(server,"mck_build_cue_overlay_pack","Build native timed caption overlay handoff",
+    "Generate real transparent full-frame PNGs per unique source cue, exact editable SRT and original UTF-8 input, licensed fonts and frame-start placement ledger. Explicit profile, frame rate and footage duration required. Default is receipt only; opt in to the binary ZIP (contains submitted text). Manual editor handoff, not a native editor project or certified destination import.",
+    z.strictObject({captions:input,format,captionStyle,profile:z.enum(["720x1280","1080x1920"]),fps:z.enum(OVERLAY_RATES),durationMs:z.number().int().min(1).max(600000),includeArchive:z.boolean().default(false)}),
+    ({includeArchive,...args})=>{const r=cueOverlayPack(args);if(r.zip.length>zipLimit)throw Error("Cue overlay pack exceeds MCP archive size limit; use local CLI.");const receipt={filename:"cue-overlays.zip",mimeType:"application/zip",bytes:r.zip.length,sha256:sha(r.zip),manifest:r.manifest,archiveIncluded:includeArchive};if(!includeArchive)return output(receipt);return {structuredContent:receipt,content:[{type:"text",text:JSON.stringify(receipt)},{type:"resource",resource:{uri:"mck://cue-overlays/"+receipt.sha256+".zip",mimeType:"application/zip",blob:r.zip.toString("base64")}}]};});
   return server;
 }
 function isDirectEntry(){
