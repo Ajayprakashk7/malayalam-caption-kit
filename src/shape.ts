@@ -44,8 +44,9 @@ function checkShapedWidthInternal(doc:SubtitleDocument, profile:VerticalProfile,
   if(usableWidthPx<=0) throw new Error("No usable caption width");
   const lines:{cue:number;line:number;text:string}[]=[];
   const unique=new Map<string,number>();
-  let bytes=0;
-  for(const cue of doc.cues){
+  let bytes=0,occurrenceBytes=0;
+  for(const [cuePosition,cue] of doc.cues.entries()){
+    if(clinic&&(!cue||cue.index!==cuePosition+1||typeof cue.text!=="string"))throw new Error("Invalid parsed cue position or text");
     assertTextBounds(cue.text);
     if(/[<>]|&(?:[A-Za-z][A-Za-z0-9]*|#\d+|#[xX][0-9a-fA-F]+);/u.test(cue.text))
       throw new Error("Shape check requires plain caption text without markup/entities");
@@ -54,6 +55,13 @@ function checkShapedWidthInternal(doc:SubtitleDocument, profile:VerticalProfile,
       if(/[\x00-\x1f\x7f\u2028\u2029]/u.test(text) || Buffer.byteLength(text)>8192)
         throw new Error("Unsupported control character or oversized line in shape check");
       if(lines.length>=(clinic?256:4096)) throw new Error("Shape check line limit exceeded; split the document");
+      // A duplicated line still produces a separate report occurrence. Bound
+      // total source occurrences as well as the native unique-line input.
+      if(clinic){
+        if(/[\x80-\x9f\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\uFEFF]/u.test(text))throw new Error("Glyph Clinic requires plain caption text without unsupported controls");
+        occurrenceBytes+=Buffer.byteLength(text)+1;
+        if(occurrenceBytes>65536)throw new Error("Glyph Clinic occurrence text limit exceeded; split the document");
+      }
       lines.push({cue:cue.index,line:i+1,text});
       if(!unique.has(text)){
         bytes+=Buffer.byteLength(text)+1;
@@ -92,6 +100,15 @@ function checkShapedWidthInternal(doc:SubtitleDocument, profile:VerticalProfile,
     if(clinic&&(clusters.reduce((sum,c)=>sum+c.unknownGlyphs,0)!==unknownGlyphs||clusters.some(c=>c.substituted)!==!!fallback))throw new Error("Incomplete Pango cluster evidence");
     return {widthPx,heightPx,unknownGlyphs,fallback:!!fallback,clusters};
   });
+  if(clinic){
+    let occurrenceIssues=0;
+    for(const {text} of lines){
+      const m=metrics[unique.get(text)!];
+      if(m.widthPx===0)throw new Error("Glyph Clinic cannot qualify a zero-width caption line");
+      occurrenceIssues+=m.clusters.length;
+      if(occurrenceIssues>4096)throw new Error("Glyph Clinic diagnostic issue limit exceeded; split the document");
+    }
+  }
   const measured=lines.map(({cue,line,text})=>{
     const {widthPx,heightPx,unknownGlyphs,fallback,clusters}=metrics[unique.get(text)!];
     const issues:GlyphClusterIssue[]=[];
@@ -137,6 +154,7 @@ export function checkShapedWidth(doc:SubtitleDocument,profile:VerticalProfile,fo
  * Neither native coverage nor fit establishes linguistic or final-video approval. */
 export function inspectGlyphs(doc:SubtitleDocument,profile:VerticalProfile,font:string,weight:"normal"|"bold"="bold",options:{includeText?:boolean}={}):GlyphClinicReport {
   if(!BUNDLED_FONTS.some(f=>f===font))throw new Error("Glyph Clinic requires an exact bundled font family");
+  if(!doc||(doc.format!=="srt"&&doc.format!=="vtt")||!Array.isArray(doc.cues))throw new Error("Glyph Clinic requires plain SRT or unstyled VTT");
   return withVerifiedFontSet(()=>{
     const report=checkShapedWidthInternal(doc,profile,font,weight,true,options.includeText===true);
     const alternatives:GlyphClinicReport["alternatives"]=[];

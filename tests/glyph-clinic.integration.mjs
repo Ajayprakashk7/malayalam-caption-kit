@@ -82,3 +82,21 @@ test('rejects system font, markup, over-bound and invalid weight safely',()=>{
   assert.throws(()=>inspectGlyphs(doc(Array(257).fill('A').join('\n')),VERTICAL_720,'Dyuthi'),/limit/);
   assert.throws(()=>inspectGlyphs(doc('A'),VERTICAL_720,'Dyuthi','invalid'),/weight/);
 });
+
+test('clinic bounds expanded duplicate issues before report allocation and rejects zero-width or unsupported controls',()=>{
+  const repeated='\u{10ffff}'.repeat(128);
+  const source=Array.from({length:64},(_,i)=>`${i+1}\n00:00:00,000 --> 00:00:05,000\n${repeated}\n`).join('\n');
+  assert.throws(()=>inspectGlyphs(parseSubtitles(source,'sample.srt'),VERTICAL_720,'Noto Sans Malayalam','normal'),/issue limit/);
+  const big='മലയാളം'.repeat(400);
+  const occurrence=Array.from({length:40},(_,i)=>`${i+1}\n00:00:00,000 --> 00:00:05,000\n${big}\n`).join('\n');
+  assert.throws(()=>inspectGlyphs(parseSubtitles(occurrence,'sample.srt'),VERTICAL_720,'Noto Sans Malayalam','normal'),/occurrence text limit/);
+  assert.throws(()=>inspectGlyphs(doc('\u200d'),VERTICAL_720,'Noto Sans Malayalam','normal'),/zero-width/);
+  for(const text of ['A\u0085B','A\u009fB','A\u202eB','A\u2067B'])assert.throws(()=>inspectGlyphs(doc(text),VERTICAL_720,'Noto Sans Malayalam','normal'),/unsupported controls/);
+  const mixed=inspectGlyphs(doc('A שלום ൠ ൠ ൻ ന്‍ ന്‌ സ്ത്രീ'),VERTICAL_720,'Dyuthi','normal',{includeText:true});
+  for(const i of mixed.lines[0].issues)assert.equal(Buffer.from('A שלום ൠ ൠ ൻ ന്‍ ന്‌ സ്ത്രീ').subarray(i.startByte,i.endByte).toString(),i.sourceText);
+});
+test('clinic rejects malformed direct API cue indices before exposing caller data',()=>{
+  const malformed={...doc('A'),cues:[{...doc('A').cues[0],index:'PRIVATE_SYNTHETIC_PATH'}]};
+  assert.throws(()=>inspectGlyphs(malformed,VERTICAL_720,'Dyuthi','normal'),/Invalid parsed cue/);
+  assert.throws(()=>inspectGlyphs({...doc('A'),format:'unknown'},VERTICAL_720,'Dyuthi','normal'),/plain SRT/);
+});

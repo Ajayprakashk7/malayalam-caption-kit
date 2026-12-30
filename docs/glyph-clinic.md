@@ -16,8 +16,11 @@ exit 1 means the original family fails, even when a measured alternative exists;
 exit 2 means invalid input, unavailable helper, integrity error or an incomplete
 diagnostic. This is not approval of spelling, typography aesthetics, native weight
 fidelity, vertical placement, timing or another renderer. Supported input: plain
-SRT or unstyled VTT only, at most 256 measurable lines and 16 KiB unique UTF-8
-line text, using an exact bundled family.
+SRT or unstyled VTT only, at most 256 measurable lines, 16 KiB unique UTF-8
+line text, 64 KiB total measured line occurrences and 4,096 diagnostic issue occurrences,
+using an exact bundled family. Duplicate rows still count against the occurrence and
+issue limits. Unsupported control characters and zero-width-only lines fail closed;
+ordinary mixed RTL text and Malayalam internal ZWJ/ZWNJ are still measured.
 
 Each issue's `startByte` (inclusive) and `endByte` (exclusive) index the exact UTF-8
 text of the parsed cue line, **not** the original SRT/VTT file. `cue` and `line`
