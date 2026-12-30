@@ -107,3 +107,24 @@ test('bundled variable fonts have measurable normal versus bold glyph widths',as
     assert.notEqual(a.lines[0].widthPx,b.lines[0].widthPx,font);
   }
 });
+
+test('four newly bundled SMC fonts shape the bounded 46-line Malayalam corpus without fallback',async()=>{
+  const {checkShapedWidth,parseSubtitles,VERTICAL_720,VERTICAL_1080}=await import('../dist/index.js');
+  const corpus=readFileSync(fileURLToPath(new URL('../fonts/coverage-corpus.txt',import.meta.url)),'utf8').trimEnd().split('\n');
+  assert.equal(corpus.length,46);
+  const d=parseSubtitles(cue(corpus.join('\n')),'corpus.srt');
+  for(const profile of [VERTICAL_720,VERTICAL_1080]){
+    const reports=[];
+    for(const [family,weight] of [['Gayathri','normal'],['Gayathri','bold'],['Meera','normal'],['AnjaliOldLipi','normal'],['Karumbi','normal']]){
+      const r=checkShapedWidth(d,profile,family,weight);
+      assert.equal(r.fontSource,'bundled');
+      assert.equal(r.lines.length,corpus.length);
+      assert.equal(r.missingGlyphs,0,family+' missing glyphs');
+      assert.equal(r.fallbackLines,0,family+' fallback');
+      assert.ok(r.lines.every(l=>l.widthPx>0&&l.heightPx>0&&l.fits),'bounded corpus must fit: '+family);
+      reports.push(r);
+      console.log(family,weight,profile.name,corpus.length+' cases', 'maxWidthPx='+Math.max(...r.lines.map(l=>l.widthPx)));
+    }
+    assert.ok(reports[0].lines.some((l,i)=>l.widthPx!==reports[1].lines[i].widthPx),'Gayathri static normal and bold need different measurements');
+  }
+});

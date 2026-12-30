@@ -2,7 +2,7 @@ import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import type {FontWeight} from "./typography.js";
 export type CatalogKind="font"|"caption"|"title";
-export interface FontRecord {family:string;files:{path:string;sha256:string}[];license:string;license_file:string;source:string;author_source?:string;license_options?:string;weights:FontWeight[];use:string}
+export interface FontRecord {family:string;files:{path:string;sha256:string;upstream_url?:string}[];license:string;license_file:string;source:string;author_source?:string;license_options?:string;license_sha256?:string;license_source?:string;license_archive_entry?:string;version?:string;coverage?:{engine:string;corpus_cases:number;corpus_sha256:string;unknown_glyphs:number;fallback_runs:number;measurements:{weight:FontWeight;max_width_px_at_32:number;max_width_px_at_48:number}[];scope:string};weights:FontWeight[];use:string}
 export interface CaptionRecord {id:string;font:string;weight:FontWeight;description:string;command:string}
 export interface TitleRecord {id:string;font:string;weight:FontWeight;genre:string;effect:string;command:string}
 export interface Catalog {schema_version:number;product:string;encoding:string;offline:boolean;profiles:string[];fonts:FontRecord[];caption_styles:CaptionRecord[];title_styles:TitleRecord[];workflow:Record<string,string>}
