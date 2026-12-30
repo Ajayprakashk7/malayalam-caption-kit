@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "kind": "portable-editor-handoff",
+  "profile": "720x1280",
+  "cueCount": 2,
+  "evidence": {
+    "nativeTitleAlpha": {
+      "width": 720,
+      "height": 1280,
+      "visiblePixels": 14620,
+      "transparentPixels": 906980,
+      "bounds": {
+        "left": 85,
+        "right": 378,
+        "top": 820,
+        "bottom": 967
+      }
+    },
+    "lockupReceipt": {
+      "width": 720,
+      "height": 1280,
+      "safe": {
+        "left": 80,
+        "top": 231,
+        "right": 560,
+        "bottom": 971
+      },
+      "visiblePixels": 14620,
+      "roles": [
+        {
+          "role": "metadata",
+          "font": "Noto Sans Malayalam",
+          "fontSize": 23,
+          "alpha": {
+            "left": 85,
+            "top": 820,
+            "right": 197,
+            "bottom": 840
+          },
+          "visiblePixels": 1590
+        },
+        {
+          "role": "title",
+          "font": "Rachana",
+          "fontSize": 110,
+          "alpha": {
+            "left": 85,
+            "top": 851,
+            "right": 378,
+            "bottom": 920
+          },
+          "visiblePixels": 11021
+        },
+        {
+          "role": "translation",
+          "font": "Noto Sans Malayalam",
+          "fontSize": 38,
+          "alpha": {
+            "left": 85,
+            "top": 935,
+            "right": 197,
+            "bottom": 967
+          },
+          "visiblePixels": 2009
+        }
+      ]
+    },
+    "nativeSrtHorizontalPreflight": {
+      "engine": "pango",
+      "font": "Noto Sans Malayalam",
+      "fontSource": "bundled",
+      "fontIntegrity": "verified-bundled",
+      "weight": "bold",
+      "fontSizePx": 32,
+      "usableWidthPx": 612,
+      "lines": [
+        {
+          "cue": 1,
+          "line": 1,
+          "graphemes": 10,
+          "widthPx": 396,
+          "heightPx": 41,
+          "unknownGlyphs": 0,
+          "fallback": false,
+          "fits": true
+        },
+        {
+          "cue": 2,
+          "line": 1,
+          "graphemes": 9,
+          "widthPx": 281,
+          "heightPx": 41,
+          "unknownGlyphs": 0,
+          "fallback": false,
+          "fits": true
+        }
+      ],
+      "overflow": 0,
+      "missingGlyphs": 0,
+      "fallbackLines": 0
+    },
+    "optionalAss": {
+      "path": "optional/captions.ass",
+      "scope": "Separate libass file; may reflow lines; not a CapCut style preset",
+      "fontSizePx": 32,
+      "horizontalPreflight": {
+        "engine": "pango",
+        "font": "Noto Sans Malayalam",
+        "fontSource": "bundled",
+        "fontIntegrity": "verified-bundled",
+        "weight": "bold",
+        "fontSizePx": 32,
+        "usableWidthPx": 612,
+        "lines": [
+          {
+            "cue": 1,
+            "line": 1,
+            "graphemes": 10,
+            "widthPx": 396,
+            "heightPx": 41,
+            "unknownGlyphs": 0,
+            "fallback": false,
+            "fits": true
+          },
+          {
+            "cue": 2,
+            "line": 1,
+            "graphemes": 9,
+            "widthPx": 281,
+            "heightPx": 41,
+            "unknownGlyphs": 0,
+            "fallback": false,
+            "fits": true
+          }
+        ],
+        "overflow": 0,
+        "missingGlyphs": 0,
+        "fallbackLines": 0
+      }
+    }
+  },
+  "scope": "Exact submitted cue text and millisecond timings; manual editor handoff; destination import and visual quality not certified",
+  "textQc": {
+    "summary": {
+      "error": 0,
+      "warning": 0,
+      "info": 0
+    },
+    "issues": []
+  },
+  "files": [
+    {
+      "path": "captions.srt",
+      "bytes": 169,
+      "sha256": "237307c58b0179cf67979562b3baa01c8214f1dfc6bf52d070a568e1b54745fc"
+    },
+    {
+      "path": "source/captions.srt",
+      "bytes": 169,
+      "sha256": "237307c58b0179cf67979562b3baa01c8214f1dfc6bf52d070a568e1b54745fc"
+    },
+    {
+      "path": "source/lockup.json",
+      "bytes": 134,
+      "sha256": "9f16566d0898294f9d5229d15de5a80794825b411cf5ba61a38ce80266dc3381"
+    },
+    {
+      "path": "title.png",
+      "bytes": 31803,
+      "sha256": "82374b5821547da91ceb3694a95d9b23cd070c39901f17de537badda8cc4abfa"
+    },
+    {
+      "path": "fonts/NotoSansMalayalam-variable.ttf",
+      "bytes": 504204,
+      "sha256": "312e0e7c3cc15fa09eb42a8f749eeb246b593ed420e3c81aafe8d910c3a6fb56"
+    },
+    {
+      "path": "fonts/licenses/Noto-OFL.txt",
+      "bytes": 4385,
+      "sha256": "1df18163a0bf60f02131401ba1609df90051f40c4047684dda1c8a2e9586f7f2"
+    },
+    {
+      "path": "fonts/Rachana-Regular.ttf",
+      "bytes": 296904,
+      "sha256": "b20cde573e9a5cba55492915156f715bd75cff9897fd50d220fbc8d52256e90b"
+    },
+    {
+      "path": "fonts/Rachana-Bold.ttf",
+      "bytes": 320040,
+      "sha256": "b4ec5fae2950825a6f807afdd05edf3dd4aaf6519e4641e21c8567cbf1ede7b8"
+    },
+    {
+      "path": "fonts/licenses/Rachana-LICENSE.txt",
+      "bytes": 41926,
+      "sha256": "8454343e7d16a7b4ee5ddc594ee67761531a4ca84cb47cf2a8196223b3d568ac"
+    },
+    {
+      "path": "optional/captions.ass",
+      "bytes": 806,
+      "sha256": "5fd3d4ca56f2e6980fac4e634889fa968869df3f6e2b80f71ff6f2f58f7c7b54"
+    },
+    {
+      "path": "style-recipe.json",
+      "bytes": 4742,
+      "sha256": "33aeb6edf1eea58172e04cad7e40d9cb630d7dacba3e0bc5b236db2ba3ea272e"
+    },
+    {
+      "path": "placement.json",
+      "bytes": 771,
+      "sha256": "dfe0184fc3de0eb2299088671478ac7e83d411f269a66d4b5db3cb03c524eb14"
+    },
+    {
+      "path": "README.txt",
+      "bytes": 1596,
+      "sha256": "d1bfa06cfe599e067115348dba4a4b1a6072f66d59f6d11ee82723008d38d6b9"
+    }
+  ]
+}
