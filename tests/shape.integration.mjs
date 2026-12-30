@@ -128,3 +128,24 @@ test('four newly bundled SMC fonts shape the bounded 46-line Malayalam corpus wi
     assert.ok(reports[0].lines.some((l,i)=>l.widthPx!==reports[1].lines[i].widthPx),'Gayathri static normal and bold need different measurements');
   }
 });
+test('studio native compare measures two exact bundled families and reports unsupported or over-width text honestly',async()=>{
+  const {startStudio}=await import('../dist/index.js');
+  const {server,origin}=await startStudio();
+  try{
+    const {token}=await (await fetch(origin+'/api/session')).json();
+    const headers={'Content-Type':'application/json','Origin':origin,'X-MCK-Token':token};
+    const selections=[{family:'Gayathri',weight:'bold'},{family:'Meera',weight:'normal'}];
+    async function measure(text,fontSizePx){
+      const result=await fetch(origin+'/api/compare',{method:'POST',headers,body:JSON.stringify({text,profile:'720x1280',fontSizePx,selections})});
+      assert.equal(result.status,200);return result.json();
+    }
+    const valid=await measure('കേരളത്തിന്റെ കഥകൾ',32);
+    assert.ok(valid.results.every(x=>x.status==='measured'&&x.integrity==='verified'&&x.coverage==='supported-for-specimen'&&x.horizontalFit===true&&x.report.fontSource==='bundled'));
+    assert.notEqual(valid.results[0].report.lines[0].widthPx,valid.results[1].report.lines[0].widthPx);
+    const overflow=await measure('കേരളത്തിന്റെ കഥകൾ '.repeat(4),256);
+    assert.ok(overflow.results.every(x=>x.status==='measured'&&x.horizontalFit===false&&x.report.overflow===1));
+    const unsupported=await measure('മലയാളം \u0378',32);
+    assert.ok(unsupported.results.every(x=>x.status==='measured'&&x.horizontalFit===false));
+    assert.ok(unsupported.results.every(x=>x.coverage!=='supported-for-specimen'));
+  }finally{server.closeAllConnections();await new Promise(r=>server.close(r));}
+});

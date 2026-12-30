@@ -77,14 +77,16 @@ function resetPack(){
   el('pack-download').hidden=true;notice('pack-status','');
   if(packBlob){URL.revokeObjectURL(packBlob);packBlob=undefined;}
 }
+function routeView(){return location.hash==="#editor"?"editor":location.hash==="#compare"?"compare":"library";}
 function showView(view){
-  const editor=view==="editor";
-  el("collection-intro").hidden=editor;
-  el("library-view").hidden=editor;
-  el("editor-view").hidden=!editor;
-  el("nav-library").toggleAttribute("aria-current",!editor);
-  el("nav-editor").toggleAttribute("aria-current",editor);
-  if(editor)el("nav-editor").setAttribute("aria-current","page");else el("nav-library").setAttribute("aria-current","page");
+  el("collection-intro").hidden=view!=="library";
+  el("library-view").hidden=view!=="library";
+  el("editor-view").hidden=view!=="editor";
+  el("compare-view").hidden=view!=="compare";
+  for(const name of ["library","compare","editor"]){
+    if(name===view)el("nav-"+name).setAttribute("aria-current","page");
+    else el("nav-"+name).removeAttribute("aria-current");
+  }
 }
 let activeMode="title",featuredIndex=1;
 function updateStage(){
@@ -153,10 +155,163 @@ function addCard(match){
   body.append(node("span","meta",kind==="font"?r.license:family+" · "+r.weight),
     node("p","",kind==="font"?r.use:kind==="title"?r.genre+" · "+r.effect:r.description));
   const actions=node("div","actions");
-  if(kind==="font"){const src=new URL(r.source);if(src.protocol==="https:")actions.append(safeLink(src.href,"Source ↗"));actions.append(safeLink("./"+r.license_file,"License ↗"));for(const f of r.files){const a=safeLink("./"+f.path,"Font ↓");a.download=f.path.split("/").pop();actions.append(a);}}
+  if(kind==="font"){const compare=node("button","outline","Compare");compare.setAttribute("aria-label","Compare "+r.family);compare.addEventListener("click",()=>startCompareFromCard(r.family));actions.append(compare);const src=new URL(r.source);if(src.protocol==="https:")actions.append(safeLink(src.href,"Source ↗"));actions.append(safeLink("./"+r.license_file,"License ↗"));for(const f of r.files){const a=safeLink("./"+f.path,"Font ↓");a.download=f.path.split("/").pop();actions.append(a);}}
   else{const choose=node("button","outline","Use "+kind);choose.addEventListener("click",()=>selectStyle(kind,r.id));actions.append(choose);
     const copy=node("button","outline","Copy CLI");copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(r.command);copy.textContent="Copied";}catch{copy.textContent="Copy unavailable";}});actions.append(copy);if(font)actions.append(safeLink("./"+font.license_file,"License ↗"));}
   body.append(actions);card.append(body);el("cards").append(card);
+}
+// The two panels share text, profile and size. Browser previews use loaded
+// packaged fonts; only the native engine may make a glyph coverage verdict.
+let compareRev=0,compareBusy=false;
+const compareSides=["a","b"];
+const compareField=(side,field)=>el("compare-"+side+"-"+field);
+const getCompareFont=side=>catalog.fonts.find(f=>f.family===compareField(side,"family").value);
+const validCompareSize=()=>Number(el("compare-size").value);
+const compareBudget=profile=>profile==="1080x1920"?922:612;
+function compareWeights(side){
+  const f=getCompareFont(side),select=compareField(side,"weight"),old=select.value;
+  select.replaceChildren();
+  for(const weight of f.weights){const o=node("option","",titleName(weight));o.value=weight;select.append(o);}
+  select.value=f.weights.includes(old)?old:f.weights[0];
+}
+function compareDistinct(){
+  for(const side of compareSides){
+    const other=compareField(side==="a"?"b":"a","family").value;
+    for(const o of compareField(side,"family").options)o.disabled=o.value===other;
+  }
+}
+function comparePreview(){
+  const text=el("compare-text").value,size=validCompareSize();
+  for(const side of compareSides){
+    const font=getCompareFont(side),weight=compareField(side,"weight").value;
+    const preview=compareField(side,"preview"),links=compareField(side,"sources");
+    if(!font)continue;
+    compareField(side,"heading").textContent=font.family+" · "+titleName(weight);
+    preview.textContent=aliases.has(font.family)?text:"Packaged font preview unavailable";
+    preview.style.fontFamily=aliases.get(font.family)||"inherit";
+    preview.style.fontWeight=weight==="bold"?"700":"400";
+    preview.style.fontSize=Number.isSafeInteger(size)&&size>=8&&size<=256?size+"px":"32px";
+    compareField(side,"license").textContent=(font.license_options||font.license)+" · "+font.use;
+    links.replaceChildren();
+    try{const source=new URL(font.source);if(source.protocol==="https:"&&!source.username&&!source.password)links.append(safeLink(source.href,"Upstream source"));}catch{}
+    if(/^fonts\/licenses\/[A-Za-z0-9_-]+\.txt$/u.test(font.license_file))links.append(safeLink("./"+font.license_file,"Full license"));
+  }
+}
+function invalidateCompare(message="Input changed. Measure the current specimen."){
+  compareRev++;
+  for(const side of compareSides)compareField(side,"evidence").replaceChildren(node("p","","No measurement for the current selection."));
+  notice("compare-status",message);
+  comparePreview();
+}
+function selectionInput(){
+  compareDistinct();invalidateCompare();
+}
+function startCompareFromCard(family){
+  const select=compareField("a","family"),other=compareField("b","family");
+  select.value=family;
+  if(other.value===family)other.value=catalog.fonts.find(f=>f.family!==family).family;
+  for(const side of compareSides)compareWeights(side);
+  el("compare-text").value=el("specimen").value;
+  compareDistinct();invalidateCompare("Choose size and frame, then measure both typefaces.");
+  if(location.hash!=="#compare")location.hash="compare";
+  showView("compare");
+  el("compare-text").focus();
+}
+function comparePayload(){
+  const text=el("compare-text").value,fontSizePx=validCompareSize(),profile=el("compare-profile").value;
+  if(!text.trim()||text.length>600||text.split("\n").length>12||/[\uD800-\uDFFF]|[\x00-\x09\x0b-\x1f\x7f\u2028\u2029<>]|&(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);/u.test(text))
+    throw Error("Enter plain specimen text: up to 600 characters and 12 lines.");
+  if(!Number.isSafeInteger(fontSizePx)||fontSizePx<8||fontSizePx>256)throw Error("Choose a whole-number font size from 8 to 256 px.");
+  if(!["720x1280","1080x1920"].includes(profile))throw Error("Choose a supported video frame.");
+  const selections=compareSides.map(side=>({family:compareField(side,"family").value,weight:compareField(side,"weight").value}));
+  if(selections[0].family===selections[1].family||selections.some(s=>!catalog.fonts.some(f=>f.family===s.family&&f.weights.includes(s.weight))))throw Error("Choose two different bundled families and supported weights.");
+  return {text,profile,fontSizePx,selections};
+}
+function compareDetails(side,method,width,budget,rows){
+  const evidence=compareField(side,"evidence");
+  evidence.replaceChildren(node("p","measure-method",method));
+  if(width!==null){
+    const meter=node("meter");meter.min=0;meter.max=budget;meter.value=Math.min(width,budget);
+    meter.setAttribute("aria-label","Maximum line width relative to frame safe width");
+    meter.setAttribute("aria-valuetext",width+" of "+budget+" pixels"+(width>budget?", over budget":""));
+    evidence.append(meter);
+  }
+  const dl=node("dl");
+  for(const [label,value] of rows)dl.append(node("dt","",label),node("dd","",String(value)));
+  evidence.append(dl);
+}
+function showNativeComparison(payload,result){
+  if(result.method!=="native-pango-horizontal-preflight"||result.profile!==payload.profile||result.fontSizePx!==payload.fontSizePx||
+    !Array.isArray(result.results)||result.results.length!==2)throw Error("Unexpected native comparison response.");
+  for(const [i,side] of compareSides.entries()){
+    const row=result.results[i],selected=payload.selections[i];
+    if(row.family!==selected.family||row.weight!==selected.weight)throw Error("Native result selection mismatch.");
+    if(row.status!=="measured"||row.integrity!=="verified"||!row.report){
+      compareDetails(side,"Native measurement unavailable",null,0,[
+        ["Width","Not measured"],["Glyph coverage","Not checked"],["Horizontal fit","Not verified"],
+        ["Reason",row.reason==="asset-integrity-failed"?"Font or license integrity failed":"Native helper unavailable or font not bundled"]
+      ]);continue;
+    }
+    const report=row.report,maximum=Math.max(...report.lines.map(l=>l.widthPx)),budget=report.usableWidthPx;
+    const rows=[["Max line width",maximum+" px"],["Safe width",budget+" px"],
+      ["Glyph coverage",row.coverage==="supported-for-specimen"?"Supported for this text":"Not fully supported"],
+      ["Missing/fallback lines",report.missingGlyphs+" / "+report.fallbackLines],
+      ["Horizontal fit",row.horizontalFit?"Fits horizontally":report.overflow>0?"Does not fit horizontally":"Not verified (glyph coverage failed)"],
+      ["Overflow lines",report.overflow],["Local asset integrity","Verified"]];
+    compareDetails(side,"Native Pango · supplied specimen only",maximum,budget,rows);
+  }
+  notice("compare-status","Measured "+result.specimenLines+" nonblank line(s) at "+result.fontSizePx+" px for "+result.profile+". Review final rendered subtitles separately.");
+}
+function showBrowserComparison(payload){
+  const canvas=document.createElement("canvas"),context=canvas.getContext("2d");
+  if(!context)throw Error("Browser canvas measurement is unavailable.");
+  const lines=payload.text.split("\n").filter(line=>line.trim()),budget=compareBudget(payload.profile);
+  for(const [i,side] of compareSides.entries()){
+    const selection=payload.selections[i],alias=aliases.get(selection.family);
+    if(!alias){compareDetails(side,"Browser estimate unavailable",null,0,[["Width","Not measured"],["Glyph coverage","Not checked"],["Native fit","Run local studio"]]);continue;}
+    context.font=(selection.weight==="bold"?"700":"400")+" "+payload.fontSizePx+"px "+alias;
+    const widths=lines.map(line=>{
+      const m=context.measureText(line);
+      return Math.ceil(Math.max(m.width,m.actualBoundingBoxRight||0)+Math.max(0,m.actualBoundingBoxLeft||0));
+    });
+    const maximum=Math.max(...widths);
+    compareDetails(side,"Browser estimate, not native verification",maximum,budget,[
+      ["Estimated max width",maximum+" px"],["Safe width",budget+" px"],["Estimated horizontal width",maximum<=budget?"Within budget":"Over budget"],
+      ["Glyph coverage","Not checked"],["Fallback","May occur in browser"],["Native fit","Run local studio"]
+    ]);
+  }
+  notice("compare-status","Browser estimated "+lines.length+" nonblank line(s). Pango coverage and horizontal fit require the local studio.");
+}
+async function runComparison(){
+  if(compareBusy)return;
+  let payload;
+  try{payload=comparePayload();}catch(e){invalidateCompare(e.message);return;}
+  const revision=++compareRev,button=el("compare-run");
+  compareBusy=true;button.disabled=true;
+  for(const side of compareSides)compareField(side,"evidence").replaceChildren(node("p","",hosted?"Estimating width…":"Measuring locally…"));
+  notice("compare-status",hosted?"Estimating in this browser…":"Measuring the same text in both bundled faces…");
+  try{
+    if(hosted)showBrowserComparison(payload);
+    else{
+      const response=await post("./api/compare",payload),result=await response.json();
+      if(revision===compareRev)showNativeComparison(payload,result);
+    }
+  }catch(e){if(revision===compareRev){for(const side of compareSides)compareField(side,"evidence").replaceChildren(node("p","","Measurement unavailable."));notice("compare-status",e.message);}}
+  finally{compareBusy=false;button.disabled=false;}
+}
+function setupCompare(){
+  for(const side of compareSides){
+    const select=compareField(side,"family");
+    for(const font of catalog.fonts){const o=node("option","",font.family);o.value=font.family;select.append(o);}
+    select.value=side==="a"?catalog.fonts[0].family:(catalog.fonts.find(f=>f.family==="Gayathri")||catalog.fonts[1]).family;
+    compareWeights(side);
+    select.addEventListener("change",()=>{compareWeights(side);selectionInput();});
+    compareField(side,"weight").addEventListener("change",selectionInput);
+  }
+  compareDistinct();comparePreview();
+  for(const id of ["compare-text","compare-size","compare-profile"])el(id).addEventListener("input",()=>invalidateCompare());
+  if(hosted){notice("compare-method","Browser width estimate");notice("compare-scope","Estimates width using packaged browser fonts. Glyph coverage, fallback and native horizontal fit are not verified here. Open the local studio for native Pango evidence.");el("compare-run").textContent="Estimate both widths";}
+  el("compare-run").addEventListener("click",runComparison);
 }
 async function search(){
   const current=++searchSeq;
@@ -216,11 +371,11 @@ async function exportPack(){
   try{if(hosted)catalog=await json("./catalog.json");else [catalog,{token}]=await Promise.all([json("./api/catalog"),json("./api/session")]);
     for(const [id,n] of [["font-count",catalog.fonts.length],["caption-count",catalog.caption_styles.length],["title-count",catalog.title_styles.length]])el(id).textContent=n;
     for(const [id,records] of [["title-style",catalog.title_styles],["caption-style",catalog.caption_styles]])for(const r of records){const o=node("option","",titleName(r.id)+" · "+r.font);o.value=r.id;el(id).append(o);}
-    await loadFonts();await search();featureFont(0);updateStage();setupHosted();
+    await loadFonts();setupCompare();await search();featureFont(0);updateStage();setupHosted();
     el("prev-font").addEventListener("click",()=>featureFont(-1));el("next-font").addEventListener("click",()=>featureFont(1));
     setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
-    showView(location.hash==="#editor"?"editor":"library");
-    window.addEventListener("hashchange",()=>{showView(location.hash==="#editor"?"editor":"library");window.scrollTo({top:0,behavior:"instant"});});
+    showView(routeView());
+    window.addEventListener("hashchange",()=>{showView(routeView());window.scrollTo({top:0,behavior:"instant"});});
     for(const b of document.querySelectorAll(".view-toggle button"))b.addEventListener("click",()=>{
       el("cards").dataset.layout=b.dataset.layout;
       for(const other of document.querySelectorAll(".view-toggle button"))other.setAttribute("aria-pressed",String(other===b));

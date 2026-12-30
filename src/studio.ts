@@ -5,12 +5,13 @@ import {join} from "node:path";
 import {randomBytes} from "node:crypto";
 import {fitCaption,recommendTypography,productionPack} from "./production.js";
 import {loadCatalog,searchCatalog,type CatalogKind} from "./catalog.js";
+import {compareSpecimen} from "./catalog-query.js";
 import {renderTitle} from "./title.js";
 import {parseSubtitles} from "./formats.js";
 import {checkDocument} from "./qc.js";
 import {breakLines} from "./reflow.js";
 import {generateAss,VERTICAL_1080,VERTICAL_720} from "./assgen.js";
-import {typographyNames,typographyStyle,typographyProfile,type TypographyName} from "./typography.js";
+import {BUNDLED_FONTS,typographyNames,typographyStyle,typographyProfile,type FontWeight,type TypographyName} from "./typography.js";
 import {checkShapedWidth} from "./shape.js";
 import {REEL_PROFILE} from "./types.js";
 const root=fileURLToPath(new URL("..",import.meta.url));
@@ -73,11 +74,34 @@ export async function startStudio(port=0){
           req.headers["content-type"]!=="application/json"){
         json(res,403,{error:"Local studio session required"});return;
       }
-      if(!["/api/title","/api/captions","/api/recommend","/api/pack"].includes(url.pathname)){json(res,404,{error:"Not found"});return;}
+      if(!["/api/title","/api/captions","/api/recommend","/api/pack","/api/compare"].includes(url.pathname)){json(res,404,{error:"Not found"});return;}
       const data=await body(req);
 
       const profile=data.profile==="1080x1920"?VERTICAL_1080:data.profile==="720x1280"?VERTICAL_720:null;
       if(!profile)throw Error("Unsupported frame profile");
+      if(url.pathname==="/api/compare"){
+        // Exact bundled names and supported weights only, with two distinct faces.
+        // Never accept a file, directory, URL, shell option or arbitrary Fontconfig family.
+        if(Object.keys(data).some(key=>!["text","profile","fontSizePx","selections"].includes(key))||
+          typeof data.text!=="string"||data.text.length>600||
+          typeof data.fontSizePx!=="number"||!Number.isSafeInteger(data.fontSizePx)||data.fontSizePx<8||data.fontSizePx>256||
+          !Array.isArray(data.selections)||data.selections.length!==2)throw Error("Choose two bundled fonts and a size from 8 to 256 px; enter up to 600 characters");
+        const selections=data.selections.map((selection:unknown)=>{
+          if(!selection||typeof selection!=="object"||Array.isArray(selection))throw Error("Invalid font selection");
+          const x=selection as Record<string,unknown>;
+          if(Object.keys(x).some(key=>!["family","weight"].includes(key))||typeof x.family!=="string"||
+            (x.weight!=="normal"&&x.weight!=="bold"))throw Error("Invalid font selection");
+          const family=catalog.fonts.find(font=>font.family===x.family&&BUNDLED_FONTS.some(f=>f===font.family));
+          if(!family||!family.weights.includes(x.weight))throw Error("Choose an exact bundled font and supported weight");
+          return {family:family.family,weight:x.weight as FontWeight};
+        });
+        if(selections[0].family===selections[1].family)throw Error("Choose two different bundled font families");
+        const comparisons=selections.map(selection=>compareSpecimen(data.text as string,{
+          ...selection,profile:profile.name as "720x1280"|"1080x1920",fontSizePx:data.fontSizePx as number
+        }));
+        if(comparisons.some(c=>c.results.length!==1))throw Error("Selected bundled font unavailable");
+        json(res,200,{...comparisons[0],results:comparisons.flatMap(c=>c.results)});return;
+      }
       if(url.pathname==="/api/recommend"){
         if(typeof data.text!=="string"||typeof data.mood!=="string"||
           (data.kind!=="title"&&data.kind!=="caption"))throw Error("Text, mood and kind required");
