@@ -5,7 +5,7 @@ test('Gallery entry renders discovery controls, explicit native/browser counts a
  const {server,origin}=await startStudio();
  try{
   const html=await (await fetch(origin)).text();
-  assert.match(html,/id="font-count">–<\/b> native typefaces/);
+  assert.match(html,/id="font-count">–<\/b> independent native families/);
   assert.match(html,/id="browser-color-count">–<\/b> browser-only color/);
   assert.match(html,/id="quick-search"[^>]*role="search"/);
   assert.match(html,/id="quick-query"[^>]*type="search"/);

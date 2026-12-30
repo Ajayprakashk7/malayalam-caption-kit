@@ -54,10 +54,10 @@ for(const record of lockupRefs.records){
 }
 copy('studio/lockup-references/manifest.json','lockup-references/manifest.json');
 const titleRefs=JSON.parse(readFileSync(resolve(root,'studio/film-title-references.json'),'utf8'));
-const allowedTitleRefs=new Set(['film-title-kinetic.png','film-title-etched.png','film-title-risograph.png','film-title-lumen.png']);
+const allowedTitleRefs=new Set(['film-title-kinetic.png','film-title-etched.png','film-title-risograph.png','film-title-lumen.png','film-title-rit-ala.png','film-title-rit-keram.png','film-title-rit-lasya.png','film-title-rit-indira.png','film-title-rit-thaara.png','film-title-rit-lekha.png','film-title-rit-ezhuthu.png','film-title-rit-kutty.png','film-title-rit-sundar.png','film-title-rit-uroob.png','film-title-rit-keraleeyam.png']);
 if(titleRefs.schema_version!==1||!Array.isArray(titleRefs.records)||titleRefs.records.length!==allowedTitleRefs.size)throw Error('Invalid film title reference manifest');
 for(const record of titleRefs.records){
-  if(!allowedTitleRefs.delete(record.file)||record.file!=='film-title-'+record.id+'.png')throw Error('Invalid film title reference asset');
+  if(!allowedTitleRefs.delete(record.file)||record.file!=='film-title-'+record.id+'.png'||!catalog.title_styles.some(t=>t.id===record.id&&(!record.font||record.font===t.font)))throw Error('Invalid film title reference asset');
   const path='docs/images/'+record.file;
   if(createHash('sha256').update(readFileSync(resolve(root,path))).digest('hex')!==record.sha256)throw Error('Film title reference integrity failed');
   copy(path,'title-references/'+record.file);

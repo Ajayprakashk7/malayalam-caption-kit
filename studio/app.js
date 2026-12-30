@@ -13,7 +13,7 @@ el("feedback-download").addEventListener("click",()=>{const report=diagnostics.r
 let catalog,token,kind="font",fontFacet="all",searchSeq=0,titleBlob,captionBlob,packBlob,titleRev=0,captionRev=0,packRev=0;
 const aliases=new Map();
 const spriteTitleIds=new Set(["ember","noir","heritage","electric","ink","graphic","monsoon","press","archive","brush"]);
-const individualTitleIds=new Set(["kinetic","etched","risograph","lumen"]);
+const individualTitleIds=new Set(["kinetic","etched","risograph","lumen","rit-ala","rit-keram","rit-lasya","rit-indira","rit-thaara","rit-lekha","rit-ezhuthu","rit-kutty","rit-sundar","rit-uroob","rit-keraleeyam"]);
 let filmTitleRefs=new Map();
 function titleReference(id){
   if(spriteTitleIds.has(id))return {sample:"നിഴലിന്റെ ദേശങ്ങൾ",profile:"720x1280",sprite:true};
@@ -45,7 +45,7 @@ async function loadFilmTitleRefs(){
     const data=await json("./film-title-references.json");
     if(data.schema_version!==1||!Array.isArray(data.records))throw Error("Invalid title references");
     for(const r of data.records){
-      if(individualTitleIds.has(r.id)&&r.file==="film-title-"+r.id+".png"&&typeof r.sample==="string"&&r.profile==="720x1280"&&/^[a-f0-9]{64}$/u.test(r.sha256))filmTitleRefs.set(r.id,r);
+      if(individualTitleIds.has(r.id)&&catalog.title_styles.some(t=>t.id===r.id&&(!r.font||r.font===t.font))&&r.file==="film-title-"+r.id+".png"&&typeof r.sample==="string"&&r.profile==="720x1280"&&/^[a-f0-9]{64}$/u.test(r.sha256))filmTitleRefs.set(r.id,r);
     }
   }catch{/* Keep legacy reference sheet; never substitute an unrelated sprite. */}
   const grid=el("film-title-reference-grid");grid.replaceChildren();
@@ -109,7 +109,7 @@ function setupHosted(){
   const jsonLink=document.querySelector('a[href^="./api/find"], .ai a');if(jsonLink){jsonLink.href="./catalog.json";jsonLink.textContent="Open catalog JSON";}
   hostedCommands();
 }
-function titleName(s){return s.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());}
+function titleName(s){return s.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase()).replace(/^Rit /,"RIT ");}
 function setTheme(dark){
   document.documentElement.dataset.theme=dark?'dark':'light';
   el('theme-toggle').setAttribute('aria-pressed',String(dark));
@@ -240,13 +240,13 @@ function addCard(match){
   const {kind,record:r}=match,family=kind==="font"?r.family:r.font;
   const font=catalog.fonts.find(f=>f.family===family);
   const card=node("article","card");card.dataset.kind=kind;const head=node("div","card-top"),label=node("h3","",kind==="font"?r.family:titleName(r.id));
-  head.append(label,node("span","tag",kind==="font"?qualificationLabel(r):kind==="title"?"Native reference":"Caption preset"));card.append(head);
+  head.append(label,node("span","tag",kind==="font"?qualificationLabel(r):kind==="title"?(titleReference(r.id)?"Native reference":"Render locally"):"Caption preset"));card.append(head);
   if(kind==="title"&&titleReference(r.id)){
     const reference=node("div","title-thumb");setTitleArtwork(reference,r.id);
     card.append(reference);
   }
   const sample=node("div","specimen",el("specimen").value);sample.lang="ml";
-  if(aliases.has(family)){sample.dataset.loaded="true";sample.style.fontFamily=aliases.get(family);sample.style.fontWeight=r.weight==="bold"?"700":"400";}
+  if(aliases.has(family)){sample.dataset.loaded="true";sample.style.fontFamily=aliases.get(family);sample.style.fontWeight=(kind==="font"?!r.weights.includes("normal"):r.weight==="bold")?"700":"400";}
   else sample.textContent="Font preview unavailable";
   card.append(sample);
   const body=node("div","card-body");
@@ -254,7 +254,7 @@ function addCard(match){
     node("p","",kind==="font"?r.use:kind==="title"?r.genre+" · "+r.effect:r.description));
   if(kind==="font"&&r.coverage){
     const checked=r.coverage.unknown_glyphs===0&&r.coverage.fallback_runs===0;
-    body.append(node("p","coverage-note",checked?"Native bounded corpus: "+r.coverage.corpus_cases+" cases · no missing/fallback glyphs":"Native corpus evidence available · review scope"));
+    body.append(node("p","coverage-note",checked?"Native bounded corpus: "+r.coverage.corpus_cases+" cases · no missing/fallback glyphs":"Native bounded corpus: "+r.coverage.unknown_glyphs+" missing · "+r.coverage.fallback_runs+" fallback runs; exact text gate needed"));
   }
   const actions=node("div","actions");
   if(kind==="font"){const compare=node("button","outline","Compare");compare.setAttribute("aria-label","Compare "+r.family);compare.addEventListener("click",()=>startCompareFromCard(r.family));actions.append(compare);const src=new URL(r.source);if(src.protocol==="https:")actions.append(safeLink(src.href,"Source ↗"));actions.append(safeLink("./"+r.license_file,"License ↗"));for(const f of r.files){const label=f.path.split("/").pop();const a=safeLink("./"+f.path,r.files.length===1?"Download font ↓":(/bold/i.test(label)?"Bold ↓":/regular/i.test(label)?"Regular ↓":label+" ↓"));a.download=label;a.setAttribute("aria-label","Download "+r.family+" "+label);actions.append(a);}}
@@ -442,10 +442,10 @@ async function search(){
         for(const match of k==="title"?[...matches.filter(m=>filmTitleRefs.has(m.record.id)),...matches.filter(m=>!filmTitleRefs.has(m.record.id))]:matches)addCard(match);
       }
     }else if(kind==="title"&&results.length){
-      const newTitles=results.filter(m=>filmTitleRefs.has(m.record.id)),originalTitles=results.filter(m=>!filmTitleRefs.has(m.record.id));
-      for(const [label,matches] of [["New film-title treatments",newTitles],["Original title treatments",originalTitles]]){
+      const ritTitles=results.filter(m=>m.record.id.startsWith("rit-")&&filmTitleRefs.has(m.record.id)),newTitles=results.filter(m=>!m.record.id.startsWith("rit-")&&filmTitleRefs.has(m.record.id)),originalTitles=results.filter(m=>!filmTitleRefs.has(m.record.id));
+      for(const [label,matches] of [["RIT film-title treatments",ritTitles],["Contemporary film-title treatments",newTitles],["Original title treatments",originalTitles]]){
         if(!matches.length)continue;
-        if(newTitles.length&&originalTitles.length){
+        if([ritTitles,newTitles,originalTitles].filter(x=>x.length).length>1){
           const heading=node("div","gallery-group");heading.setAttribute("role","heading");heading.setAttribute("aria-level","3");
           heading.append(node("span","",label),node("span","gallery-group-count",String(matches.length)));el("cards").append(heading);
         }
@@ -508,10 +508,10 @@ async function exportPack(){
 }
 (async()=>{
   try{if(hosted)catalog=await json("./catalog.json");else [catalog,{token}]=await Promise.all([json("./api/catalog"),json("./api/session")]);
-    for(const [id,n] of [["font-count",catalog.fonts.length],["browser-color-count",(catalog.browser_only_fonts??[]).length],["caption-count",catalog.caption_styles.length],["title-count",catalog.title_styles.length]])el(id).textContent=n;
+    for(const [id,n] of [["font-count",catalog.fonts.filter(f=>!f.related_family).length],["browser-color-count",(catalog.browser_only_fonts??[]).length],["caption-count",catalog.caption_styles.length],["title-count",catalog.title_styles.length]])el(id).textContent=n;
     for(const [id,records] of [["title-style",catalog.title_styles],["caption-style",catalog.caption_styles]])for(const r of records){const o=node("option","",titleName(r.id)+" · "+r.font);o.value=r.id;el(id).append(o);}
     await loadFilmTitleRefs();await loadFonts();setupCompare();setupFontFacets();updateFacet();
-    const related=catalog.fonts.filter(f=>f.related_family).length;el("related-count").textContent=related;el("related-label").textContent=related===1?"related variant included":"related variants included";el("related-inventory").hidden=!related;
+    const related=catalog.fonts.filter(f=>f.related_family).length;el("related-count").textContent=related;el("related-label").textContent=related===1?"related variant":"related variants";el("related-inventory").hidden=!related;
     await search();featureFont(0);updateStage();setupHosted();
     el("prev-font").addEventListener("click",()=>featureFont(-1));el("next-font").addEventListener("click",()=>featureFont(1));
     setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);

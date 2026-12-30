@@ -29,6 +29,116 @@
       "file": "film-title-lumen.png",
       "sha256": "674c320c50fe4b9c84329210c02819436a7209576d09e4085bacd2c068f31333",
       "profile": "720x1280"
+    },
+    {
+      "id": "rit-ala",
+      "file": "film-title-rit-ala.png",
+      "sample": "നിഴലിന്റെ\nദേശങ്ങൾ",
+      "profile": "720x1280",
+      "sha256": "8cb93192a92f273a5d6bf58cc5ad6dea5403bd9398912a854c0e311c55650510",
+      "bytes": 80294,
+      "font": "RIT Ala",
+      "scope": "native rendered fixed two-line sample; not user text or universal contrast"
+    },
+    {
+      "id": "rit-keram",
+      "file": "film-title-rit-keram.png",
+      "sample": "നിഴലിന്റെ\nദേശങ്ങൾ",
+      "profile": "720x1280",
+      "sha256": "fa9182a67a149856065b5801910a93559ea4bd574c0e8584b0c0ad2f7801d204",
+      "bytes": 57777,
+      "font": "RIT Keram",
+      "scope": "native rendered fixed two-line sample; not user text or universal contrast"
+    },
+    {
+      "id": "rit-lasya",
+      "file": "film-title-rit-lasya.png",
+      "sample": "നിഴലിന്റെ\nദേശങ്ങൾ",
+      "profile": "720x1280",
+      "sha256": "044bc0ac952f42cd5d8cb6aaee2b60cb994c77e8c183c96270d34fef63d2c27c",
+      "bytes": 63721,
+      "font": "RIT Lasya",
+      "scope": "native rendered fixed two-line sample; not user text or universal contrast"
+    },
+    {
+      "id": "rit-indira",
+      "file": "film-title-rit-indira.png",
+      "sample": "നിഴലിന്റെ\nദേശങ്ങൾ",
+      "profile": "720x1280",
+      "sha256": "bd7113dfcfddd5a708d2651f3d45acb16a0e15e23ca6d3a79062b34754c8382b",
+      "bytes": 41041,
+      "font": "RIT Indira",
+      "scope": "native rendered fixed two-line sample; not user text or universal contrast"
+    },
+    {
+      "id": "rit-thaara",
+      "file": "film-title-rit-thaara.png",
+      "sample": "നിഴലിന്റെ\nദേശങ്ങൾ",
+      "profile": "720x1280",
+      "sha256": "28bccc9934de3820e0d41111423d7e3caef86dec5cb221b79589bb13ab4f8c99",
+      "bytes": 62702,
+      "font": "RIT Thaara",
+      "scope": "native rendered fixed two-line sample; not user text or universal contrast"
+    },
+    {
+      "id": "rit-lekha",
+      "file": "film-title-rit-lekha.png",
+      "sample": "നിഴലിന്റെ\nദേശങ്ങൾ",
+      "profile": "720x1280",
+      "sha256": "8c9e92684ead3945181335c412c414ce4538f3a14322096a1443da58f569c4a5",
+      "bytes": 55799,
+      "font": "RIT Lekha",
+      "scope": "native rendered fixed two-line sample; not user text or universal contrast"
+    },
+    {
+      "id": "rit-ezhuthu",
+      "file": "film-title-rit-ezhuthu.png",
+      "sample": "നിഴലിന്റെ\nദേശങ്ങൾ",
+      "profile": "720x1280",
+      "sha256": "bc0ecbf0e8167d8030d376a1f6c07a10a424be3fdc8c22a7d4049e7a8bac0e84",
+      "bytes": 71717,
+      "font": "RIT Ezhuthu",
+      "scope": "native rendered fixed two-line sample; not user text or universal contrast"
+    },
+    {
+      "id": "rit-kutty",
+      "file": "film-title-rit-kutty.png",
+      "sample": "നിഴലിന്റെ\nദേശങ്ങൾ",
+      "profile": "720x1280",
+      "sha256": "54a45ff89ae50d27151b7b71652fa03d7c7525cab717d0fa3e9e0c4cb72c9938",
+      "bytes": 76054,
+      "font": "RIT Kutty",
+      "scope": "native rendered fixed two-line sample; not user text or universal contrast"
+    },
+    {
+      "id": "rit-sundar",
+      "file": "film-title-rit-sundar.png",
+      "sample": "നിഴലിന്റെ\nദേശങ്ങൾ",
+      "profile": "720x1280",
+      "sha256": "e98971f1b7225762fba4f60050f1f9194d7327c031a250fc9ef2c260bdad337c",
+      "bytes": 69540,
+      "font": "RIT Sundar",
+      "scope": "native rendered fixed two-line sample; not user text or universal contrast"
+    },
+    {
+      "id": "rit-uroob",
+      "file": "film-title-rit-uroob.png",
+      "sample": "നിഴലിന്റെ\nദേശങ്ങൾ",
+      "profile": "720x1280",
+      "sha256": "cb6017e89ddf369f8b6d4dadd93c9d74509451c1fd29b346cf0f2e45b40324eb",
+      "bytes": 44966,
+      "font": "RIT Uroob",
+      "scope": "native rendered fixed two-line sample; not user text or universal contrast"
+    },
+    {
+      "id": "rit-keraleeyam",
+      "file": "film-title-rit-keraleeyam.png",
+      "sample": "നിഴലിന്റെ\nദേശങ്ങൾ",
+      "profile": "720x1280",
+      "sha256": "038fc43e81d82f4099fbdd08e57af557349da3695e517f4eca936700f5f8c76d",
+      "bytes": 62273,
+      "font": "RIT Keraleeyam",
+      "scope": "native rendered fixed two-line sample; not user text or universal contrast"
     }
   ]
 }
