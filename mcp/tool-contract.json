@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "server": "malayalam-caption-kit-mcp",
-  "adapterVersion": "0.1.0",
+  "adapterVersion": "0.3.0",
   "transport": "stdio",
   "tools": [
     {
@@ -17,6 +17,86 @@
             "maxLength": 128
           }
         },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mck_build_cue_overlay_pack",
+      "title": "Build native timed caption overlay handoff",
+      "description": "Generate real transparent full-frame PNGs per unique source cue, exact editable SRT and original UTF-8 input, licensed fonts and frame-start placement ledger. Explicit profile, frame rate and footage duration required. Default is receipt only; opt in to the binary ZIP (contains submitted text). Manual editor handoff, not a native editor project or certified destination import.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "captions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "format": {
+            "default": "srt",
+            "type": "string",
+            "enum": [
+              "srt",
+              "vtt"
+            ]
+          },
+          "captionStyle": {
+            "type": "string",
+            "enum": [
+              "classic",
+              "cinema",
+              "modern",
+              "editorial",
+              "high-contrast",
+              "documentary",
+              "classic-text",
+              "traditional"
+            ]
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "720x1280",
+              "1080x1920"
+            ]
+          },
+          "fps": {
+            "type": "string",
+            "enum": [
+              "24",
+              "25",
+              "30",
+              "50",
+              "60",
+              "24000/1001",
+              "30000/1001",
+              "60000/1001"
+            ]
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600000
+          },
+          "includeArchive": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "captions",
+          "captionStyle",
+          "profile",
+          "fps",
+          "durationMs"
+        ],
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false
       },
@@ -64,7 +144,18 @@
                       "kinetic",
                       "etched",
                       "risograph",
-                      "lumen"
+                      "lumen",
+                      "rit-ala",
+                      "rit-keram",
+                      "rit-lasya",
+                      "rit-indira",
+                      "rit-thaara",
+                      "rit-lekha",
+                      "rit-ezhuthu",
+                      "rit-kutty",
+                      "rit-sundar",
+                      "rit-uroob",
+                      "rit-keraleeyam"
                     ]
                   }
                 },
@@ -239,7 +330,18 @@
               "kinetic",
               "etched",
               "risograph",
-              "lumen"
+              "lumen",
+              "rit-ala",
+              "rit-keram",
+              "rit-lasya",
+              "rit-indira",
+              "rit-thaara",
+              "rit-lekha",
+              "rit-ezhuthu",
+              "rit-kutty",
+              "rit-sundar",
+              "rit-uroob",
+              "rit-keraleeyam"
             ]
           },
           "captionStyle": {
@@ -463,6 +565,104 @@
           }
         },
         "required": [
+          "family"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mck_inspect_glyphs",
+      "title": "Inspect actual native glyph cluster fallback",
+      "description": "Diagnose unknown or substituted Pango shaping clusters in supplied plain SRT/WebVTT. Returns parsed-line UTF-8 byte/grapheme ranges, actual family, original fit and measured full-input alternatives with zero missing/fallback/overflow counts, line totals, same-size/frame metrics and verified local font/license hashes plus declared source/rights. These receipts already establish horizontal coverage for this exact submitted input; no repeated font details or glyph measurement is needed unless the input, size, profile, weight or font changes. No text or codepoints by default; includeText=true reveals affected source spans. No user filesystem inputs, source rewriting or final-render approval.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subtitles": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "format": {
+            "default": "srt",
+            "type": "string",
+            "enum": [
+              "srt",
+              "vtt"
+            ]
+          },
+          "family": {
+            "type": "string",
+            "enum": [
+              "Noto Sans Malayalam",
+              "Noto Serif Malayalam",
+              "Anek Malayalam",
+              "Manjari",
+              "Dyuthi",
+              "Rachana",
+              "Chilanka",
+              "Baloo Chettan 2",
+              "Gayathri",
+              "Meera",
+              "AnjaliOldLipi",
+              "Karumbi",
+              "Malini",
+              "Nupuram",
+              "Nupuram Calligraphy",
+              "RIT Karuna",
+              "RIT Panmana",
+              "RIT TN Joy",
+              "Cocolata",
+              "Nupuram Dots",
+              "RIT Ala",
+              "RIT Keram",
+              "RIT Lasya",
+              "RIT Indira",
+              "RIT Thaara",
+              "RIT Lekha",
+              "RIT Ezhuthu",
+              "RIT Kutty",
+              "RIT Sundar",
+              "RIT Uroob",
+              "RIT Keraleeyam",
+              "RIT Meera New",
+              "RIT Rachana"
+            ]
+          },
+          "weight": {
+            "default": "normal",
+            "type": "string",
+            "enum": [
+              "normal",
+              "bold"
+            ]
+          },
+          "profile": {
+            "default": "720x1280",
+            "type": "string",
+            "enum": [
+              "720x1280",
+              "1080x1920"
+            ]
+          },
+          "fontSizePx": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 256
+          },
+          "includeText": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "subtitles",
           "family"
         ],
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -711,7 +911,18 @@
               "kinetic",
               "etched",
               "risograph",
-              "lumen"
+              "lumen",
+              "rit-ala",
+              "rit-keram",
+              "rit-lasya",
+              "rit-indira",
+              "rit-thaara",
+              "rit-lekha",
+              "rit-ezhuthu",
+              "rit-kutty",
+              "rit-sundar",
+              "rit-uroob",
+              "rit-keraleeyam"
             ]
           },
           "profile": {

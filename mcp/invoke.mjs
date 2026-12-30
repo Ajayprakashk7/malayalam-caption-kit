@@ -53,10 +53,11 @@ async function run(){
   if(!["schema","call"].includes(command)||flags.some(v=>!["--include-binary","--include-text"].includes(v))||
     new Set(flags).size!==flags.length||(command==="schema"&&flags.length))fail(INVALID_REQUEST);
   const request=command==="call"?await readRequest():null;
-  if(request&&mode&&!["mck_render_title","mck_render_title_lockup","mck_build_production_pack","mck_build_editor_pack"].includes(request.tool))fail(INVALID_REQUEST);
-  if(request&&flags.includes("--include-text")&&request.tool!=="mck_export_captions")fail(INVALID_REQUEST);
-  if(["mck_build_production_pack","mck_build_editor_pack"].includes(request?.tool)&&request.arguments.includeArchive===true&&!mode)fail(INVALID_REQUEST);
-  if(["mck_build_production_pack","mck_build_editor_pack"].includes(request?.tool)&&mode&&request.arguments.includeArchive!==true)fail(INVALID_REQUEST);
+  if(request&&mode&&!["mck_render_title","mck_render_title_lockup","mck_build_production_pack","mck_build_editor_pack","mck_build_cue_overlay_pack"].includes(request.tool))fail(INVALID_REQUEST);
+  if(request&&flags.includes("--include-text")&&!["mck_export_captions","mck_inspect_glyphs"].includes(request.tool))fail(INVALID_REQUEST);
+  if(request?.tool==="mck_inspect_glyphs"&&flags.includes("--include-text")!==(request.arguments.includeText===true))fail(INVALID_REQUEST);
+  if(["mck_build_production_pack","mck_build_editor_pack","mck_build_cue_overlay_pack"].includes(request?.tool)&&request.arguments.includeArchive===true&&!mode)fail(INVALID_REQUEST);
+  if(["mck_build_production_pack","mck_build_editor_pack","mck_build_cue_overlay_pack"].includes(request?.tool)&&mode&&request.arguments.includeArchive!==true)fail(INVALID_REQUEST);
   // No arbitrary env/command/path in input. Explicitly propagate only temp
   // root and ordinary locale/path vars, never API keys or Node preload flags.
   const env={};
@@ -77,7 +78,16 @@ async function run(){
     if(!request)return {schemaVersion:1,ok:true,transport:"local-stdio",tools:list.tools};
     if(!list.tools.some(t=>t.name===request.tool))fail(INVALID_REQUEST);
     const result=await client.callTool({name:request.tool,arguments:request.arguments},{signal:controller.signal,timeout:30_000});
-    if(result.isError||!asObject(result.structuredContent))fail(TOOL_FAILED);
+    if(result.isError){
+      const fit=result.structuredContent?.fitFailure;
+      // Only our bounded, text-free typed caption diagnostic is forwarded.
+      // Other errors retain stable generic code; never reflect raw text.
+      if(asObject(fit)&&fit.schemaVersion===1&&["CAPTION_GLYPH_COVERAGE","CAPTION_HORIZONTAL_OVERFLOW","TITLE_GLYPH_COVERAGE","TITLE_EMPTY_INK","TITLE_ART_BOUNDS","TITLE_INK_OVERFLOW"].includes(fit.code)&&fit.sourceChanged===false&&fit.artifactCreated===false&&Buffer.byteLength(JSON.stringify(fit))<16384){
+        const err=new Error(TOOL_FAILED);err.fitFailure=fit;throw err;
+      }
+      fail(TOOL_FAILED);
+    }
+    if(!asObject(result.structuredContent))fail(TOOL_FAILED);
     const body={...result.structuredContent};
     const artifact=validateArtifact(result,body,mode);
     if((["mck_render_title","mck_render_title_lockup"].includes(request.tool)||mode)&&!artifact)fail(TOOL_FAILED);
@@ -106,6 +116,6 @@ try{
 }catch(e){
   const allowed=[INVALID_REQUEST,TOOL_FAILED,TRANSPORT_FAILED,CANCELLED];
   const code=e instanceof Error&&allowed.includes(e.message)?e.message:TRANSPORT_FAILED;
-  process.stdout.write(JSON.stringify({schemaVersion:1,ok:false,error:{code}})+"\n");
+  process.stdout.write(JSON.stringify({schemaVersion:1,ok:false,error:{code,...(code===TOOL_FAILED&&e?.fitFailure?{fitFailure:e.fitFailure}:{})}})+"\n");
   process.exitCode=code===TOOL_FAILED?1:2;
 }

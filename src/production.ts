@@ -1,11 +1,12 @@
 import {loadCatalog,searchCatalog} from "./catalog.js";
-import {renderTitle} from "./title.js";
+import {renderTitle,TitleFitError} from "./title.js";
 import {parseSubtitles} from "./formats.js";
 import {checkDocument} from "./qc.js";
 import {breakLines} from "./reflow.js";
 import {generateAss,VERTICAL_720,VERTICAL_1080,type VerticalProfile} from "./assgen.js";
 import {typographyStyle,typographyProfile,type TypographyName} from "./typography.js";
-import {checkShapedWidth} from "./shape.js";
+import {checkShapedWidth,type ShapeReport} from "./shape.js";
+import {CaptionFitError} from "./fit-error.js";
 import {REEL_PROFILE} from "./types.js";
 import {withVerifiedFontSet} from "./font-integrity.js";
 import {createHash} from "node:crypto";
@@ -22,13 +23,16 @@ export function fitCaption(text:string,format:string,styleName:string,profile:Ve
   const measured={...doc,cues:doc.cues.map(c=>({...c,text:breakLines(c.text,REEL_PROFILE).join("\n")}))};
   if(measured.cues.some(c=>c.text.split("\n").length>REEL_PROFILE.maxLines))throw Error("A cue exceeds the line limit");
   return withVerifiedFontSet(()=>{
+  let last:ShapeReport|undefined;
   for(const size of [...new Set([1,.95,.9,.85,.8,.75].map(r=>Math.ceil(vertical.fontSize*r)))]){
     const p={...vertical,fontSize:size};
     const report=checkShapedWidth(measured,p,style.font,style.weight);
-    if(report.missingGlyphs||report.fallbackLines)throw Error("Missing or substituted glyphs");
+    last=report;
+    if(report.missingGlyphs||report.fallbackLines)throw new CaptionFitError(report,"ass-reflowed-lines",vertical.fontSize);
     if(!report.overflow)return {ass:generateAss(doc,{profile:p,resolvedProfile:true,typography:styleName as TypographyName}),report,fontSize:size,requestedSize:vertical.fontSize};
   }
-  throw Error("Captions do not fit this style; choose another style or shorten cues");
+  if(last)throw new CaptionFitError(last,"ass-reflowed-lines",vertical.fontSize);
+  throw Error("Caption measurement unavailable");
   });
 }
 export function recommendTypography(text:string,kind:"title"|"caption",mood:string,profile:VerticalProfile,format="srt"){
@@ -43,7 +47,7 @@ export function recommendTypography(text:string,kind:"title"|"caption",mood:stri
     try{
       const fontSize=kind==="title"?renderTitle(text,r.id,profile.playResX,profile.playResY).fontSize:fitCaption(text,format,r.id,profile).fontSize;
       return {style:r.id,font:r.font,weight:r.weight,viable:true,moodMatch,fontSize,reason:moodMatch?"Verified fit; catalog matches requested mood":"Verified fit; no exact catalog mood match"};
-    }catch(e){return {style:r.id,font:r.font,weight:r.weight,viable:false,moodMatch,fontSize:0,reason:e instanceof Error?e.message:"Could not verify"};}
+    }catch(e){return {style:r.id,font:r.font,weight:r.weight,viable:false,moodMatch,fontSize:0,reason:e instanceof Error?e.message:"Could not verify",...(e instanceof CaptionFitError||e instanceof TitleFitError?{fitFailure:e.details}:{})};}
   });
   return {kind,profile:profile.name,method:"Actual local render/shape fit, then catalog keyword match; artistic judgment still required",results:results.sort((a,b)=>Number(b.viable)-Number(a.viable)||Number(b.moodMatch)-Number(a.moodMatch)||b.fontSize-a.fontSize)};
   });

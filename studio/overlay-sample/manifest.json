@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "portable-cue-overlay-sample",
+  "bytes": 555523,
+  "sha256": "0ddc38e8fecf35afcb1ac4c32f4af3f0591a8e7b6b5f7f7faae676215c4dc9a2",
+  "profile": "720x1280",
+  "frameRate": "30000/1001",
+  "cueCount": 3,
+  "uniqueArtworkCount": 2
+}

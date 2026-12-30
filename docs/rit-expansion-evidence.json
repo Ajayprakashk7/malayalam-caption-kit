@@ -1,0 +1,412 @@
+{
+  "schema_version": 1,
+  "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+  "scope": "Bounded 46-case Pango measurements at 32px/48px, Chromium FontFace load and specimen width; not universal glyph coverage",
+  "records": [
+    {
+      "family": "RIT Ala",
+      "file": "RIT-Ala.ttf",
+      "weight": "normal",
+      "sha256": "24106b06639dc5ee347de81dbd2949e5a72c6dea32c6616f2aa6bc216d2b7f94",
+      "archive_sha256": "68fe82a8151b909e4dd2f2cca1dee666ac72af57bbbf7486356b338ab0ee2d07",
+      "license_sha256": "85fcec1017a7fee14e0e207255aa4a1550fce83b53745fe999a2737ab910b5c6",
+      "failed_cases": [
+        [
+          7,
+          "അം അഃ ൠ ഋ",
+          0,
+          1
+        ]
+      ],
+      "measurements": [
+        {
+          "size": 32,
+          "maxWidth": 502,
+          "missing": 0,
+          "fallbackLines": 1,
+          "cases": 46
+        },
+        {
+          "size": 48,
+          "maxWidth": 754,
+          "missing": 0,
+          "fallbackLines": 1,
+          "cases": 46
+        }
+      ],
+      "browser_width_px_48": 312.7679443359375
+    },
+    {
+      "family": "RIT Keram",
+      "file": "RIT-Keram-Bold.ttf",
+      "weight": "bold",
+      "sha256": "fa67b6a59a9560da1441286a25aa92cda0628ecd035f7a50cf751cfe6486dbf7",
+      "archive_sha256": "ca5c039c50c33217e21c7bb54bae59771ffa45d9e84b406446dc509c6983175b",
+      "license_sha256": "810b7392c418ddf50d5101046da2377ec752259a68eabd3429a119073ffb6b14",
+      "failed_cases": [
+        [
+          7,
+          "അം അഃ ൠ ഋ",
+          0,
+          1
+        ]
+      ],
+      "measurements": [
+        {
+          "size": 32,
+          "maxWidth": 413,
+          "missing": 0,
+          "fallbackLines": 1,
+          "cases": 46
+        },
+        {
+          "size": 48,
+          "maxWidth": 626,
+          "missing": 0,
+          "fallbackLines": 1,
+          "cases": 46
+        }
+      ],
+      "browser_width_px_48": 244.17593383789062
+    },
+    {
+      "family": "RIT Lasya",
+      "file": "RIT-Lasya.ttf",
+      "weight": "normal",
+      "sha256": "357c2d67800c02c46c5f1ed4c63b195e3250ac93e4458d56315d29af51774ebe",
+      "archive_sha256": "06e4ba03466c7ccb0e924455db46329bec2994c4e82171b63830b871d3704b2d",
+      "license_sha256": "810b7392c418ddf50d5101046da2377ec752259a68eabd3429a119073ffb6b14",
+      "failed_cases": [
+        [
+          6,
+          "ചില്ലുകൾ ൺ ൻ ർ ൽ ൾ ൿ",
+          0,
+          1
+        ],
+        [
+          7,
+          "അം അഃ ൠ ഋ",
+          0,
+          1
+        ]
+      ],
+      "measurements": [
+        {
+          "size": 32,
+          "maxWidth": 298,
+          "missing": 0,
+          "fallbackLines": 2,
+          "cases": 46
+        },
+        {
+          "size": 48,
+          "maxWidth": 454,
+          "missing": 0,
+          "fallbackLines": 2,
+          "cases": 46
+        }
+      ],
+      "browser_width_px_48": 173.51995849609375
+    },
+    {
+      "family": "RIT Indira",
+      "file": "RIT-Indira-Bold.ttf",
+      "weight": "bold",
+      "sha256": "8e4fbcf4c4de47cffc40ec6d377bb8826fecd57d1dfa5b2574e3197598b66d72",
+      "archive_sha256": "76422ac72444af3a15ab5cfdb8882ec3f7777425c6c2b48b5971a983d9fde81e",
+      "license_sha256": "85fcec1017a7fee14e0e207255aa4a1550fce83b53745fe999a2737ab910b5c6",
+      "failed_cases": [
+        [
+          7,
+          "അം അഃ ൠ ഋ",
+          0,
+          1
+        ]
+      ],
+      "measurements": [
+        {
+          "size": 32,
+          "maxWidth": 388,
+          "missing": 0,
+          "fallbackLines": 1,
+          "cases": 46
+        },
+        {
+          "size": 48,
+          "maxWidth": 588,
+          "missing": 0,
+          "fallbackLines": 1,
+          "cases": 46
+        }
+      ],
+      "browser_width_px_48": 228.38392639160156
+    },
+    {
+      "family": "RIT Thaara",
+      "file": "RIT-Thaara.ttf",
+      "weight": "normal",
+      "sha256": "50447a30cf2a55d7a3140d6b0ef5e52e42866025bf28e65dde2b13d0ec23837c",
+      "archive_sha256": "68685d37ae437a60bec9d85084cf3ba3b6d6480e0faa18e57b131e961c6c165c",
+      "license_sha256": "85fcec1017a7fee14e0e207255aa4a1550fce83b53745fe999a2737ab910b5c6",
+      "failed_cases": [],
+      "measurements": [
+        {
+          "size": 32,
+          "maxWidth": 396,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        },
+        {
+          "size": 48,
+          "maxWidth": 591,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        }
+      ],
+      "browser_width_px_48": 247.96875
+    },
+    {
+      "family": "RIT Lekha",
+      "file": "RIT-Lekha.ttf",
+      "weight": "normal",
+      "sha256": "1c40e152ca27293b23284de2f435ed3a49116dd6363dd8df187112f7849f00ad",
+      "archive_sha256": "03a2bcef3d2eba3876e00573591efabc0fac34f92576486750e783d1a1b4d5d0",
+      "license_sha256": "85fcec1017a7fee14e0e207255aa4a1550fce83b53745fe999a2737ab910b5c6",
+      "failed_cases": [
+        [
+          7,
+          "അം അഃ ൠ ഋ",
+          0,
+          1
+        ]
+      ],
+      "measurements": [
+        {
+          "size": 32,
+          "maxWidth": 565,
+          "missing": 0,
+          "fallbackLines": 1,
+          "cases": 46
+        },
+        {
+          "size": 48,
+          "maxWidth": 838,
+          "missing": 0,
+          "fallbackLines": 1,
+          "cases": 46
+        }
+      ],
+      "browser_width_px_48": 326.87994384765625
+    },
+    {
+      "family": "RIT Ezhuthu",
+      "file": "RIT-Ezhuthu-Regular.ttf",
+      "weight": "normal",
+      "sha256": "8ef4f04be72e6f7345b4e6bb64e8c4d36ccbf79b723147d9ce094ff5b278abf9",
+      "archive_sha256": "fdcee67abd4df7ae26eb9d1905964cc9e9d4d8842035c36bf552bc3127af1ff5",
+      "license_sha256": "2b7bd28cadb1430fd1d3025a50ad30d1edd94de14c2f2e82a87319f0d5f367a3",
+      "failed_cases": [],
+      "measurements": [
+        {
+          "size": 32,
+          "maxWidth": 414,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        },
+        {
+          "size": 48,
+          "maxWidth": 618,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        }
+      ],
+      "browser_width_px_48": 245.90625
+    },
+    {
+      "family": "RIT Kutty",
+      "file": "RIT-Kutty-Bold.ttf",
+      "weight": "bold",
+      "sha256": "be1aaaa8e2675a67f11c45105f1bae46c847eed6f060d751ee296bb2ed4eb35a",
+      "archive_sha256": "c63462b89a57b74e85d3d1aa54e949a89dbd19e361e7db9b9697844d1d0a105e",
+      "license_sha256": "78c07e6d3f36ec9fc058a665b59122280078c3151f192c645710ee05d202e73c",
+      "failed_cases": [],
+      "measurements": [
+        {
+          "size": 32,
+          "maxWidth": 388,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        },
+        {
+          "size": 48,
+          "maxWidth": 584,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        }
+      ],
+      "browser_width_px_48": 256.8515625
+    },
+    {
+      "family": "RIT Sundar",
+      "file": "RIT-Sundar.ttf",
+      "weight": "bold",
+      "sha256": "e5535f7d1b1759f025384ca7d2235cd0f9ce22df7ae77a321d9106c34fc1d45e",
+      "archive_sha256": "c18f85c2c3ce7326d9139ede78a2226c40f6f1349ea53b6a3f5c0f1e7d6846f0",
+      "license_sha256": "29cb4988836140d371e2040659e670498ed0f3fd670eda96579fddeb5ea52005",
+      "failed_cases": [],
+      "measurements": [
+        {
+          "size": 32,
+          "maxWidth": 435,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        },
+        {
+          "size": 48,
+          "maxWidth": 650,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        }
+      ],
+      "browser_width_px_48": 242.8828125
+    },
+    {
+      "family": "RIT Uroob",
+      "file": "RIT-Uroob.ttf",
+      "weight": "bold",
+      "sha256": "c498d9fcb0d4dc6e1cf877b95d86ad246939c9bfca3e01c751d068986765d647",
+      "archive_sha256": "47e90fc08e4b441fb6328d362c316075b9ec37b6d4b7a98d9356dcaa89b585c0",
+      "license_sha256": "e99f34ceaa185fc9225eea705c5c4276f20ce150217278e9b5421b8f2ed9677d",
+      "failed_cases": [],
+      "measurements": [
+        {
+          "size": 32,
+          "maxWidth": 244,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        },
+        {
+          "size": 48,
+          "maxWidth": 370,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        }
+      ],
+      "browser_width_px_48": 151.96832275390625
+    },
+    {
+      "family": "RIT Keraleeyam",
+      "file": "RIT-Keraleeyam-Bold.ttf",
+      "weight": "bold",
+      "sha256": "76332aba59f11330d4274ca9cad8e83e513f7c6d3d17abbdca3a347a44d6dcb8",
+      "archive_sha256": "66cacd03dda6b25d447f93a97c3ea5af281f294b6a6b69591ba2819c49816a80",
+      "license_sha256": "05eef36fc03dc3cb4feb8e6cb28acc4b571e14cf26e63c25645e9bf1e91a045a",
+      "failed_cases": [],
+      "measurements": [
+        {
+          "size": 32,
+          "maxWidth": 314,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        },
+        {
+          "size": 48,
+          "maxWidth": 471,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        }
+      ],
+      "browser_width_px_48": 202.40625
+    },
+    {
+      "family": "RIT Meera New",
+      "file": "RIT-MeeraNew.ttf",
+      "weight": "normal",
+      "sha256": "e35ff89104031d6ad273de15040bdad33f7d6a173884fcccf183c58a85196a81",
+      "archive_sha256": "71d88ed900ee2254a5d5e9340e5dace7d6dadcc5fcff24d8af585522dbe4ca76",
+      "license_sha256": "29a5a2d70fb58c0d1696699b9109de6414bc4724361efdb2277bee88fd0d52ec",
+      "failed_cases": [],
+      "measurements": [
+        {
+          "size": 32,
+          "maxWidth": 397,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        },
+        {
+          "size": 48,
+          "maxWidth": 588,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        }
+      ],
+      "browser_width_px_48": 239.9296875
+    },
+    {
+      "family": "RIT Rachana",
+      "file": "RIT-Rachana-Bold.ttf",
+      "weight": "bold",
+      "sha256": "47042c2ec4f74b39b190f810dca1569d1242d930da2488d695ccfb47099b00bc",
+      "archive_sha256": "05a7699cf953e7ab430ab61aef9036bc86abb07ac69de03382454154a7d1ae0e",
+      "license_sha256": "85fcec1017a7fee14e0e207255aa4a1550fce83b53745fe999a2737ab910b5c6",
+      "failed_cases": [],
+      "measurements": [
+        {
+          "size": 32,
+          "maxWidth": 447,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        },
+        {
+          "size": 48,
+          "maxWidth": 679,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        }
+      ],
+      "browser_width_px_48": 271.7578125
+    },
+    {
+      "family": "RIT Rachana",
+      "file": "RIT-Rachana-Regular.ttf",
+      "weight": "normal",
+      "sha256": "297974cd0fa99556e499876f0fc93b71e7bb9489d17a3b4885cefbd2a5681194",
+      "archive_sha256": "05a7699cf953e7ab430ab61aef9036bc86abb07ac69de03382454154a7d1ae0e",
+      "license_sha256": "85fcec1017a7fee14e0e207255aa4a1550fce83b53745fe999a2737ab910b5c6",
+      "failed_cases": [],
+      "measurements": [
+        {
+          "size": 32,
+          "maxWidth": 429,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        },
+        {
+          "size": 48,
+          "maxWidth": 641,
+          "missing": 0,
+          "fallbackLines": 0,
+          "cases": 46
+        }
+      ],
+      "browser_width_px_48": 252.046875
+    }
+  ]
+}

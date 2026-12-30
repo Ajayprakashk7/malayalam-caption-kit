@@ -77,6 +77,13 @@ function markdownCell(text: string): string {
   return diagnosticText(text).replace(/[!-/:-@\[-`{-~]/gu, ch => "&#" + ch.charCodeAt(0) + ";");
 }
 
+/** Conservative SubRip formatting subset for empty-cue classification.
+ * Unknown/malformed angle-bracket content is not proof of an empty cue.
+ * This is not an HTML parser; recognized tags may be unpaired. */
+function stripRecognizedSrtFormatting(text: string): string {
+  return text.replace(/<(?:\/?(?:b|i|u|s)[ \t]*|\/font[ \t]*|font(?:[ \t]+(?:color|face|size)[ \t]*=[ \t]*(?:"[^"<>\r\n]*"|'[^'<>\r\n]*'|[^\s"'=<>]+))*[ \t]*)>/giu, "");
+}
+
 export function readingSpeed(cue: Cue): number {
   const seconds = (cue.endMs - cue.startMs) / 1000;
   if (seconds <= 0) return Number.POSITIVE_INFINITY;
@@ -112,7 +119,14 @@ export function checkDocument(
     const duration = cue.endMs - cue.startMs;
     const lines = plain.split("\n");
 
-    if (!cue.text.trim()) {
+    // Strip only recognizable SRT formatting for emptiness. Arbitrary or malformed
+    // angle-bracket text can be literal dialogue. Do not infer missing words.
+    // ASS override tags are already stripped by the parser; VTT uses the
+    // decoded measurement text (escaped markup remains visible).
+    const visibleText = doc.format === "ass" ? cue.text
+      : doc.format === "srt" ? stripRecognizedSrtFormatting(cue.text)
+      : plain;
+    if (!visibleText.trim()) {
       add(n, "empty-cue", "error", "Cue has no text.", "Remove the cue or add the missing line.");
     }
     if (hasReplacementChar(cue.text) || hasReplacementChar(plain)) {

@@ -768,6 +768,669 @@
         ],
         "scope": "Bounded Malayalam corpus at native normal weight; dotted beta variant for display, not universal Unicode coverage or visual quality certification"
       }
+    },
+    {
+      "family": "RIT Ala",
+      "files": [
+        {
+          "path": "fonts/RIT-Ala.ttf",
+          "sha256": "24106b06639dc5ee347de81dbd2949e5a72c6dea32c6616f2aa6bc216d2b7f94",
+          "upstream_url": "https://gitlab.com/rit-fonts/Ala/-/jobs/artifacts/1.0/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Ala.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Ala-OFL.txt",
+      "license_sha256": "85fcec1017a7fee14e0e207255aa4a1550fce83b53745fe999a2737ab910b5c6",
+      "license_source": "https://gitlab.com/rit-fonts/Ala/-/jobs/artifacts/1.0/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/Ala",
+      "version": "1.0",
+      "upstream_release_tag": "1.0",
+      "upstream_archive_sha256": "68fe82a8151b909e4dd2f2cca1dee666ac72af57bbbf7486356b338ab0ee2d07",
+      "weights": [
+        "normal"
+      ],
+      "use": "script lettering for intimate stories and lyrical titles; display-only: rare corpus glyphs substituted, run exact-text coverage gate",
+      "coverage_class": "display-only-partial",
+      "capabilities": {
+        "browser_font_load": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "normal"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 1,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 502,
+            "max_width_px_at_48": 754
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at 32/48px; display only, rare substituted glyphs at corpus lines 7; native exact-text gate rejects fallback"
+      },
+      "designer": "Radhakrishnan VN & Aswathy J"
+    },
+    {
+      "family": "RIT Keram",
+      "files": [
+        {
+          "path": "fonts/RIT-Keram-Bold.ttf",
+          "sha256": "fa67b6a59a9560da1441286a25aa92cda0628ecd035f7a50cf751cfe6486dbf7",
+          "upstream_url": "https://gitlab.com/rit-fonts/Keram/-/jobs/artifacts/1.0/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Keram-Bold.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Keram-OFL.txt",
+      "license_sha256": "810b7392c418ddf50d5101046da2377ec752259a68eabd3429a119073ffb6b14",
+      "license_source": "https://gitlab.com/rit-fonts/Keram/-/jobs/artifacts/1.0/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/Keram",
+      "version": "1.0",
+      "upstream_release_tag": "1.0",
+      "upstream_archive_sha256": "ca5c039c50c33217e21c7bb54bae59771ffa45d9e84b406446dc509c6983175b",
+      "weights": [
+        "bold"
+      ],
+      "use": "display headlines and energetic vernacular poster; display-only: rare corpus glyphs substituted, run exact-text coverage gate",
+      "coverage_class": "display-only-partial",
+      "capabilities": {
+        "browser_font_load": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "bold"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 1,
+        "measurements": [
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 413,
+            "max_width_px_at_48": 626
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at 32/48px; display only, rare substituted glyphs at corpus lines 7; native exact-text gate rejects fallback"
+      },
+      "designer": "Sanesh MV"
+    },
+    {
+      "family": "RIT Lasya",
+      "files": [
+        {
+          "path": "fonts/RIT-Lasya.ttf",
+          "sha256": "357c2d67800c02c46c5f1ed4c63b195e3250ac93e4458d56315d29af51774ebe",
+          "upstream_url": "https://gitlab.com/rit-fonts/Lasya/-/jobs/artifacts/1.0/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Lasya.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Lasya-OFL.txt",
+      "license_sha256": "810b7392c418ddf50d5101046da2377ec752259a68eabd3429a119073ffb6b14",
+      "license_source": "https://gitlab.com/rit-fonts/Lasya/-/jobs/artifacts/1.0/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/Lasya",
+      "version": "1.0",
+      "upstream_release_tag": "1.0",
+      "upstream_archive_sha256": "06e4ba03466c7ccb0e924455db46329bec2994c4e82171b63830b871d3704b2d",
+      "weights": [
+        "normal"
+      ],
+      "use": "display type for expressive dance and art-house titles; display-only: rare corpus glyphs substituted, run exact-text coverage gate",
+      "coverage_class": "display-only-partial",
+      "capabilities": {
+        "browser_font_load": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "normal"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 2,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 298,
+            "max_width_px_at_48": 454
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at 32/48px; display only, rare substituted glyphs at corpus lines 6, 7; native exact-text gate rejects fallback"
+      },
+      "designer": "Krishnakumar PV"
+    },
+    {
+      "family": "RIT Indira",
+      "files": [
+        {
+          "path": "fonts/RIT-Indira-Bold.ttf",
+          "sha256": "8e4fbcf4c4de47cffc40ec6d377bb8826fecd57d1dfa5b2574e3197598b66d72",
+          "upstream_url": "https://gitlab.com/rit-fonts/Indira/-/jobs/artifacts/1.0/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Indira-Bold.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Indira-OFL.txt",
+      "license_sha256": "85fcec1017a7fee14e0e207255aa4a1550fce83b53745fe999a2737ab910b5c6",
+      "license_source": "https://gitlab.com/rit-fonts/Indira/-/jobs/artifacts/1.0/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/Indira",
+      "version": "0.9",
+      "upstream_release_tag": "1.0",
+      "upstream_archive_sha256": "76422ac72444af3a15ab5cfdb8882ec3f7777425c6c2b48b5971a983d9fde81e",
+      "weights": [
+        "bold"
+      ],
+      "use": "bold display lettering and magazine headings; display-only: rare corpus glyphs substituted, run exact-text coverage gate",
+      "coverage_class": "display-only-partial",
+      "capabilities": {
+        "browser_font_load": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "bold"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 1,
+        "measurements": [
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 388,
+            "max_width_px_at_48": 588
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at 32/48px; display only, rare substituted glyphs at corpus lines 7; native exact-text gate rejects fallback"
+      },
+      "designer": "Sudheer S"
+    },
+    {
+      "family": "RIT Thaara",
+      "files": [
+        {
+          "path": "fonts/RIT-Thaara.ttf",
+          "sha256": "50447a30cf2a55d7a3140d6b0ef5e52e42866025bf28e65dde2b13d0ec23837c",
+          "upstream_url": "https://gitlab.com/rit-fonts/Thaara/-/jobs/artifacts/1.0/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Thaara.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Thaara-OFL.txt",
+      "license_sha256": "85fcec1017a7fee14e0e207255aa4a1550fce83b53745fe999a2737ab910b5c6",
+      "license_source": "https://gitlab.com/rit-fonts/Thaara/-/jobs/artifacts/1.0/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/Thaara",
+      "version": "1.0",
+      "upstream_release_tag": "1.0",
+      "upstream_archive_sha256": "68685d37ae437a60bec9d85084cf3ba3b6d6480e0faa18e57b131e961c6c165c",
+      "weights": [
+        "normal"
+      ],
+      "use": "calligraphic title lettering, historical and quiet stories",
+      "coverage_class": "bounded-corpus-qualified",
+      "capabilities": {
+        "browser_font_load": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "normal"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 396,
+            "max_width_px_at_48": 591
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at 32/48px; zero missing or substituted glyphs on this corpus; not universal coverage"
+      },
+      "designer": "Karambir Singh Rohilla"
+    },
+    {
+      "family": "RIT Lekha",
+      "files": [
+        {
+          "path": "fonts/RIT-Lekha.ttf",
+          "sha256": "1c40e152ca27293b23284de2f435ed3a49116dd6363dd8df187112f7849f00ad",
+          "upstream_url": "https://gitlab.com/rit-fonts/Lekha/-/jobs/artifacts/1.0/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Lekha.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Lekha-OFL.txt",
+      "license_sha256": "85fcec1017a7fee14e0e207255aa4a1550fce83b53745fe999a2737ab910b5c6",
+      "license_source": "https://gitlab.com/rit-fonts/Lekha/-/jobs/artifacts/1.0/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/Lekha",
+      "version": "1.0",
+      "upstream_release_tag": "1.0",
+      "upstream_archive_sha256": "03a2bcef3d2eba3876e00573591efabc0fac34f92576486750e783d1a1b4d5d0",
+      "weights": [
+        "normal"
+      ],
+      "use": "editorial text design; use this qualified release only for checked display specimens; display-only: rare corpus glyphs substituted, run exact-text coverage gate",
+      "coverage_class": "display-only-partial",
+      "capabilities": {
+        "browser_font_load": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "normal"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 1,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 565,
+            "max_width_px_at_48": 838
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at 32/48px; display only, rare substituted glyphs at corpus lines 7; native exact-text gate rejects fallback"
+      },
+      "designer": "Rahul Radhakrishnan"
+    },
+    {
+      "family": "RIT Ezhuthu",
+      "files": [
+        {
+          "path": "fonts/RIT-Ezhuthu-Regular.ttf",
+          "sha256": "8ef4f04be72e6f7345b4e6bb64e8c4d36ccbf79b723147d9ce094ff5b278abf9",
+          "upstream_url": "https://gitlab.com/rit-fonts/ezhuthu/-/jobs/artifacts/1.4/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Ezhuthu-Regular.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Ezhuthu-OFL.txt",
+      "license_sha256": "2b7bd28cadb1430fd1d3025a50ad30d1edd94de14c2f2e82a87319f0d5f367a3",
+      "license_source": "https://gitlab.com/rit-fonts/ezhuthu/-/jobs/artifacts/1.4/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/ezhuthu",
+      "version": "1.4",
+      "upstream_release_tag": "1.4",
+      "upstream_archive_sha256": "fdcee67abd4df7ae26eb9d1905964cc9e9d4d8842035c36bf552bc3127af1ff5",
+      "weights": [
+        "normal"
+      ],
+      "use": "natural cursive handwriting narrative and journals",
+      "coverage_class": "bounded-corpus-qualified",
+      "capabilities": {
+        "browser_font_load": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "normal"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 414,
+            "max_width_px_at_48": 618
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at 32/48px; zero missing or substituted glyphs on this corpus; not universal coverage"
+      },
+      "designer": "Narayana Bhattathiri"
+    },
+    {
+      "family": "RIT Kutty",
+      "files": [
+        {
+          "path": "fonts/RIT-Kutty-Bold.ttf",
+          "sha256": "be1aaaa8e2675a67f11c45105f1bae46c847eed6f060d751ee296bb2ed4eb35a",
+          "upstream_url": "https://gitlab.com/rit-fonts/Kutty/-/jobs/artifacts/1.3.2/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Kutty-Bold.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Kutty-OFL.txt",
+      "license_sha256": "78c07e6d3f36ec9fc058a665b59122280078c3151f192c645710ee05d202e73c",
+      "license_source": "https://gitlab.com/rit-fonts/Kutty/-/jobs/artifacts/1.3.2/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/Kutty",
+      "version": "1.3.2",
+      "upstream_release_tag": "1.3.2",
+      "upstream_archive_sha256": "c63462b89a57b74e85d3d1aa54e949a89dbd19e361e7db9b9697844d1d0a105e",
+      "weights": [
+        "bold"
+      ],
+      "use": "expressive bold handwriting and dramatic notes",
+      "coverage_class": "bounded-corpus-qualified",
+      "capabilities": {
+        "browser_font_load": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "bold"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 388,
+            "max_width_px_at_48": 584
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at 32/48px; zero missing or substituted glyphs on this corpus; not universal coverage"
+      },
+      "designer": "Artist Kutty Kodungallur (Ibrahimkutty T.K.)"
+    },
+    {
+      "family": "RIT Sundar",
+      "files": [
+        {
+          "path": "fonts/RIT-Sundar.ttf",
+          "sha256": "e5535f7d1b1759f025384ca7d2235cd0f9ce22df7ae77a321d9106c34fc1d45e",
+          "upstream_url": "https://gitlab.com/rit-fonts/Sundar/-/jobs/artifacts/2.2/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Sundar.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Sundar-OFL.txt",
+      "license_sha256": "29cb4988836140d371e2040659e670498ed0f3fd670eda96579fddeb5ea52005",
+      "license_source": "https://gitlab.com/rit-fonts/Sundar/-/jobs/artifacts/2.2/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/Sundar",
+      "version": "2.2",
+      "upstream_release_tag": "2.2",
+      "upstream_archive_sha256": "c18f85c2c3ce7326d9139ede78a2226c40f6f1349ea53b6a3f5c0f1e7d6846f0",
+      "weights": [
+        "bold"
+      ],
+      "use": "traditional display typography for strong event and adventure titles",
+      "coverage_class": "bounded-corpus-qualified",
+      "capabilities": {
+        "browser_font_load": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "bold"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 435,
+            "max_width_px_at_48": 650
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at 32/48px; zero missing or substituted glyphs on this corpus; not universal coverage"
+      },
+      "designer": "RIT with Narayana Bhattathiri"
+    },
+    {
+      "family": "RIT Uroob",
+      "files": [
+        {
+          "path": "fonts/RIT-Uroob.ttf",
+          "sha256": "c498d9fcb0d4dc6e1cf877b95d86ad246939c9bfca3e01c751d068986765d647",
+          "upstream_url": "https://gitlab.com/rit-fonts/rit-uroob/-/jobs/artifacts/3.0/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Uroob.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Uroob-OFL.txt",
+      "license_sha256": "e99f34ceaa185fc9225eea705c5c4276f20ce150217278e9b5421b8f2ed9677d",
+      "license_source": "https://gitlab.com/rit-fonts/rit-uroob/-/jobs/artifacts/3.0/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/rit-uroob",
+      "version": "3.0",
+      "upstream_release_tag": "3.0",
+      "upstream_archive_sha256": "47e90fc08e4b441fb6328d362c316075b9ec37b6d4b7a98d9356dcaa89b585c0",
+      "weights": [
+        "bold"
+      ],
+      "use": "rectangular condensed display lettering for intense documentary titles",
+      "coverage_class": "bounded-corpus-qualified",
+      "capabilities": {
+        "browser_font_load": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "bold"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 244,
+            "max_width_px_at_48": 370
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at 32/48px; zero missing or substituted glyphs on this corpus; not universal coverage"
+      },
+      "designer": "Rachana Institute of Typography"
+    },
+    {
+      "family": "RIT Keraleeyam",
+      "files": [
+        {
+          "path": "fonts/RIT-Keraleeyam-Bold.ttf",
+          "sha256": "76332aba59f11330d4274ca9cad8e83e513f7c6d3d17abbdca3a347a44d6dcb8",
+          "upstream_url": "https://gitlab.com/rit-fonts/rit-keraleeyam/-/jobs/artifacts/3.2.2/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Keraleeyam-Bold.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Keraleeyam-OFL.txt",
+      "license_sha256": "05eef36fc03dc3cb4feb8e6cb28acc4b571e14cf26e63c25645e9bf1e91a045a",
+      "license_source": "https://gitlab.com/rit-fonts/rit-keraleeyam/-/jobs/artifacts/3.2.2/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/rit-keraleeyam",
+      "version": "3.2.2",
+      "upstream_release_tag": "3.2.2",
+      "upstream_archive_sha256": "66cacd03dda6b25d447f93a97c3ea5af281f294b6a6b69591ba2819c49816a80",
+      "weights": [
+        "bold"
+      ],
+      "use": "vertical oval display lettering inspired by magazine typography",
+      "coverage_class": "bounded-corpus-qualified",
+      "capabilities": {
+        "browser_font_load": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "bold"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 314,
+            "max_width_px_at_48": 471
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at 32/48px; zero missing or substituted glyphs on this corpus; not universal coverage"
+      },
+      "designer": "Hussain KH & Rajeesh KV; RIT"
+    },
+    {
+      "family": "RIT Meera New",
+      "files": [
+        {
+          "path": "fonts/RIT-MeeraNew.ttf",
+          "sha256": "e35ff89104031d6ad273de15040bdad33f7d6a173884fcccf183c58a85196a81",
+          "upstream_url": "https://gitlab.com/rit-fonts/MeeraNew/-/jobs/artifacts/1.6.2/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-MeeraNew.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Meera-New-OFL.txt",
+      "license_sha256": "29a5a2d70fb58c0d1696699b9109de6414bc4724361efdb2277bee88fd0d52ec",
+      "license_source": "https://gitlab.com/rit-fonts/MeeraNew/-/jobs/artifacts/1.6.2/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/MeeraNew",
+      "version": "1.6.2",
+      "upstream_release_tag": "1.6.2",
+      "upstream_archive_sha256": "71d88ed900ee2254a5d5e9340e5dace7d6dadcc5fcff24d8af585522dbe4ca76",
+      "weights": [
+        "normal"
+      ],
+      "use": "related redesign of Meera, narrower forms for editorial design",
+      "coverage_class": "bounded-corpus-qualified",
+      "capabilities": {
+        "browser_font_load": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "normal"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 397,
+            "max_width_px_at_48": 588
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at 32/48px; zero missing or substituted glyphs on this corpus; not universal coverage"
+      },
+      "related_family": "Meera"
+    },
+    {
+      "family": "RIT Rachana",
+      "files": [
+        {
+          "path": "fonts/RIT-Rachana-Bold.ttf",
+          "sha256": "47042c2ec4f74b39b190f810dca1569d1242d930da2488d695ccfb47099b00bc",
+          "upstream_url": "https://gitlab.com/rit-fonts/RIT-Rachana/-/jobs/artifacts/1.4.7/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Rachana-Bold.ttf"
+        },
+        {
+          "path": "fonts/RIT-Rachana-Regular.ttf",
+          "sha256": "297974cd0fa99556e499876f0fc93b71e7bb9489d17a3b4885cefbd2a5681194",
+          "upstream_url": "https://gitlab.com/rit-fonts/RIT-Rachana/-/jobs/artifacts/1.4.7/download?job=build-tag",
+          "archive_entry": "fonts/ttf/RIT-Rachana-Regular.ttf"
+        }
+      ],
+      "license": "OFL-1.1",
+      "license_file": "fonts/licenses/RIT-Rachana-OFL.txt",
+      "license_sha256": "85fcec1017a7fee14e0e207255aa4a1550fce83b53745fe999a2737ab910b5c6",
+      "license_source": "https://gitlab.com/rit-fonts/RIT-Rachana/-/jobs/artifacts/1.4.7/download?job=build-tag",
+      "license_archive_entry": "fonts/LICENSE.txt",
+      "source": "https://rachana.org.in/fonts.html",
+      "author_source": "https://gitlab.com/rit-fonts/RIT-Rachana",
+      "version": "1.4.7",
+      "upstream_release_tag": "1.4.7",
+      "upstream_archive_sha256": "05a7699cf953e7ab430ab61aef9036bc86abb07ac69de03382454154a7d1ae0e",
+      "weights": [
+        "bold",
+        "normal"
+      ],
+      "use": "related upstream revision of Rachana, traditional orthography",
+      "coverage_class": "bounded-corpus-qualified",
+      "capabilities": {
+        "browser_font_load": "verified-chromium",
+        "native_variable_axes": false,
+        "native_weight_selection": [
+          "bold",
+          "normal"
+        ],
+        "native_color_preservation": false
+      },
+      "coverage": {
+        "engine": "Pango private Fontconfig map (macOS)",
+        "corpus_cases": 46,
+        "corpus_sha256": "94d572a62d3dc938bed73df0821c3b9ef888f85da73821fcfba207cc0aff8cb6",
+        "unknown_glyphs": 0,
+        "fallback_runs": 0,
+        "measurements": [
+          {
+            "weight": "bold",
+            "max_width_px_at_32": 447,
+            "max_width_px_at_48": 679
+          },
+          {
+            "weight": "normal",
+            "max_width_px_at_32": 429,
+            "max_width_px_at_48": 641
+          }
+        ],
+        "scope": "Bounded Malayalam corpus at 32/48px; zero missing or substituted glyphs on this corpus; not universal coverage"
+      },
+      "related_family": "Rachana"
     }
   ],
   "caption_styles": [
@@ -834,32 +1497,40 @@
       "font": "Dyuthi",
       "weight": "normal",
       "genre": "mythic/action",
-      "effect": "weathered bronze gradient, layered extrusion",
-      "command": "mck title title.txt ember.png --title-style ember --profile 1080x1920"
+      "effect": "Weathered bronze face with shallow engraved shadow and restrained grain",
+      "command": "mck title title.txt ember.png --title-style ember --profile 1080x1920",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "noir",
       "font": "Anek Malayalam",
       "weight": "bold",
       "genre": "thriller",
-      "effect": "steel-blue gradient, grain and shadow",
-      "command": "mck title title.txt noir.png --title-style noir --profile 1080x1920"
+      "effect": "Luminous steel blue with a fine contour and restrained texture",
+      "command": "mck title title.txt noir.png --title-style noir --profile 1080x1920",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "heritage",
       "font": "Rachana",
       "weight": "bold",
       "genre": "history/period",
-      "effect": "ivory and brass gradient, subtle dimensional outline",
-      "command": "mck title title.txt heritage.png --title-style heritage --profile 1080x1920"
+      "effect": "Warm ivory and brass with a restrained dimensional contour",
+      "command": "mck title title.txt heritage.png --title-style heritage --profile 1080x1920",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "electric",
       "font": "Anek Malayalam",
       "weight": "bold",
       "genre": "action/youth",
-      "effect": "sunset-to-magenta gradient and layered depth",
-      "command": "mck title title.txt electric.png --title-style electric --profile 1080x1920"
+      "effect": "Luminous sunset coral-to-rose face with a fine dark edge",
+      "command": "mck title title.txt electric.png --title-style electric --profile 1080x1920",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "ink",
@@ -867,57 +1538,70 @@
       "weight": "normal",
       "genre": "personal/drama",
       "effect": "handwritten paper-white, delicate outline",
-      "command": "mck title title.txt ink.png --title-style ink --profile 1080x1920"
+      "command": "mck title title.txt ink.png --title-style ink --profile 1080x1920",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "graphic",
       "font": "Baloo Chettan 2",
       "weight": "bold",
       "genre": "feel-good/comedy",
-      "effect": "bold coral-red graphic title",
-      "command": "mck title title.txt graphic.png --title-style graphic --profile 1080x1920"
+      "effect": "Bold warm coral display lettering with a fine dark edge",
+      "command": "mck title title.txt graphic.png --title-style graphic --profile 1080x1920",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "monsoon",
       "font": "Gayathri",
       "weight": "bold",
       "genre": "nature/travel/documentary",
-      "effect": "Sea-glass teal and restrained dimensional depth",
-      "command": "mck title title.txt new.png --title-style monsoon --profile 720x1280"
+      "effect": "Sea-glass pale jade, subtle dimensional edge",
+      "command": "mck title title.txt new.png --title-style monsoon --profile 720x1280",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "press",
       "font": "Meera",
       "weight": "normal",
       "genre": "editorial/news/nonfiction",
-      "effect": "Flat newsprint ivory with soft shadow",
-      "command": "mck title title.txt new.png --title-style press --profile 720x1280"
+      "effect": "Flat charcoal editorial ink for pale footage",
+      "command": "mck title title.txt new.png --title-style press --profile 720x1280",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Light, quiet footage; add a light backing plate over dark/busy footage."
     },
     {
       "id": "archive",
       "font": "AnjaliOldLipi",
       "weight": "normal",
       "genre": "archival/biography/period",
-      "effect": "Weathered sepia and a fine outline",
-      "command": "mck title title.txt new.png --title-style archive --profile 720x1280"
+      "effect": "Warm archive parchment gradient and fine outline",
+      "command": "mck title title.txt new.png --title-style archive --profile 720x1280",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "brush",
       "font": "Karumbi",
       "weight": "normal",
       "genre": "letters/personal/playful",
-      "effect": "Handwritten vermilion with subtle grain",
-      "command": "mck title title.txt new.png --title-style brush --profile 720x1280"
+      "effect": "Handwritten luminous terracotta ink with a fine dark edge",
+      "command": "mck title title.txt new.png --title-style brush --profile 720x1280",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "kinetic",
       "font": "Nupuram",
       "weight": "bold",
       "genre": "sports/motion/pursuit",
-      "effect": "Condensed slanted heavy type with dual full-glyph registration edges",
+      "effect": "Condensed heavy lettering with restrained teal and coral registration edges",
       "command": "mck title title.txt new.png --title-style kinetic --profile 720x1280",
       "motion_note": "Optional reveal by sliding the intact offset layers together; PNG is static.",
-      "native_variation": "wght=850,wdth=85,slnt=-10,SOFT=0"
+      "native_variation": "wght=850,wdth=85,slnt=-10,SOFT=0",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "etched",
@@ -927,17 +1611,20 @@
       "effect": "Fine engraved crosshatch and raised contour, fully clipped to the original glyphs",
       "command": "mck title title.txt new.png --title-style etched --profile 720x1280",
       "motion_note": "Optional reveal with a light sweep after compositing; PNG is static.",
-      "native_variation": "wght=700"
+      "native_variation": "wght=700",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     },
     {
       "id": "risograph",
       "font": "Malini",
       "weight": "bold",
       "genre": "comedy/graphic print/music",
-      "effect": "Bounded paper strip with navy full-glyph ink, coral registration and controlled dot screen",
+      "effect": "Warm paper strip, navy ink and restrained lower dot screen",
       "command": "mck title title.txt new.png --title-style risograph --profile 720x1280",
       "motion_note": "Optional paper-strip then ink reveal in an editor; PNG is static.",
-      "native_variation": "wght=800,wdth=110,opsz=48"
+      "native_variation": "wght=800,wdth=110,opsz=48",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Self-contained warm paper field; inspect whole art on footage."
     },
     {
       "id": "lumen",
@@ -946,7 +1633,124 @@
       "genre": "quiet/intimate/monochrome",
       "effect": "Restrained monochrome serif and short asymmetric editorial rules",
       "command": "mck title title.txt new.png --title-style lumen --profile 720x1280",
-      "motion_note": "Optional reveal from rule to text; PNG is static."
+      "motion_note": "Optional reveal from rule to text; PNG is static.",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
+    },
+    {
+      "id": "rit-ala",
+      "font": "RIT Ala",
+      "weight": "normal",
+      "genre": "personal, lyrical, romance",
+      "effect": "Luminous mauve script with a fine dark edge",
+      "command": "mck title title.txt new.png --title-style rit-ala --profile 720x1280",
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
+    },
+    {
+      "id": "rit-keram",
+      "font": "RIT Keram",
+      "weight": "bold",
+      "genre": "folk, adventure, craft",
+      "effect": "engraved forest-story contour treatment",
+      "command": "mck title title.txt new.png --title-style rit-keram --profile 720x1280",
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
+    },
+    {
+      "id": "rit-lasya",
+      "font": "RIT Lasya",
+      "weight": "normal",
+      "genre": "dance, expressive, youth",
+      "effect": "Pale warm lettering with a single restrained copper registration edge",
+      "command": "mck title title.txt new.png --title-style rit-lasya --profile 720x1280",
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
+    },
+    {
+      "id": "rit-indira",
+      "font": "RIT Indira",
+      "weight": "bold",
+      "genre": "editorial, satire, nostalgia",
+      "effect": "Matte warm paper strip with solid charcoal-green editorial ink and a slim rule",
+      "command": "mck title title.txt new.png --title-style rit-indira --profile 720x1280",
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Self-contained warm paper field; inspect whole art on footage."
+    },
+    {
+      "id": "rit-thaara",
+      "font": "RIT Thaara",
+      "weight": "normal",
+      "genre": "period, literary, contemplative",
+      "effect": "quiet silver calligraphy with registration rules",
+      "command": "mck title title.txt new.png --title-style rit-thaara --profile 720x1280",
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
+    },
+    {
+      "id": "rit-lekha",
+      "font": "RIT Lekha",
+      "weight": "normal",
+      "genre": "documentary, nonfiction, literary",
+      "effect": "Flat plum-brown newspaper editorial ink for pale footage",
+      "command": "mck title title.txt new.png --title-style rit-lekha --profile 720x1280",
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Light, quiet footage; add a light backing plate over dark/busy footage."
+    },
+    {
+      "id": "rit-ezhuthu",
+      "font": "RIT Ezhuthu",
+      "weight": "normal",
+      "genre": "personal diary, memoir, romance",
+      "effect": "handwritten deep-indigo ink, soft edge",
+      "command": "mck title title.txt new.png --title-style rit-ezhuthu --profile 720x1280",
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
+    },
+    {
+      "id": "rit-kutty",
+      "font": "RIT Kutty",
+      "weight": "bold",
+      "genre": "letters, drama, memoir",
+      "effect": "Expressive luminous terracotta handwriting with a restrained edge",
+      "command": "mck title title.txt new.png --title-style rit-kutty --profile 720x1280",
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
+    },
+    {
+      "id": "rit-sundar",
+      "font": "RIT Sundar",
+      "weight": "bold",
+      "genre": "nature, adventure, epic",
+      "effect": "jade gradient, carved dimensional edge",
+      "command": "mck title title.txt new.png --title-style rit-sundar --profile 720x1280",
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
+    },
+    {
+      "id": "rit-uroob",
+      "font": "RIT Uroob",
+      "weight": "bold",
+      "genre": "industrial, suspense, crime",
+      "effect": "cool industrial extruded block lettering",
+      "command": "mck title title.txt new.png --title-style rit-uroob --profile 720x1280",
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
+    },
+    {
+      "id": "rit-keraleeyam",
+      "font": "RIT Keraleeyam",
+      "weight": "bold",
+      "genre": "period, journalism, heritage",
+      "effect": "Warm vintage letterpress with restrained grain",
+      "command": "mck title title.txt new.png --title-style rit-keraleeyam --profile 720x1280",
+      "motion_note": "Static original Unicode title treatment; inspect footage contrast.",
+      "art_revision": "2.2-display-quality",
+      "background_guidance": "Dark or controlled midtone footage; add a contrasting backing plate or choose a light-scene style on bright or busy footage. Inspect actual frame."
     }
   ],
   "workflow": {

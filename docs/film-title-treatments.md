@@ -16,9 +16,9 @@ The following credited portfolio references were visually inspected through publ
 
 | Style | Original construction | Licensed native family | Creative workflow |
 |---|---|---|---|
-| Kinetic | Full glyphs with offset teal/coral registration, flat bright face; true slant/width/softness axes | Nupuram, fixed wght850/wdth85/slnt−10/SOFT0 | Sport/movement, optional editor reveal with offsets settling |
+| Kinetic | Full glyphs with restrained offset teal/coral registration, flat bright face; true slant/width/softness axes | Nupuram, fixed wght850/wdth85/slnt−10/SOFT0 | Sport/movement, optional editor reveal with offsets settling |
 | Etched | Multi-contour edge and clipped diagonal/crosshatch engraving, flat ivory face | Nupuram Calligraphy, fixed wght700 | Craft, artefacts, heritage textures; optional light-sweep reveal |
-| Risograph | Localized opaque paper label, navy ink, coral register edge, clipped calibrated halftone | Malini, fixed wght800/wdth110/opsz48 | Graphic, comedy, print-style sequences; optional paper-then-ink reveal |
+| Risograph | Localized opaque paper label, navy ink, restrained coral register edge, lighter clipped halftone | Malini, fixed wght800/wdth110/opsz48 | Graphic, comedy, print-style sequences; optional paper-then-ink reveal |
 | Lumen | Monochrome open serif shapes and two short asymmetric rules; no gradient or grain | Noto Serif Malayalam, bold | Quiet drama, reflective documentary; optional rule then title reveal |
 
 Motion suggestions are editorial concepts only. These PNGs are static and do not include independently animated layers.
@@ -32,4 +32,4 @@ Motion suggestions are editorial concepts only. These PNGs are static and do not
 
 The fixed variation settings are applied by Pango to the official bundled font, not simulated with arbitrary glyph distortion. The native renderer requires exact declared family, no missing glyphs, no fallback, and fit inside the frame. Added paint is checked against all-alpha pixel bounds; opaque areas remain under 35% of the frame. These are not final footage contrast checks or guarantees of native Malayalam artistic approval.
 
-Use `mck title title.txt new.png --title-style kinetic --profile 720x1280` (or the other three IDs, at 1080x1920 as required). Existing title effects, default style and output format remain unchanged. Browser Axis Lab supports flexible preview settings, but the native treatments here use fixed axis instances, not arbitrary user-supplied variation parameters.
+Use `mck title title.txt new.png --title-style kinetic --profile 720x1280` (or the other three IDs, at 1080x1920 as required). The default style and output format remain unchanged. Art revision 2.2 intentionally refines the palettes and effects; see the [native appearance audit](title-appearance.md). Browser Axis Lab supports flexible preview settings, but the native treatments here use fixed axis instances, not arbitrary user-supplied variation parameters.

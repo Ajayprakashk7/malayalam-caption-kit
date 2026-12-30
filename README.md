@@ -17,10 +17,25 @@ and export editable production assets from one local engine.
 
 ### Make it beautiful. Keep it readable.
 
-- **Explore.** Compare 19 licensed native font families, a separately labelled Nupuram Dots beta variant and 2 browser-only color font previews. See variable axes and original license records in the [catalog](catalog.json).
-- **Design.** 14 original cinematic title treatments and bilingual title lockups, with transparent PNG output using optional local Pango/Cairo.
-- **Check.** 8 caption presets, grapheme-safe reflow, SRT/VTT/ASS conversion, timing and coverage checks, and real horizontal measurement with the native helper.
-- **Deliver.** Editable SRT, transparent title PNG, licensed fonts, style and placement recipes, and a verified ZIP manifest. Use the CLI, loopback studio, 14 local MCP tools or the [reusable typography skill](skills/malayalam-type-studio/SKILL.md).
+**Release status:** this document describes the **unreleased 2.2.0 candidate**.
+The published package is **2.1.0**. The public gallery and download can be on
+different revisions: check the release/tag and the local CLI version before
+following an example.
+
+| | Published 2.1.0 | Candidate 2.2.0 |
+|---|---:|---:|
+| Native families (plus related variants/revisions) | 19 (+1) | 30 (+3) |
+| Browser-only color previews | 2 | 2 |
+| Native title treatments / caption presets | 14 / 8 | 25 / 8 |
+| Local MCP tools | 14 | 16 |
+| Native Glyph Clinic / frame-mapped cue artwork | Not included | Included |
+
+For the stable package, follow the [2.1.0 tagged README](https://github.com/Ajayprakashk7/malayalam-caption-kit/blob/v2.1.0/README.md).
+
+- **Explore.** Compare 30 distinct native font families, three clearly labeled related variants/revisions and 2 browser-only color font previews. Five new display families have bounded coverage limitations and are not recommended for long captions. See variable axes and original license records in the [catalog](catalog.json).
+- **Design.** 25 original cinematic title treatments and bilingual title lockups, with transparent PNG output using optional local Pango/Cairo.
+- **Check.** 8 caption presets, grapheme-safe reflow, SRT/VTT/ASS conversion, timing and coverage checks, real horizontal measurement and [Glyph Clinic](docs/glyph-clinic.md) cluster diagnostics.
+- **Deliver.** Editable SRT, transparent title PNG, licensed fonts, style and placement recipes, verified ZIPs and [frame-mapped transparent caption artwork](docs/cue-overlay-pack.md). Use the CLI, loopback studio, 16 local MCP tools or the [reusable typography skill](skills/malayalam-type-studio/SKILL.md).
 
 The core CLI has zero runtime dependencies (Node ≥ 20). The optional native
 and MCP components have their own documented requirements. This is a free
@@ -69,7 +84,7 @@ A [real 720×1280 subtitle render](docs/images/malayalam-caption-render-referenc
 
 Full worked example in [`examples/`](examples/): messy
 `sample.srt`, the QC report it produces, `sample-fixed.srt`,
-`sample.vtt`, and burned-in `sample.ass` / `sample-karaoke.ass`.
+`sample.vtt`, and editable `sample.ass` / `sample-karaoke.ass` scripts for rendering.
 
 ## Quick start
 
@@ -88,15 +103,17 @@ npm install --ignore-scripts --no-audit --no-fund --prefix . ./malayalam-caption
 
 Published release SHA-256: `a08ef528bf0dc7a30a1b0e9e26416715e68717df36c144cb7021096c06d8cc10`.
 The deliberately messy sample returns QC findings (exit 1 is expected).
+The stable 2.1.0 archive has an older CLI version label; use the verified archive
+filename and package.json version, not that historical label, to identify it.
 This package check verifies release bytes against the published checksum,
 not creative quality or destination compatibility.
 
-**For development**, clone and build:
+**For the candidate**, use the exact 2.2.0 source checkout reviewed for
+release (not an unqualified clone of the default branch). In that checkout:
 
 ```bash
-git clone https://github.com/Ajayprakashk7/malayalam-caption-kit.git
-cd malayalam-caption-kit
 npm ci --ignore-scripts && npm run build
+node dist/cli.js --version    # 2.2.0 for the candidate
 node dist/cli.js check examples/sample.srt   # QC report; exit 1 on errors
 node dist/cli.js fix examples/sample-fixed.srt sample-reflowed.srt
 ```
@@ -151,7 +168,7 @@ mck check captions.srt                      # QC report (exit 1 on errors)
 mck check captions.srt --format markdown    # or json
 mck fix captions.srt captions.fixed.srt     # conservative reflow + change log; no silent retiming
 mck convert captions.srt captions.vtt       # SRT ⇄ WebVTT ⇄ ASS
-mck ass captions.srt captions.ass           # 1080×1920 burned-in ASS
+mck ass captions.srt captions.ass           # 1080×1920 ASS script
 mck ass captions.srt captions.ass --profile 720x1280 --karaoke
 mck stats captions.srt
 mck shape captions.srt --profile 720x1280 --font "Noto Sans Malayalam"
@@ -173,7 +190,7 @@ speed warn > 14 / error > 20 graphemes/sec, cues 0.8–7 s, minimum
 | `orphaned-sign` | error | line starting with a vowel sign/virama/ZWJ — a split cluster |
 | `invalid-timing` / `overlap` | error | impossible or overlapping timings |
 | `reading-speed` | warning/error | graphemes/sec above Malayalam thresholds |
-| `line-too-long` / `too-many-lines` | warning | lines that won't fit a vertical frame |
+| `line-too-long` / `too-many-lines` | warning | line-count/length risk; use native shaping for measured fit |
 | `cue-too-short` / `cue-too-long` | warning | flash cues and stale cues |
 | `gap-too-small` | warning | changes viewers can't perceive |
 | `mixed-script` | info | Malayalam + Latin (Manglish) consistency check |
@@ -306,9 +323,21 @@ and licenses, generate transparent PNG titles, check and export measured
 ASS captions, and download the combined production pack. Search and render
 use the same underlying catalog and toolkit functions as the CLI.
 The local server listens only on IPv4 loopback and requires a same-origin
-session token for rendering; text is not stored or uploaded externally.
+session token for rendering; the local engine does not persist or upload submitted text.
+The public gallery can fetch public release metadata; it does not send editor text.
 This is a local development/creative tool, not a hardened public multi-user
 hosting service. Stop the process with Ctrl+C.
+
+### Choose your task
+
+| I want to… | Use |
+|---|---|
+| Explore a font, preview axes or compare specimens | [Public gallery](https://ajayprakashk7.github.io/malayalam-caption-kit/) or local Studio; browser metrics are estimates |
+| Create an original transparent title | [Named native title treatments](#cinematic-title-cards-and-ai-readable-typography-catalog) or [bilingual lockup](docs/title-lockup.md) |
+| Explain broken shaping or fallback | [Glyph Clinic](docs/glyph-clinic.md), candidate only |
+| Give an editor editable SRT & artwork | [Editor handoff](docs/editor-handoff.md); manual import, not a plugin |
+| Preserve caption appearance as transparent artwork | [Cue overlay pack](docs/cue-overlay-pack.md), candidate only |
+| Connect an assistant | [Local MCP tools and project setup](mcp/README.md); no remote model endpoint |
 
 For an AI agent or automation:
 
@@ -340,7 +369,7 @@ are included.
 ![Four original native treatments of അക്ഷരം: Heritage in Rachana, Kinetic in Nupuram, Risograph in Malini, and Etched in Nupuram Calligraphy](docs/images/studio-title-specimens.png)
 
 One short specimen rendered by the native Pango/Cairo title engine in four
-of the fourteen supported treatments. These are original arrangements
+of the 25 supported candidate treatments. These are original arrangements
 of the bundled, licensed typefaces—not replicas of film logos or new fonts.
 
 ```bash
@@ -370,9 +399,33 @@ and existing output paths. Build the optional native helpers first
 | press | Meera | editorial / news / nonfiction |
 | archive | AnjaliOldLipi | archival / biography / period |
 | brush | Karumbi | personal / playful display |
+| kinetic | Nupuram | action / motion |
+| etched | Nupuram Calligraphy | craft / artefact |
+| risograph | Malini | graphic print / music |
+| lumen | Noto Serif Malayalam | quiet / intimate |
+| rit-ala | RIT Ala | lyrical / romance (display coverage limited) |
+| rit-keram | RIT Keram | folk / craft (display coverage limited) |
+| rit-lasya | RIT Lasya | dance / youth (display coverage limited) |
+| rit-indira | RIT Indira | editorial / nostalgia (display coverage limited) |
+| rit-thaara | RIT Thaara | period / literary |
+| rit-lekha | RIT Lekha | documentary / literary (display coverage limited) |
+| rit-ezhuthu | RIT Ezhuthu | diary / memoir |
+| rit-kutty | RIT Kutty | letters / drama |
+| rit-sundar | RIT Sundar | nature / adventure |
+| rit-uroob | RIT Uroob | industrial / suspense |
+| rit-keraleeyam | RIT Keraleeyam | period / journalism |
 
-The reusable [machine-readable catalog](catalog.json) contains 19 native font families plus one separately labeled Nupuram Dots beta display variant, two separately licensed browser-only
-color font records, 22 selectable caption/title styles, source URLs, licenses,
+A family can be browsed or measured without having a dedicated title or
+caption preset. Named native title/lockup rendering and editor packs use
+declared styles, while the native comparison and Glyph Clinic accept exact
+bundled families and supported nominal weights. The arbitrary-family native
+plan is measurement-only; it is not permission to render a new title effect.
+The two browser-color records are display-preview only, never native
+caption/ASS/title export fonts. For partial-coverage display families, test
+the exact wording before choosing a treatment; no universal glyph claim.
+
+The reusable [machine-readable catalog](catalog.json) contains 30 distinct native font families plus three separately labeled related variants/revisions, two separately licensed browser-only
+color font records, 33 selectable caption/title styles, source URLs, licenses,
 file hashes, recommended genres, supported profiles and exact commands.
 An AI agent can fetch or read the JSON, choose a style suitable for a
 scene, run the relevant command and validate the artifact instead of
@@ -393,8 +446,8 @@ from their actual upstream maintainers.
 
 ## Vertical ASS
 
-`mck ass` emits burned-in captions for Reels/Shorts: 1080×1920 or
-720×1280, bottom safe-area margins that clear platform UI, bold
+`mck ass` writes an editable ASS subtitle script for rendering in a compatible player/encoder: 1080×1920 or
+720×1280, conservative bottom margins intended to avoid platform UI (verify on your destination), bold
 white text with outline/shadow, and an optional word-by-word
 karaoke (`\k`) sweep estimated from cue timing.
 
@@ -432,7 +485,7 @@ MIT
 
 ### Public typography gallery
 
-The GitHub Pages gallery uses the same versioned catalog, original licensed font files and native-rendered reference art as the offline studio. It is a static browser collection: search, font specimens, side-by-side comparison (browser estimates), live variable axes, color-font previews, downloads and production command preparation work without a backend; exact Pango/Cairo title rendering, shape-fit checks and production ZIP creation require the local CLI/studio. Build the public gallery into a new directory with `node scripts/build-pages.mjs <new-output-directory>`.
+The GitHub Pages gallery uses the same versioned catalog, original licensed font files and native-rendered reference art as the offline studio. It is a static browser collection: search, font specimens, side-by-side comparison (browser estimates), live variable axes, color-font previews, downloads and production command preparation work without a backend; exact Pango/Cairo title rendering, shape-fit checks and production ZIP creation require the local CLI/studio. From a reviewed **source checkout** (the Pages builder is not included in the npm archive), build the public gallery into a new directory with `node scripts/build-pages.mjs <new-output-directory>`.
 
 ### Use Malayalam Caption Kit with AI agents
 
@@ -445,9 +498,9 @@ exactly. The native title is shown on a dark preview backing with a
 dashed safe-area guide; the PNG itself is transparent. The destination editor
 still needs manual import and review. [See exact visual provenance](docs/readme-visuals.md).
 
-The optional [local MCP adapter](mcp/README.md) exposes the same licensed font catalog, measured typography recommendation, subtitle QC, PNG/ASS and production-pack tools over standard stdio MCP. The separate SDK dependency lock keeps the core CLI dependency-free. See client configuration examples, supported outputs, and explicit remote-connector limits. No live external AI integration is claimed until tested in that host. The reusable [Malayalam Type Studio skill](skills/malayalam-type-studio/SKILL.md) gives agents a measured production workflow and synthetic verification example. The [portable editor handoff](docs/editor-handoff.md) supports documented manual SRT/PNG imports in CapCut where available and other editors; not a native editor plugin.
+The optional [local MCP adapter](mcp/README.md) exposes the same licensed catalog, native measurements and export tools over standard stdio MCP. Candidate 2.2.0 has 16 tools; published 2.1.0 has 14. The separate SDK dependency lock keeps the core CLI dependency-free. See client configuration examples, supported outputs, and explicit remote-connector limits. Real project-scoped Codex model sessions have selected title and overlay tools from ordinary requests; independently reproduced PNG/ZIP receipts matched the actual renderer. Other host installations and marketplace listings are not certified. The reusable [Malayalam Type Studio skill](skills/malayalam-type-studio/SKILL.md) gives agents a measured production workflow and synthetic verification example. The [portable editor handoff](docs/editor-handoff.md) supports documented manual SRT/PNG imports in CapCut where available and other editors; not a native editor plugin. The separate [portable cue overlay pack](docs/cue-overlay-pack.md) also exports full-frame transparent PNG caption artwork alongside editable SRT and explicit FPS/frame placement; destination-editor import remains untested. The additive [native Glyph Clinic](docs/glyph-clinic.md) locates actual Pango fallback/unknown clusters and measured full-input alternatives through the CLI and local MCP/JSON tool; diagnostic source spans are opt-in.
 
-The expanded collection includes 19 native font families plus one separately labeled Nupuram Dots beta display variant, eight caption presets and fourteen original title treatments. The separately licensed Nupuram Color and Nupuram Arrows Color WOFF2 fonts are preview-only in the browser Axis Lab; native Pango/Cairo title output cannot preserve their color paints. Native caption measurement supports normal/bold, not arbitrary axis combinations. Kinetic, Etched, and Risograph use fixed verified variation settings in their native title presets. Browser control ranges are cataloged from real font metadata. No global font installation is required. Legacy Dyuthi lacks at least one rare Malayalam glyph in the extended corpus; native fit/title gates reject fallback. No typeface is certified for universal glyph coverage. Monsoon, Press, Archive and Brush use the newly qualified SMC families. Brush is display lettering, not recommended for long spoken captions. The original ten-style reference sheet was generated with the native renderer via `scripts/render-title-specimens.py` (optional Pillow).
+The 13 added RIT records retain exact original font files and licenses; [qualification evidence](docs/rit-expansion-evidence.json) distinguishes full bounded-corpus coverage from display-only candidates. No new caption preset is automatically created for a display-only font. The separately licensed Nupuram Color and Nupuram Arrows Color WOFF2 fonts are preview-only in the browser Axis Lab; native Pango/Cairo title output cannot preserve their color paints. Native caption measurement supports normal/bold, not arbitrary axis combinations. Kinetic, Etched, and Risograph use fixed verified variation settings in their native title presets. Browser control ranges are cataloged from real font metadata. No global font installation is required. Legacy Dyuthi lacks at least one rare Malayalam glyph in the extended corpus; native fit/title gates reject fallback. No typeface is certified for universal glyph coverage. Monsoon, Press, Archive and Brush use the newly qualified SMC families. Brush is display lettering, not recommended for long spoken captions. The historical ten-style reference sheet was generated from a source checkout via `scripts/render-title-specimens.py` (optional Pillow).
 
 ### Bilingual title lockups
 

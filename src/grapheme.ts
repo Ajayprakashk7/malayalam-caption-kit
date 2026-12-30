@@ -52,7 +52,7 @@ const ORPHAN_START =
 const COMBINING_START = /^\p{M}/u;
 
 export function startsWithOrphanSign(line: string): boolean {
-  const content = line.trimStart().replace(/^[“"'‘’(\[]+/u, "");
+  const content = line.replace(/^[\p{Ps}\p{Pi}"'’\s]+/u, "");
   const first = graphemes(content)[0];
   if (!first) return false;
   return ORPHAN_START.test(first) || COMBINING_START.test(first);

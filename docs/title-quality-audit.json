@@ -1,0 +1,4328 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "20f7beaf32e15a3599cab08d79d70e8f0cb3c0db",
+  "sample": "നിഴലിന്റെ\nദേശങ്ങൾ",
+  "scope": "Fixed synthetic swatches and exact native face mask; pixel-level contrast proxies, not WCAG or creative/native-language approval. Panel styles measured against panel.",
+  "changedStyles": [
+    "archive",
+    "brush",
+    "electric",
+    "ember",
+    "graphic",
+    "heritage",
+    "kinetic",
+    "monsoon",
+    "noir",
+    "press",
+    "risograph",
+    "rit-ala",
+    "rit-indira",
+    "rit-keraleeyam",
+    "rit-kutty",
+    "rit-lasya",
+    "rit-lekha"
+  ],
+  "geometryUnchangedCount": 50,
+  "records": [
+    {
+      "style": "ember",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "548287c5743af56324db0bb816508b059cb95a9fa17ae0517c38cdd6ba0dd135",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "3972474d9c71a5f1fcc9891a59fa58a7312f8b3e3729902ec0ef9ba0d110fb73",
+        "fontSize": 122,
+        "facePixels": 29038,
+        "nonzeroAlphaPixels": 65146,
+        "faceToAlphaRatio": 0.4457,
+        "edgeSamples": 5928,
+        "medianFaceToOpaqueEdgeRatio": 9.24,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 4.12,
+            "median": 7.8,
+            "fractionBelow3": 0.0002,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.12,
+            "median": 1.65,
+            "fractionBelow3": 0.8566,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 2.09,
+            "median": 3.76,
+            "fractionBelow3": 0.4559,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 2.41,
+            "fractionBelow3": 0.6352,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "eff3929e17418ff91443808f86947b51ae4bec21ef0790348aa84c93de96e65d",
+        "fontSize": 122,
+        "facePixels": 29038,
+        "nonzeroAlphaPixels": 51787,
+        "faceToAlphaRatio": 0.5607,
+        "edgeSamples": 3427,
+        "medianFaceToOpaqueEdgeRatio": 9.31,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.16,
+            "median": 10.2,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.03,
+            "median": 1.27,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.56,
+            "median": 4.95,
+            "fractionBelow3": 0.0019,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.07,
+            "median": 1.67,
+            "fractionBelow3": 0.525,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "noir",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 116,
+      "sourceFaceMaskSha256": "9751bb83ebb6e0951c0a32c69197135ddbfaa410b36a10df952c98030a88c7b9",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "ff8ec4bf6421e827a0f4dd1698340d3c8df644efd5d5b68815571cabb37e09ad",
+        "fontSize": 116,
+        "facePixels": 47134,
+        "nonzeroAlphaPixels": 76430,
+        "faceToAlphaRatio": 0.6167,
+        "edgeSamples": 7542,
+        "medianFaceToOpaqueEdgeRatio": 12.94,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 5.4,
+            "median": 10.16,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.03,
+            "median": 1.27,
+            "fractionBelow3": 0.9997,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 2.67,
+            "median": 4.82,
+            "fractionBelow3": 0.2351,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.2,
+            "median": 2.28,
+            "fractionBelow3": 0.5527,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "693b925e98297cdcb8d7675bea46193075542f5feb37f0e1a0ef6142be79cd33",
+        "fontSize": 116,
+        "facePixels": 47134,
+        "nonzeroAlphaPixels": 69839,
+        "faceToAlphaRatio": 0.6749,
+        "edgeSamples": 5693,
+        "medianFaceToOpaqueEdgeRatio": 12.86,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 8.43,
+            "median": 11.89,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.22,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.12,
+            "median": 5.67,
+            "fractionBelow3": 0.0002,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.1,
+            "median": 1.78,
+            "fractionBelow3": 0.5068,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "heritage",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "08b55da9b80301581ba06e93cc1022db319268e8064a70dcba82d1674f3ede90",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "06b123488c0eea1cf34476fb24c9185500c64a12b02d2b427ea5f3727f0ecb53",
+        "fontSize": 122,
+        "facePixels": 22533,
+        "nonzeroAlphaPixels": 44658,
+        "faceToAlphaRatio": 0.5046,
+        "edgeSamples": 4824,
+        "medianFaceToOpaqueEdgeRatio": 14.88,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 4.82,
+            "median": 12.76,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.04,
+            "median": 1.24,
+            "fractionBelow3": 0.999,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 2.43,
+            "median": 6.21,
+            "fractionBelow3": 0.3028,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.29,
+            "median": 2.52,
+            "fractionBelow3": 0.5475,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "1f07d712e7ef07d382a7831e834b666967a6897c26ab25b35e226342177492ce",
+        "fontSize": 122,
+        "facePixels": 22533,
+        "nonzeroAlphaPixels": 40949,
+        "faceToAlphaRatio": 0.5503,
+        "edgeSamples": 2715,
+        "medianFaceToOpaqueEdgeRatio": 11.52,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 8.41,
+            "median": 13.2,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.07,
+            "median": 1.25,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.18,
+            "median": 6.42,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.1,
+            "median": 4.17,
+            "fractionBelow3": 0.4942,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "electric",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 116,
+      "sourceFaceMaskSha256": "9751bb83ebb6e0951c0a32c69197135ddbfaa410b36a10df952c98030a88c7b9",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "6e9720367fa86dbedbe74927c92083912a4559ee6f36251e822cab714a9383e2",
+        "fontSize": 116,
+        "facePixels": 47134,
+        "nonzeroAlphaPixels": 83135,
+        "faceToAlphaRatio": 0.567,
+        "edgeSamples": 7542,
+        "medianFaceToOpaqueEdgeRatio": 6.42,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 1.76,
+            "median": 4.93,
+            "fractionBelow3": 0.4889,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.46,
+            "median": 2.62,
+            "fractionBelow3": 0.5098,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 1.06,
+            "median": 2.3,
+            "fractionBelow3": 0.5746,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 2.7,
+            "fractionBelow3": 0.5121,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "9b54994e27d504c1661797b8ac534f6d64f0c7fe434648019885b3cdcad0392f",
+        "fontSize": 116,
+        "facePixels": 47134,
+        "nonzeroAlphaPixels": 68537,
+        "faceToAlphaRatio": 0.6877,
+        "edgeSamples": 5495,
+        "medianFaceToOpaqueEdgeRatio": 11.32,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.55,
+            "median": 9.51,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.06,
+            "median": 1.36,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.19,
+            "median": 4.45,
+            "fractionBelow3": 0.0404,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 1.85,
+            "fractionBelow3": 0.5069,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "ink",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "e292b581a8b56a26713b4cc7534d8578f569c1d1d82546fb7a6e7200dfdd5160",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "1e885c9e23bd2c2a4f9765591d7bc7cf457954cb2e838e1efc733506cbcf371b",
+        "fontSize": 122,
+        "facePixels": 21256,
+        "nonzeroAlphaPixels": 41935,
+        "faceToAlphaRatio": 0.5069,
+        "edgeSamples": 2274,
+        "medianFaceToOpaqueEdgeRatio": 14.52,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.86,
+            "median": 13.48,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.07,
+            "median": 1.21,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.98,
+            "median": 6.51,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 1.88,
+            "fractionBelow3": 0.5152,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "1e885c9e23bd2c2a4f9765591d7bc7cf457954cb2e838e1efc733506cbcf371b",
+        "fontSize": 122,
+        "facePixels": 21256,
+        "nonzeroAlphaPixels": 41935,
+        "faceToAlphaRatio": 0.5069,
+        "edgeSamples": 2274,
+        "medianFaceToOpaqueEdgeRatio": 14.52,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.86,
+            "median": 13.48,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.07,
+            "median": 1.21,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.98,
+            "median": 6.51,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 1.88,
+            "fractionBelow3": 0.5152,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "graphic",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 102,
+      "sourceFaceMaskSha256": "4a8fda53697736d28c95417637f6d11ad3affd1924c5434489d7ffaffeba3819",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "9e8226f5a1447458befa6a7e8e4eca1a5cc122c4634a8c096e8eb87030a27b76",
+        "fontSize": 102,
+        "facePixels": 36189,
+        "nonzeroAlphaPixels": 60166,
+        "faceToAlphaRatio": 0.6015,
+        "edgeSamples": 5531,
+        "medianFaceToOpaqueEdgeRatio": 5.59,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 4.24,
+            "median": 4.59,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 2.22,
+            "median": 2.81,
+            "fractionBelow3": 0.7864,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 2.02,
+            "median": 2.53,
+            "fractionBelow3": 0.7582,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.68,
+            "median": 2.48,
+            "fractionBelow3": 0.7143,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "d3b1c67ed7d230ea87fb93c5058434a09ca6005277fe9c51fa2750afa4c051f3",
+        "fontSize": 102,
+        "facePixels": 36189,
+        "nonzeroAlphaPixels": 55407,
+        "faceToAlphaRatio": 0.6531,
+        "edgeSamples": 1519,
+        "medianFaceToOpaqueEdgeRatio": 8.63,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.76,
+            "median": 7.32,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.4,
+            "median": 1.76,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.23,
+            "median": 4.04,
+            "fractionBelow3": 0.0107,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 1.8,
+            "fractionBelow3": 0.5036,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "monsoon",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "9517e96290641cdca9a1a49a143a1b737087610fe1ede506b3dc2ce7085b253f",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "f8aab4c63913ac4ae8608622143f37a90b17c872901724c8264cdbe65adfac9f",
+        "fontSize": 122,
+        "facePixels": 28060,
+        "nonzeroAlphaPixels": 52047,
+        "faceToAlphaRatio": 0.5391,
+        "edgeSamples": 3455,
+        "medianFaceToOpaqueEdgeRatio": 7.59,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 2.8,
+            "median": 7.74,
+            "fractionBelow3": 0.1397,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.04,
+            "median": 1.67,
+            "fractionBelow3": 0.571,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 1.42,
+            "median": 3.65,
+            "fractionBelow3": 0.4949,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.16,
+            "median": 2.68,
+            "fractionBelow3": 0.5883,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "954423e4f912a0a903f2a765b46e518419cfd660ee386939660d8d07e33d72cc",
+        "fontSize": 122,
+        "facePixels": 28060,
+        "nonzeroAlphaPixels": 49300,
+        "faceToAlphaRatio": 0.5692,
+        "edgeSamples": 2068,
+        "medianFaceToOpaqueEdgeRatio": 10.75,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 8.11,
+            "median": 11.32,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.25,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.0,
+            "median": 5.4,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.09,
+            "median": 3.94,
+            "fractionBelow3": 0.4911,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "press",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "0f8d7bc56dbce6ce9e8056cdfe1c478d871b2aa558af4d6bf406f0003298e09e",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "e41a29df159b5912fb2d6542726fb334d806476874d9c9f9b06c9aa2f7a39a21",
+        "fontSize": 122,
+        "facePixels": 19424,
+        "nonzeroAlphaPixels": 34243,
+        "faceToAlphaRatio": 0.5672,
+        "edgeSamples": 0,
+        "medianFaceToOpaqueEdgeRatio": null,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 15.5,
+            "median": 15.5,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.2,
+            "median": 1.2,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.34,
+            "median": 8.04,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.31,
+            "median": 1.92,
+            "fractionBelow3": 0.5396,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "30a699ef60883709c179e0bb15e117d2d8a611772e3689a2fef8af8baaee002f",
+        "fontSize": 122,
+        "facePixels": 19424,
+        "nonzeroAlphaPixels": 25018,
+        "faceToAlphaRatio": 0.7764,
+        "edgeSamples": 0,
+        "medianFaceToOpaqueEdgeRatio": null,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 1.17,
+            "median": 1.17,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 11.05,
+            "median": 11.05,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 1.49,
+            "median": 1.65,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.04,
+            "median": 6.91,
+            "fractionBelow3": 0.4604,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "archive",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "4d3aac2bba5fff7b6084aab479385c09d7c63e5a8f6704b322bcfe8aec673106",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "7e942a00c3b4748e0ba58e61291e3fab6fc26b3c3deb501a269b5c2a80a9af2e",
+        "fontSize": 122,
+        "facePixels": 24351,
+        "nonzeroAlphaPixels": 47450,
+        "faceToAlphaRatio": 0.5132,
+        "edgeSamples": 3678,
+        "medianFaceToOpaqueEdgeRatio": 9.01,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 4.06,
+            "median": 7.85,
+            "fractionBelow3": 0.0001,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.14,
+            "median": 1.64,
+            "fractionBelow3": 0.8336,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 2.03,
+            "median": 3.75,
+            "fractionBelow3": 0.4785,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.11,
+            "median": 2.46,
+            "fractionBelow3": 0.6074,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "7f26463579b6182eacc578866e9ad99d0b1df8b2eda4b55df842d65b953545a6",
+        "fontSize": 122,
+        "facePixels": 24351,
+        "nonzeroAlphaPixels": 46022,
+        "faceToAlphaRatio": 0.5291,
+        "edgeSamples": 3113,
+        "medianFaceToOpaqueEdgeRatio": 12.76,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.74,
+            "median": 10.68,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.03,
+            "median": 1.21,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.79,
+            "median": 5.11,
+            "fractionBelow3": 0.0005,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.07,
+            "median": 1.74,
+            "fractionBelow3": 0.5027,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "brush",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "c9186d46d31fbc28713eca040993a70a8b8d24850b3b9752b72250578722f01e",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "798b8223f61363d6ddb0e8d287aaf69360cbb9a1e253c04088b4d054c00cf589",
+        "fontSize": 122,
+        "facePixels": 8071,
+        "nonzeroAlphaPixels": 21915,
+        "faceToAlphaRatio": 0.3683,
+        "edgeSamples": 1722,
+        "medianFaceToOpaqueEdgeRatio": 5.95,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 2.73,
+            "median": 5.11,
+            "fractionBelow3": 0.366,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 2.12,
+            "median": 2.53,
+            "fractionBelow3": 0.5546,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 1.38,
+            "median": 2.64,
+            "fractionBelow3": 0.7192,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.51,
+            "median": 2.64,
+            "fractionBelow3": 0.6015,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "3ec1c15cb8cd80bb63de34c62f812c37e61937506757cebfcff59a046de46348",
+        "fontSize": 122,
+        "facePixels": 8071,
+        "nonzeroAlphaPixels": 21056,
+        "faceToAlphaRatio": 0.3833,
+        "edgeSamples": 1365,
+        "medianFaceToOpaqueEdgeRatio": 10.45,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.2,
+            "median": 8.89,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.28,
+            "median": 1.45,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.09,
+            "median": 4.59,
+            "fractionBelow3": 0.0502,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 1.95,
+            "fractionBelow3": 0.5085,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "kinetic",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "41550974191e1a36f276cd0a1fc1a95e8d0bf81d5b5bc48b0e7fbe81dd424e04",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "75520d5c121e9ec908280ee7afdd3612d1b796c0b06813970169ee3ee0c418fa",
+        "fontSize": 122,
+        "facePixels": 48847,
+        "nonzeroAlphaPixels": 89333,
+        "faceToAlphaRatio": 0.5468,
+        "edgeSamples": 5894,
+        "medianFaceToOpaqueEdgeRatio": 12.82,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 16.29,
+            "median": 16.29,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.26,
+            "median": 1.26,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.55,
+            "median": 8.32,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.38,
+            "median": 2.03,
+            "fractionBelow3": 0.5112,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "ebd207534039a143ea74ec4d55920d40ccf8349618d9bd13a70fa2d902bb9a46",
+        "fontSize": 122,
+        "facePixels": 48847,
+        "nonzeroAlphaPixels": 75292,
+        "faceToAlphaRatio": 0.6488,
+        "edgeSamples": 5570,
+        "medianFaceToOpaqueEdgeRatio": 4.48,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 15.83,
+            "median": 15.83,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.23,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.34,
+            "median": 8.09,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.34,
+            "median": 1.98,
+            "fractionBelow3": 0.5112,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "etched",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 102,
+      "sourceFaceMaskSha256": "9bc9c45380d6bf23447555314056ebddd4108fd8157b8937ddff4bd114a3e8fd",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "a9468f86bc776737edfa612e3e699851c562c1ad49f04e510a1db907d5abd089",
+        "fontSize": 102,
+        "facePixels": 28763,
+        "nonzeroAlphaPixels": 52920,
+        "faceToAlphaRatio": 0.5435,
+        "edgeSamples": 5438,
+        "medianFaceToOpaqueEdgeRatio": 8.51,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.31,
+            "median": 13.8,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.07,
+            "median": 1.08,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.86,
+            "median": 6.67,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.15,
+            "median": 3.56,
+            "fractionBelow3": 0.494,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "a9468f86bc776737edfa612e3e699851c562c1ad49f04e510a1db907d5abd089",
+        "fontSize": 102,
+        "facePixels": 28763,
+        "nonzeroAlphaPixels": 52920,
+        "faceToAlphaRatio": 0.5435,
+        "edgeSamples": 5438,
+        "medianFaceToOpaqueEdgeRatio": 8.51,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.31,
+            "median": 13.8,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.07,
+            "median": 1.08,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.86,
+            "median": 6.67,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.15,
+            "median": 3.56,
+            "fractionBelow3": 0.494,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "risograph",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "3f7d307810a7758d66243348cc730a0ae91927fcfd622f66e733dfef90d9fdf9",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "79349f3141040babd5fd0359eab041c48a98179cc78ee8ce872d0c35ee292f2c",
+        "fontSize": 122,
+        "facePixels": 23557,
+        "nonzeroAlphaPixels": 146720,
+        "faceToAlphaRatio": 0.1606,
+        "edgeSamples": 6301,
+        "medianFaceToOpaqueEdgeRatio": 7.41,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.7,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "ivory",
+            "p10": 7.7,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.7,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "high-detail",
+            "p10": 7.7,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "d8f1302625d6e3370bb0c9792f223c7f10f7375f6a63d88828025d614ae1b38b",
+        "fontSize": 122,
+        "facePixels": 23557,
+        "nonzeroAlphaPixels": 146720,
+        "faceToAlphaRatio": 0.1606,
+        "edgeSamples": 6301,
+        "medianFaceToOpaqueEdgeRatio": 11.96,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 13.22,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "ivory",
+            "p10": 13.22,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 13.22,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "high-detail",
+            "p10": 13.22,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          }
+        ]
+      }
+    },
+    {
+      "style": "lumen",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 112,
+      "sourceFaceMaskSha256": "ef70aabd395fe0e4c362e9fef934cd06ba3d26c64bb57c126d67756f8a842637",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "13a370e68a749a5a8fe3b8da271bcc37ea08d4fc06f982ee6daabe7c900127f3",
+        "fontSize": 112,
+        "facePixels": 34436,
+        "nonzeroAlphaPixels": 47158,
+        "faceToAlphaRatio": 0.7302,
+        "edgeSamples": 8,
+        "medianFaceToOpaqueEdgeRatio": 18.56,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 15.87,
+            "median": 15.87,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.23,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.3,
+            "median": 8.19,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.38,
+            "median": 7.64,
+            "fractionBelow3": 0.4897,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "13a370e68a749a5a8fe3b8da271bcc37ea08d4fc06f982ee6daabe7c900127f3",
+        "fontSize": 112,
+        "facePixels": 34436,
+        "nonzeroAlphaPixels": 47158,
+        "faceToAlphaRatio": 0.7302,
+        "edgeSamples": 8,
+        "medianFaceToOpaqueEdgeRatio": 18.56,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 15.87,
+            "median": 15.87,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.23,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.3,
+            "median": 8.19,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.38,
+            "median": 7.64,
+            "fractionBelow3": 0.4897,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-ala",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 118,
+      "sourceFaceMaskSha256": "2f366887c5688f0cdd4a087485b0f2a2a66a6d1063edc84d5466d4b1d694417b",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "8cb93192a92f273a5d6bf58cc5ad6dea5403bd9398912a854c0e311c55650510",
+        "fontSize": 118,
+        "facePixels": 18175,
+        "nonzeroAlphaPixels": 40931,
+        "faceToAlphaRatio": 0.444,
+        "edgeSamples": 3569,
+        "medianFaceToOpaqueEdgeRatio": 10.63,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 3.19,
+            "median": 7.79,
+            "fractionBelow3": 0.0229,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.06,
+            "median": 1.66,
+            "fractionBelow3": 0.7002,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 1.65,
+            "median": 3.65,
+            "fractionBelow3": 0.485,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.17,
+            "median": 2.66,
+            "fractionBelow3": 0.5749,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "fce1f4bea3368a804954cb88e5d02f1c264d76c8e076d4124a9861fafd806925",
+        "fontSize": 118,
+        "facePixels": 18175,
+        "nonzeroAlphaPixels": 39398,
+        "faceToAlphaRatio": 0.4613,
+        "edgeSamples": 3131,
+        "medianFaceToOpaqueEdgeRatio": 13.58,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.2,
+            "median": 10.42,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.03,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.64,
+            "median": 5.12,
+            "fractionBelow3": 0.0007,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.09,
+            "median": 3.88,
+            "fractionBelow3": 0.4753,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-keram",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "3c229fe8a68d4bfaba09c1241f2f6b56dba093d99e7e50a84ca98fff44bc4241",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "fa9182a67a149856065b5801910a93559ea4bd574c0e8584b0c0ad2f7801d204",
+        "fontSize": 122,
+        "facePixels": 18717,
+        "nonzeroAlphaPixels": 33542,
+        "faceToAlphaRatio": 0.558,
+        "edgeSamples": 3977,
+        "medianFaceToOpaqueEdgeRatio": 8.47,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.59,
+            "median": 12.34,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.05,
+            "median": 1.08,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.7,
+            "median": 6.69,
+            "fractionBelow3": 0.0596,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.15,
+            "median": 1.78,
+            "fractionBelow3": 0.5351,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "fa9182a67a149856065b5801910a93559ea4bd574c0e8584b0c0ad2f7801d204",
+        "fontSize": 122,
+        "facePixels": 18717,
+        "nonzeroAlphaPixels": 33542,
+        "faceToAlphaRatio": 0.558,
+        "edgeSamples": 3977,
+        "medianFaceToOpaqueEdgeRatio": 8.47,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.59,
+            "median": 12.34,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.05,
+            "median": 1.08,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.7,
+            "median": 6.69,
+            "fractionBelow3": 0.0596,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.15,
+            "median": 1.78,
+            "fractionBelow3": 0.5351,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-lasya",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "7a79761ec4060a3887ff11b25f05322dc1a85d70fcb125d8a205447458b5adeb",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "044bc0ac952f42cd5d8cb6aaee2b60cb994c77e8c183c96270d34fef63d2c27c",
+        "fontSize": 122,
+        "facePixels": 6592,
+        "nonzeroAlphaPixels": 23944,
+        "faceToAlphaRatio": 0.2753,
+        "edgeSamples": 2629,
+        "medianFaceToOpaqueEdgeRatio": 16.99,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 16.29,
+            "median": 16.29,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.26,
+            "median": 1.26,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.89,
+            "median": 8.48,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.4,
+            "median": 2.03,
+            "fractionBelow3": 0.503,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "84a6e71f532e1cbc28ccff7c152d06f1dc1aa75a277c4c56d531f3a6debdd4fd",
+        "fontSize": 122,
+        "facePixels": 6592,
+        "nonzeroAlphaPixels": 16394,
+        "faceToAlphaRatio": 0.4021,
+        "edgeSamples": 1544,
+        "medianFaceToOpaqueEdgeRatio": 11.15,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 14.11,
+            "median": 14.11,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.09,
+            "median": 1.09,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 6.86,
+            "median": 7.35,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.21,
+            "median": 1.76,
+            "fractionBelow3": 0.503,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-indira",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "300d387066b4d47abce7c15973d16b97b687e3ee0e0271233a7997adae9a0fb9",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "bd7113dfcfddd5a708d2651f3d45acb16a0e15e23ca6d3a79062b34754c8382b",
+        "fontSize": 122,
+        "facePixels": 14800,
+        "nonzeroAlphaPixels": 86112,
+        "faceToAlphaRatio": 0.1719,
+        "edgeSamples": 4903,
+        "medianFaceToOpaqueEdgeRatio": 5.96,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.2,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "ivory",
+            "p10": 6.2,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 6.2,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "high-detail",
+            "p10": 6.2,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "52fe1c77c0f20a9709cd715729ebe4b7bd2d6b4c65063eb8dd99c5b3dc17cb24",
+        "fontSize": 122,
+        "facePixels": 14800,
+        "nonzeroAlphaPixels": 89888,
+        "faceToAlphaRatio": 0.1646,
+        "edgeSamples": 4903,
+        "medianFaceToOpaqueEdgeRatio": 11.27,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 11.25,
+            "median": 11.25,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "ivory",
+            "p10": 11.25,
+            "median": 11.25,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 11.25,
+            "median": 11.25,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "high-detail",
+            "p10": 11.25,
+            "median": 11.25,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-thaara",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "2a7d7fafe3e659a28d78b5d7f0ab4533e853042fd02c24c4b28a59d2fdf1d2ca",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "28bccc9934de3820e0d41111423d7e3caef86dec5cb221b79589bb13ab4f8c99",
+        "fontSize": 122,
+        "facePixels": 22298,
+        "nonzeroAlphaPixels": 33894,
+        "faceToAlphaRatio": 0.6579,
+        "edgeSamples": 14,
+        "medianFaceToOpaqueEdgeRatio": 17.62,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 15.87,
+            "median": 15.87,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.23,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.46,
+            "median": 8.21,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.35,
+            "median": 7.64,
+            "fractionBelow3": 0.4956,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "28bccc9934de3820e0d41111423d7e3caef86dec5cb221b79589bb13ab4f8c99",
+        "fontSize": 122,
+        "facePixels": 22298,
+        "nonzeroAlphaPixels": 33894,
+        "faceToAlphaRatio": 0.6579,
+        "edgeSamples": 14,
+        "medianFaceToOpaqueEdgeRatio": 17.62,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 15.87,
+            "median": 15.87,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.23,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.46,
+            "median": 8.21,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.35,
+            "median": 7.64,
+            "fractionBelow3": 0.4956,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-lekha",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 120,
+      "sourceFaceMaskSha256": "66b68f1a5ee00bf68baed5dbedffdd53b47ab0662fac45b1fe22586f0f75ce97",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "8c9e92684ead3945181335c412c414ce4538f3a14322096a1443da58f569c4a5",
+        "fontSize": 120,
+        "facePixels": 27222,
+        "nonzeroAlphaPixels": 44830,
+        "faceToAlphaRatio": 0.6072,
+        "edgeSamples": 0,
+        "medianFaceToOpaqueEdgeRatio": null,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 15.5,
+            "median": 15.5,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.2,
+            "median": 1.2,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.18,
+            "median": 8.04,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.33,
+            "median": 7.46,
+            "fractionBelow3": 0.4965,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "248f8aa969ab2f9eaad8aea48e0d12d39b07b36c5531c1fb2ff4a96dd43ab34d",
+        "fontSize": 120,
+        "facePixels": 27222,
+        "nonzeroAlphaPixels": 33730,
+        "faceToAlphaRatio": 0.8071,
+        "edgeSamples": 0,
+        "medianFaceToOpaqueEdgeRatio": null,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 1.23,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 10.53,
+            "median": 10.53,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 1.4,
+            "median": 1.57,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.06,
+            "median": 1.69,
+            "fractionBelow3": 0.5035,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-ezhuthu",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "4dffdcb08e1a5a713a217f487fb760d4b6c15bb6dd003338e83855bd7e972157",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "bc0ecbf0e8167d8030d376a1f6c07a10a424be3fdc8c22a7d4049e7a8bac0e84",
+        "fontSize": 122,
+        "facePixels": 14909,
+        "nonzeroAlphaPixels": 32031,
+        "faceToAlphaRatio": 0.4655,
+        "edgeSamples": 1778,
+        "medianFaceToOpaqueEdgeRatio": 13.02,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 8.04,
+            "median": 11.75,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.16,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.06,
+            "median": 5.76,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.07,
+            "median": 1.73,
+            "fractionBelow3": 0.5118,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "bc0ecbf0e8167d8030d376a1f6c07a10a424be3fdc8c22a7d4049e7a8bac0e84",
+        "fontSize": 122,
+        "facePixels": 14909,
+        "nonzeroAlphaPixels": 32031,
+        "faceToAlphaRatio": 0.4655,
+        "edgeSamples": 1778,
+        "medianFaceToOpaqueEdgeRatio": 13.02,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 8.04,
+            "median": 11.75,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.16,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.06,
+            "median": 5.76,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.07,
+            "median": 1.73,
+            "fractionBelow3": 0.5118,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-kutty",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "f0bc5f70607555af2748ea76e6a30820aec211d8178037c1a1eba75e4dbcb99b",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "54a45ff89ae50d27151b7b71652fa03d7c7525cab717d0fa3e9e0c4cb72c9938",
+        "fontSize": 122,
+        "facePixels": 20458,
+        "nonzeroAlphaPixels": 39852,
+        "faceToAlphaRatio": 0.5133,
+        "edgeSamples": 2817,
+        "medianFaceToOpaqueEdgeRatio": 5.58,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 2.82,
+            "median": 5.39,
+            "fractionBelow3": 0.1622,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.62,
+            "median": 2.39,
+            "fractionBelow3": 0.5166,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 1.44,
+            "median": 2.66,
+            "fractionBelow3": 0.5463,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.33,
+            "median": 2.61,
+            "fractionBelow3": 0.6089,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "ebe76239f056f53f478cca1d93b67df46624fba35feea5ee6ae133cb2da177de",
+        "fontSize": 122,
+        "facePixels": 20458,
+        "nonzeroAlphaPixels": 38722,
+        "faceToAlphaRatio": 0.5283,
+        "edgeSamples": 2287,
+        "medianFaceToOpaqueEdgeRatio": 8.91,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.14,
+            "median": 8.59,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.22,
+            "median": 1.5,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.07,
+            "median": 4.19,
+            "fractionBelow3": 0.072,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 3.05,
+            "fractionBelow3": 0.4973,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-sundar",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "70164ad1b8464f29aa362b82aac9886acb2dee9d476e1a7057b4669e325e0ec4",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "e98971f1b7225762fba4f60050f1f9194d7327c031a250fc9ef2c260bdad337c",
+        "fontSize": 122,
+        "facePixels": 17674,
+        "nonzeroAlphaPixels": 41354,
+        "faceToAlphaRatio": 0.4274,
+        "edgeSamples": 5590,
+        "medianFaceToOpaqueEdgeRatio": 14.86,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.53,
+            "median": 12.61,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.16,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.33,
+            "median": 6.44,
+            "fractionBelow3": 0.0161,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.17,
+            "median": 1.93,
+            "fractionBelow3": 0.5088,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "e98971f1b7225762fba4f60050f1f9194d7327c031a250fc9ef2c260bdad337c",
+        "fontSize": 122,
+        "facePixels": 17674,
+        "nonzeroAlphaPixels": 41354,
+        "faceToAlphaRatio": 0.4274,
+        "edgeSamples": 5590,
+        "medianFaceToOpaqueEdgeRatio": 14.86,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.53,
+            "median": 12.61,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.16,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.33,
+            "median": 6.44,
+            "fractionBelow3": 0.0161,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.17,
+            "median": 1.93,
+            "fractionBelow3": 0.5088,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-uroob",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "72b570920997610dcb2b7a23737bf5ef8d60dd8d9112a35135d3821c0e94c0aa",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "cb6017e89ddf369f8b6d4dadd93c9d74509451c1fd29b346cf0f2e45b40324eb",
+        "fontSize": 122,
+        "facePixels": 18006,
+        "nonzeroAlphaPixels": 38536,
+        "faceToAlphaRatio": 0.4673,
+        "edgeSamples": 4456,
+        "medianFaceToOpaqueEdgeRatio": 14.89,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 9.25,
+            "median": 12.68,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.05,
+            "median": 1.22,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.72,
+            "median": 6.38,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.11,
+            "median": 1.88,
+            "fractionBelow3": 0.5065,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "cb6017e89ddf369f8b6d4dadd93c9d74509451c1fd29b346cf0f2e45b40324eb",
+        "fontSize": 122,
+        "facePixels": 18006,
+        "nonzeroAlphaPixels": 38536,
+        "faceToAlphaRatio": 0.4673,
+        "edgeSamples": 4456,
+        "medianFaceToOpaqueEdgeRatio": 14.89,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 9.25,
+            "median": 12.68,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.05,
+            "median": 1.22,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.72,
+            "median": 6.38,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.11,
+            "median": 1.88,
+            "fractionBelow3": 0.5065,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-keraleeyam",
+      "profile": "720x1280",
+      "geometryUnchanged": true,
+      "fontSize": 122,
+      "sourceFaceMaskSha256": "120e382a9390e0b2ba787cc124a0d748a5c2c9402c8348e64133dcc52edde0b8",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "038fc43e81d82f4099fbdd08e57af557349da3695e517f4eca936700f5f8c76d",
+        "fontSize": 122,
+        "facePixels": 23604,
+        "nonzeroAlphaPixels": 39100,
+        "faceToAlphaRatio": 0.6037,
+        "edgeSamples": 3375,
+        "medianFaceToOpaqueEdgeRatio": 10.25,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 4.09,
+            "median": 8.49,
+            "fractionBelow3": 0.0001,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.06,
+            "median": 1.52,
+            "fractionBelow3": 0.848,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 2.1,
+            "median": 4.24,
+            "fractionBelow3": 0.4562,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 2.46,
+            "fractionBelow3": 0.595,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "88155666c9535a3f43daf2ed7ca3d2bff89f1d420e6cf18c731d7ff752c0afad",
+        "fontSize": 122,
+        "facePixels": 23604,
+        "nonzeroAlphaPixels": 38339,
+        "faceToAlphaRatio": 0.6157,
+        "edgeSamples": 2813,
+        "medianFaceToOpaqueEdgeRatio": 13.65,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 8.02,
+            "median": 10.94,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.18,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.07,
+            "median": 5.46,
+            "fractionBelow3": 0.0006,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.07,
+            "median": 3.82,
+            "fractionBelow3": 0.4969,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "ember",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "52f48bfa4f3fdb06d547b7cde2442836d799e00f2662d07c0a220a01a9bff6c5",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "a47891eb7a8c8393709e5f8dd6399d6319fed0f2d939754cac46c0f0d02a4434",
+        "fontSize": 183,
+        "facePixels": 67554,
+        "nonzeroAlphaPixels": 143699,
+        "faceToAlphaRatio": 0.4701,
+        "edgeSamples": 10420,
+        "medianFaceToOpaqueEdgeRatio": 10.05,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 4.15,
+            "median": 7.74,
+            "fractionBelow3": 0.0003,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.12,
+            "median": 1.66,
+            "fractionBelow3": 0.8527,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 2.09,
+            "median": 3.75,
+            "fractionBelow3": 0.456,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.11,
+            "median": 2.42,
+            "fractionBelow3": 0.6339,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "e91a221db87073f5837da59a8efc697ad3d29627bfb6afea9d995e752749d3d6",
+        "fontSize": 183,
+        "facePixels": 67554,
+        "nonzeroAlphaPixels": 113537,
+        "faceToAlphaRatio": 0.595,
+        "edgeSamples": 9587,
+        "medianFaceToOpaqueEdgeRatio": 12.66,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.11,
+            "median": 10.19,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.27,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.55,
+            "median": 4.94,
+            "fractionBelow3": 0.0024,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.07,
+            "median": 1.68,
+            "fractionBelow3": 0.5232,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "noir",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 173,
+      "sourceFaceMaskSha256": "384951fd388ec6ec33f975c207246faaec7b5aa31a0dd95472543276a3a78e45",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "68d548caac57c09f63a78b991e68b8318229ea3af2879f40f073b86753eaa90f",
+        "fontSize": 173,
+        "facePixels": 105939,
+        "nonzeroAlphaPixels": 167655,
+        "faceToAlphaRatio": 0.6319,
+        "edgeSamples": 10684,
+        "medianFaceToOpaqueEdgeRatio": 12.94,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 5.4,
+            "median": 9.94,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.03,
+            "median": 1.3,
+            "fractionBelow3": 0.9993,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 2.67,
+            "median": 4.72,
+            "fractionBelow3": 0.2331,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.2,
+            "median": 2.32,
+            "fractionBelow3": 0.5486,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "8a48ebd259fcb3d72e93495a380f2ba7400bbbbc07196c6fbc2d1cd781f87ea4",
+        "fontSize": 173,
+        "facePixels": 105939,
+        "nonzeroAlphaPixels": 154022,
+        "faceToAlphaRatio": 0.6878,
+        "edgeSamples": 9582,
+        "medianFaceToOpaqueEdgeRatio": 14.47,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 8.44,
+            "median": 11.75,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.12,
+            "median": 5.63,
+            "fractionBelow3": 0.0005,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.1,
+            "median": 1.82,
+            "fractionBelow3": 0.5043,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "heritage",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "9e5eb858b11bf25360b97a201e9d1ec5012751e779b36d296b82016d4e3bbbb1",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "647a8b3092d7a3dc491cf3d2ee0a9e926352009c1a210a108004ea3887f8ec81",
+        "fontSize": 183,
+        "facePixels": 52761,
+        "nonzeroAlphaPixels": 97898,
+        "faceToAlphaRatio": 0.5389,
+        "edgeSamples": 7762,
+        "medianFaceToOpaqueEdgeRatio": 15.33,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 4.84,
+            "median": 12.98,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.04,
+            "median": 1.23,
+            "fractionBelow3": 0.9994,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 2.43,
+            "median": 6.33,
+            "fractionBelow3": 0.3052,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.29,
+            "median": 2.51,
+            "fractionBelow3": 0.5486,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "5777c52a0504a43cca0766605dff8b045db4afe682dd81eaaefb8eb3127af5c5",
+        "fontSize": 183,
+        "facePixels": 52761,
+        "nonzeroAlphaPixels": 89267,
+        "faceToAlphaRatio": 0.591,
+        "edgeSamples": 7129,
+        "medianFaceToOpaqueEdgeRatio": 15.35,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 8.38,
+            "median": 13.43,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.07,
+            "median": 1.25,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.18,
+            "median": 6.54,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.1,
+            "median": 4.11,
+            "fractionBelow3": 0.4964,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "electric",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 173,
+      "sourceFaceMaskSha256": "384951fd388ec6ec33f975c207246faaec7b5aa31a0dd95472543276a3a78e45",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "b26a7d17f326bbf1e9f8dbb66113e075e72f40dd5fa4ecd7212c2980a5b5fec8",
+        "fontSize": 173,
+        "facePixels": 105939,
+        "nonzeroAlphaPixels": 183483,
+        "faceToAlphaRatio": 0.5774,
+        "edgeSamples": 10684,
+        "medianFaceToOpaqueEdgeRatio": 6.41,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 1.76,
+            "median": 4.74,
+            "fractionBelow3": 0.4917,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.46,
+            "median": 2.72,
+            "fractionBelow3": 0.5071,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 1.06,
+            "median": 2.23,
+            "fractionBelow3": 0.5755,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 2.66,
+            "fractionBelow3": 0.5137,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "2342d1ef9f9294db16ae2990349b3120c9ff493b15721f26ab8c8f7bb36d0540",
+        "fontSize": 173,
+        "facePixels": 105939,
+        "nonzeroAlphaPixels": 150819,
+        "faceToAlphaRatio": 0.7024,
+        "edgeSamples": 9545,
+        "medianFaceToOpaqueEdgeRatio": 11.83,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.55,
+            "median": 9.32,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.05,
+            "median": 1.38,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.2,
+            "median": 4.4,
+            "fractionBelow3": 0.0384,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 1.87,
+            "fractionBelow3": 0.5043,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "ink",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "29a8927e9afcd8cca846665ccd18974bbbccdf310f131d4815e978af8e6c31d4",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "f6337080b183a50f6b7d97429cfff139cb230d137b3a311eef1d089948c9d4aa",
+        "fontSize": 183,
+        "facePixels": 49683,
+        "nonzeroAlphaPixels": 91483,
+        "faceToAlphaRatio": 0.5431,
+        "edgeSamples": 7504,
+        "medianFaceToOpaqueEdgeRatio": 15.44,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.86,
+            "median": 13.57,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.07,
+            "median": 1.21,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.99,
+            "median": 6.56,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 1.87,
+            "fractionBelow3": 0.5165,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "f6337080b183a50f6b7d97429cfff139cb230d137b3a311eef1d089948c9d4aa",
+        "fontSize": 183,
+        "facePixels": 49683,
+        "nonzeroAlphaPixels": 91483,
+        "faceToAlphaRatio": 0.5431,
+        "edgeSamples": 7504,
+        "medianFaceToOpaqueEdgeRatio": 15.44,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.86,
+            "median": 13.57,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.07,
+            "median": 1.21,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.99,
+            "median": 6.56,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 1.87,
+            "fractionBelow3": 0.5165,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "graphic",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 153,
+      "sourceFaceMaskSha256": "048a09de143218d70ef4ea8b6250b1870dcd805e48adfa31ab89cc5f0944c549",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "3d9eff752410ed1e0ae3a5dd6d05e03e80326d7fb3ffc6dda0238b6d2b9aa8b8",
+        "fontSize": 153,
+        "facePixels": 84183,
+        "nonzeroAlphaPixels": 133028,
+        "faceToAlphaRatio": 0.6328,
+        "edgeSamples": 8370,
+        "medianFaceToOpaqueEdgeRatio": 5.59,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 4.24,
+            "median": 4.59,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 2.22,
+            "median": 2.81,
+            "fractionBelow3": 0.7866,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 2.02,
+            "median": 2.53,
+            "fractionBelow3": 0.7576,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.68,
+            "median": 2.48,
+            "fractionBelow3": 0.7157,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "36d13ad5eaa6b1678541446e4ea88ae2aea29e53d17bed6dc7a2f37bae2a9d7b",
+        "fontSize": 153,
+        "facePixels": 84183,
+        "nonzeroAlphaPixels": 121955,
+        "faceToAlphaRatio": 0.6903,
+        "edgeSamples": 6759,
+        "medianFaceToOpaqueEdgeRatio": 8.85,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.79,
+            "median": 7.32,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.4,
+            "median": 1.76,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.23,
+            "median": 4.04,
+            "fractionBelow3": 0.0104,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.11,
+            "median": 1.79,
+            "fractionBelow3": 0.5059,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "monsoon",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "7e3bce19d1c23bee0c35c404675e7d61f1229b102e2c87d402d8f21be0b507bd",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "18faf9197ba7067fa634403fe2fab478d735998e0ec836ea0192016b4f19028a",
+        "fontSize": 183,
+        "facePixels": 65074,
+        "nonzeroAlphaPixels": 114413,
+        "faceToAlphaRatio": 0.5688,
+        "edgeSamples": 8327,
+        "medianFaceToOpaqueEdgeRatio": 10.56,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 2.8,
+            "median": 7.83,
+            "fractionBelow3": 0.1445,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.04,
+            "median": 1.65,
+            "fractionBelow3": 0.5682,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 1.42,
+            "median": 3.67,
+            "fractionBelow3": 0.4942,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.16,
+            "median": 2.68,
+            "fractionBelow3": 0.5876,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "a74d7fe02dadd2d3bb84979d9fb8f8770d1ea385401e7c29244d398e54c089b3",
+        "fontSize": 183,
+        "facePixels": 65074,
+        "nonzeroAlphaPixels": 108139,
+        "faceToAlphaRatio": 0.6018,
+        "edgeSamples": 8197,
+        "medianFaceToOpaqueEdgeRatio": 13.86,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 8.11,
+            "median": 11.32,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.25,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.99,
+            "median": 5.4,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.09,
+            "median": 3.93,
+            "fractionBelow3": 0.4905,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "press",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "404b5ca4a33c7dea5d0a75479e480b556dc737752d33c3e69224f005bf3b05ec",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "c3ec1b4ca4ef754c023efd07e0376616e5c694b704bbbfb19ed815985219981c",
+        "fontSize": 183,
+        "facePixels": 46026,
+        "nonzeroAlphaPixels": 75398,
+        "faceToAlphaRatio": 0.6104,
+        "edgeSamples": 0,
+        "medianFaceToOpaqueEdgeRatio": null,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 15.5,
+            "median": 15.5,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.2,
+            "median": 1.2,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.34,
+            "median": 8.06,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.31,
+            "median": 1.92,
+            "fractionBelow3": 0.5387,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "4f4cfc989b8f87ee6f2b9a1c85500ae84d050f6750d6339c35c27cfdf5212e50",
+        "fontSize": 183,
+        "facePixels": 46026,
+        "nonzeroAlphaPixels": 54315,
+        "faceToAlphaRatio": 0.8474,
+        "edgeSamples": 0,
+        "medianFaceToOpaqueEdgeRatio": null,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 1.17,
+            "median": 1.17,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 11.05,
+            "median": 11.05,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 1.49,
+            "median": 1.65,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.04,
+            "median": 6.91,
+            "fractionBelow3": 0.4613,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "archive",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "4c251c754302f99102848d217716a50d8e1010803a0044ae154d32c33336f709",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "43c8bd345a5aee023216018142694186f897d2b5087987bc5fe1c7ae7496c85e",
+        "fontSize": 183,
+        "facePixels": 56263,
+        "nonzeroAlphaPixels": 104210,
+        "faceToAlphaRatio": 0.5399,
+        "edgeSamples": 8218,
+        "medianFaceToOpaqueEdgeRatio": 9.63,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 4.06,
+            "median": 7.53,
+            "fractionBelow3": 0.0003,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.14,
+            "median": 1.71,
+            "fractionBelow3": 0.831,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 2.03,
+            "median": 3.58,
+            "fractionBelow3": 0.4829,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 2.47,
+            "fractionBelow3": 0.6065,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "e046ef27ce0a4e97de834341a9c0555cfe77173705dfe298470bfd7c2ab73097",
+        "fontSize": 183,
+        "facePixels": 56263,
+        "nonzeroAlphaPixels": 100971,
+        "faceToAlphaRatio": 0.5572,
+        "edgeSamples": 8108,
+        "medianFaceToOpaqueEdgeRatio": 12.83,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.74,
+            "median": 10.47,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.03,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.8,
+            "median": 5.06,
+            "fractionBelow3": 0.001,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.07,
+            "median": 1.8,
+            "fractionBelow3": 0.5013,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "brush",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "cb37951b3129f81b975699f1ecba1967f248f45bd40be815a16320a2d61c918e",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "45a40300dd443a92cd1610726e4c678f0f2404ca06c3801564e6a34b71dbebc5",
+        "fontSize": 183,
+        "facePixels": 19500,
+        "nonzeroAlphaPixels": 47695,
+        "faceToAlphaRatio": 0.4088,
+        "edgeSamples": 4573,
+        "medianFaceToOpaqueEdgeRatio": 6.07,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 2.74,
+            "median": 5.11,
+            "fractionBelow3": 0.3639,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 2.12,
+            "median": 2.53,
+            "fractionBelow3": 0.5524,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 1.38,
+            "median": 2.63,
+            "fractionBelow3": 0.7144,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.5,
+            "median": 2.58,
+            "fractionBelow3": 0.6092,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "c5a1755e75ed5f6073445b1e5e99d7e1ee3e0e3b60507cbfa04a2bd56cde4f80",
+        "fontSize": 183,
+        "facePixels": 19500,
+        "nonzeroAlphaPixels": 45750,
+        "faceToAlphaRatio": 0.4262,
+        "edgeSamples": 4384,
+        "medianFaceToOpaqueEdgeRatio": 10.6,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.2,
+            "median": 8.94,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.28,
+            "median": 1.44,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.09,
+            "median": 4.59,
+            "fractionBelow3": 0.0468,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 1.95,
+            "fractionBelow3": 0.5097,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "kinetic",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "93342660a281b5a9642933451c1f2f0055a8c4d5da511aa6cf9abd70d3015012",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "2cf86c63ab0cc69f73bab4632a64e60513ed6a1a37130df7cd12d5841f51cbe1",
+        "fontSize": 183,
+        "facePixels": 112571,
+        "nonzeroAlphaPixels": 198734,
+        "faceToAlphaRatio": 0.5664,
+        "edgeSamples": 9663,
+        "medianFaceToOpaqueEdgeRatio": 18.29,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 16.29,
+            "median": 16.29,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.26,
+            "median": 1.26,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.55,
+            "median": 8.32,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.38,
+            "median": 2.03,
+            "fractionBelow3": 0.5115,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "8781821095b64c18290427aac5bbf9c3ce2656dc51b640821dd7f16afd2acf54",
+        "fontSize": 183,
+        "facePixels": 112571,
+        "nonzeroAlphaPixels": 166575,
+        "faceToAlphaRatio": 0.6758,
+        "edgeSamples": 8752,
+        "medianFaceToOpaqueEdgeRatio": 7.39,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 15.83,
+            "median": 15.83,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.23,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.34,
+            "median": 8.09,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.34,
+            "median": 1.98,
+            "fractionBelow3": 0.5115,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "etched",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 155,
+      "sourceFaceMaskSha256": "19f02b8e1d9a1f69904388343834f9c3312d624e4be8fbcbb1b15b2e178acaac",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "000bf5e0d7fa088474a12308c79fbd06e895368e27de77c041206606a6b12940",
+        "fontSize": 155,
+        "facePixels": 68694,
+        "nonzeroAlphaPixels": 118802,
+        "faceToAlphaRatio": 0.5782,
+        "edgeSamples": 8537,
+        "medianFaceToOpaqueEdgeRatio": 12.71,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.9,
+            "median": 13.93,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.08,
+            "median": 1.08,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.87,
+            "median": 6.69,
+            "fractionBelow3": 0.0551,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.16,
+            "median": 2.74,
+            "fractionBelow3": 0.5028,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "000bf5e0d7fa088474a12308c79fbd06e895368e27de77c041206606a6b12940",
+        "fontSize": 155,
+        "facePixels": 68694,
+        "nonzeroAlphaPixels": 118802,
+        "faceToAlphaRatio": 0.5782,
+        "edgeSamples": 8537,
+        "medianFaceToOpaqueEdgeRatio": 12.71,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.9,
+            "median": 13.93,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.08,
+            "median": 1.08,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.87,
+            "median": 6.69,
+            "fractionBelow3": 0.0551,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.16,
+            "median": 2.74,
+            "fractionBelow3": 0.5028,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "risograph",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "0e53f363ff1097b61ec7c7975d177ae83aa6640e1fc2bc24a8a45bf1eb504556",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "b4afc0206b8de2e676b554cb2a95168310f788b619fe0cb8b79fa86b66343f7c",
+        "fontSize": 183,
+        "facePixels": 54432,
+        "nonzeroAlphaPixels": 330064,
+        "faceToAlphaRatio": 0.1649,
+        "edgeSamples": 8684,
+        "medianFaceToOpaqueEdgeRatio": 5.58,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.22,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "ivory",
+            "p10": 6.22,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 6.22,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "high-detail",
+            "p10": 6.22,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "f3d09eed423cc011812cbbfff9e78492ec50dd0e0bd6504767753913b5d6f96e",
+        "fontSize": 183,
+        "facePixels": 54432,
+        "nonzeroAlphaPixels": 330064,
+        "faceToAlphaRatio": 0.1649,
+        "edgeSamples": 8684,
+        "medianFaceToOpaqueEdgeRatio": 11.88,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 13.37,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "ivory",
+            "p10": 13.37,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 13.37,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "high-detail",
+            "p10": 13.37,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          }
+        ]
+      }
+    },
+    {
+      "style": "lumen",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 169,
+      "sourceFaceMaskSha256": "6625f1277045f3303f4cf3e1662408450d5837f96c8fda7b0dc01d35ca26cf75",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "f3379a70e1fcfab584581618fde76a6ec32994a7e7640b0a12ac9c6a2506d7ec",
+        "fontSize": 169,
+        "facePixels": 81317,
+        "nonzeroAlphaPixels": 103384,
+        "faceToAlphaRatio": 0.7866,
+        "edgeSamples": 4973,
+        "medianFaceToOpaqueEdgeRatio": 18.74,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 15.87,
+            "median": 15.87,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.23,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.31,
+            "median": 8.22,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.38,
+            "median": 7.64,
+            "fractionBelow3": 0.4926,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "f3379a70e1fcfab584581618fde76a6ec32994a7e7640b0a12ac9c6a2506d7ec",
+        "fontSize": 169,
+        "facePixels": 81317,
+        "nonzeroAlphaPixels": 103384,
+        "faceToAlphaRatio": 0.7866,
+        "edgeSamples": 4973,
+        "medianFaceToOpaqueEdgeRatio": 18.74,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 15.87,
+            "median": 15.87,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.23,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.31,
+            "median": 8.22,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.38,
+            "median": 7.64,
+            "fractionBelow3": 0.4926,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-ala",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 179,
+      "sourceFaceMaskSha256": "505e39cd47bb56fe5c37e2feb87bf1861f85c8610052d07f550ca68f4ccae509",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "acc3bdb9e82eefffac6f06e513e8290f84557b8e1f3a40d2dc1841a5b346e878",
+        "fontSize": 179,
+        "facePixels": 44079,
+        "nonzeroAlphaPixels": 91183,
+        "faceToAlphaRatio": 0.4834,
+        "edgeSamples": 8657,
+        "medianFaceToOpaqueEdgeRatio": 9.6,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 3.19,
+            "median": 7.45,
+            "fractionBelow3": 0.0267,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.06,
+            "median": 1.73,
+            "fractionBelow3": 0.6995,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 1.64,
+            "median": 3.49,
+            "fractionBelow3": 0.4885,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.16,
+            "median": 2.65,
+            "fractionBelow3": 0.5799,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "5f9f0097cacfcc28dd52ace34f30d3e4e2e016575a573aae29475fb712cdd733",
+        "fontSize": 179,
+        "facePixels": 44079,
+        "nonzeroAlphaPixels": 87504,
+        "faceToAlphaRatio": 0.5037,
+        "edgeSamples": 8341,
+        "medianFaceToOpaqueEdgeRatio": 12.58,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 7.21,
+            "median": 10.28,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.03,
+            "median": 1.25,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.64,
+            "median": 5.09,
+            "fractionBelow3": 0.0005,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.09,
+            "median": 3.81,
+            "fractionBelow3": 0.4772,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-keram",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "b6f3466c3ad408c136d96c721c184c2111cecc14d1c42603cff148d588ac5521",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "029956ac76d08b40568c86765ffc93baeee25a4417b196b909beab6c98b862dc",
+        "fontSize": 183,
+        "facePixels": 43695,
+        "nonzeroAlphaPixels": 74047,
+        "faceToAlphaRatio": 0.5901,
+        "edgeSamples": 6475,
+        "medianFaceToOpaqueEdgeRatio": 12.94,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.9,
+            "median": 13.93,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.08,
+            "median": 1.08,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.84,
+            "median": 6.84,
+            "fractionBelow3": 0.0558,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.16,
+            "median": 1.94,
+            "fractionBelow3": 0.5325,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "029956ac76d08b40568c86765ffc93baeee25a4417b196b909beab6c98b862dc",
+        "fontSize": 183,
+        "facePixels": 43695,
+        "nonzeroAlphaPixels": 74047,
+        "faceToAlphaRatio": 0.5901,
+        "edgeSamples": 6475,
+        "medianFaceToOpaqueEdgeRatio": 12.94,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.9,
+            "median": 13.93,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.08,
+            "median": 1.08,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.84,
+            "median": 6.84,
+            "fractionBelow3": 0.0558,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.16,
+            "median": 1.94,
+            "fractionBelow3": 0.5325,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-lasya",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "ad5df71b4fbf2ed55b88100d97873e7ebb99635d840816e030d4cf99e4068056",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "805e04be48cfc199170d3368f9cd3ae6b16962bc79dcf96ba11bf7b9cbb6c41b",
+        "fontSize": 183,
+        "facePixels": 15852,
+        "nonzeroAlphaPixels": 52018,
+        "faceToAlphaRatio": 0.3047,
+        "edgeSamples": 5105,
+        "medianFaceToOpaqueEdgeRatio": 18.8,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 16.29,
+            "median": 16.29,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.26,
+            "median": 1.26,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.97,
+            "median": 8.48,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.4,
+            "median": 2.03,
+            "fractionBelow3": 0.5077,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "3397151354e52a8296a32b72a42c3879cdcde4151dea77e742ded7aebe52e6bd",
+        "fontSize": 183,
+        "facePixels": 15852,
+        "nonzeroAlphaPixels": 35179,
+        "faceToAlphaRatio": 0.4506,
+        "edgeSamples": 4007,
+        "medianFaceToOpaqueEdgeRatio": 15.36,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 14.11,
+            "median": 14.11,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.09,
+            "median": 1.09,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 6.9,
+            "median": 7.35,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.21,
+            "median": 1.76,
+            "fractionBelow3": 0.5077,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-indira",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "8bec8b0002e5c9b1bd4a1732252f2278c336c88f802345eec87471db627ceffb",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "82a8bbc7fc17adf6d278d7d13aa0f5b33da26a8da29313faaa8b94f293d6ab13",
+        "fontSize": 183,
+        "facePixels": 35069,
+        "nonzeroAlphaPixels": 193440,
+        "faceToAlphaRatio": 0.1813,
+        "edgeSamples": 7155,
+        "medianFaceToOpaqueEdgeRatio": 5.14,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 5.4,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "ivory",
+            "p10": 5.4,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 5.4,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "high-detail",
+            "p10": 5.4,
+            "median": 13.37,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "52b1d777bbe854bedd2acbc9fef605b9dec6cb8defed5b2fba148c7f3b765b4b",
+        "fontSize": 183,
+        "facePixels": 35069,
+        "nonzeroAlphaPixels": 202248,
+        "faceToAlphaRatio": 0.1734,
+        "edgeSamples": 7155,
+        "medianFaceToOpaqueEdgeRatio": 11.27,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 11.25,
+            "median": 11.25,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "ivory",
+            "p10": 11.25,
+            "median": 11.25,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 11.25,
+            "median": 11.25,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          },
+          {
+            "background": "high-detail",
+            "p10": 11.25,
+            "median": 11.25,
+            "fractionBelow3": 0.0,
+            "reference": "printed paper panel"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-thaara",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "e328aa4c1bd58a8048c621dad4b0e8357958c0afbda4a81e002863ccc06fd04f",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "a4df68bbb9cef35a501c628a940b6852ea8f4ef32c75c7db1c223ba601e68eca",
+        "fontSize": 183,
+        "facePixels": 52221,
+        "nonzeroAlphaPixels": 72774,
+        "faceToAlphaRatio": 0.7176,
+        "edgeSamples": 2857,
+        "medianFaceToOpaqueEdgeRatio": 17.95,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 15.87,
+            "median": 15.87,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.23,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.47,
+            "median": 8.21,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.35,
+            "median": 7.64,
+            "fractionBelow3": 0.4949,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "a4df68bbb9cef35a501c628a940b6852ea8f4ef32c75c7db1c223ba601e68eca",
+        "fontSize": 183,
+        "facePixels": 52221,
+        "nonzeroAlphaPixels": 72774,
+        "faceToAlphaRatio": 0.7176,
+        "edgeSamples": 2857,
+        "medianFaceToOpaqueEdgeRatio": 17.95,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 15.87,
+            "median": 15.87,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.23,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.47,
+            "median": 8.21,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.35,
+            "median": 7.64,
+            "fractionBelow3": 0.4949,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-lekha",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 181,
+      "sourceFaceMaskSha256": "09bb0316297e9b29d02384d1fc2ca25a825cd13e6f92188d7c8757182aa1ec08",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "a35b9003c29563fa4aef4139e32bacd8297a96b1677a07a12d9d857f25bdfd43",
+        "fontSize": 181,
+        "facePixels": 64079,
+        "nonzeroAlphaPixels": 99526,
+        "faceToAlphaRatio": 0.6438,
+        "edgeSamples": 0,
+        "medianFaceToOpaqueEdgeRatio": null,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 15.5,
+            "median": 15.5,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.2,
+            "median": 1.2,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 7.18,
+            "median": 8.05,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.33,
+            "median": 7.46,
+            "fractionBelow3": 0.4956,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "aa11a9b83e397fbcb86799614f9945d5aa3d6f18f1e3c838ae34f17ff2c9c6bb",
+        "fontSize": 181,
+        "facePixels": 64079,
+        "nonzeroAlphaPixels": 74697,
+        "faceToAlphaRatio": 0.8579,
+        "edgeSamples": 0,
+        "medianFaceToOpaqueEdgeRatio": null,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 1.23,
+            "median": 1.23,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 10.53,
+            "median": 10.53,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 1.4,
+            "median": 1.57,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.06,
+            "median": 1.69,
+            "fractionBelow3": 0.5044,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-ezhuthu",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "2fc613fcf7af058dd5fad4f1410e45e1211a2882bae32b195b858ab7fe676170",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "727ea74e958859ba4d7f907f76014be9837b11cf5ee7c46871633ea10358ce32",
+        "fontSize": 183,
+        "facePixels": 35340,
+        "nonzeroAlphaPixels": 69761,
+        "faceToAlphaRatio": 0.5066,
+        "edgeSamples": 6331,
+        "medianFaceToOpaqueEdgeRatio": 13.6,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 8.04,
+            "median": 11.75,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.16,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.06,
+            "median": 5.75,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.07,
+            "median": 1.73,
+            "fractionBelow3": 0.5119,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "727ea74e958859ba4d7f907f76014be9837b11cf5ee7c46871633ea10358ce32",
+        "fontSize": 183,
+        "facePixels": 35340,
+        "nonzeroAlphaPixels": 69761,
+        "faceToAlphaRatio": 0.5066,
+        "edgeSamples": 6331,
+        "medianFaceToOpaqueEdgeRatio": 13.6,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 8.04,
+            "median": 11.75,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.16,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.06,
+            "median": 5.75,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.07,
+            "median": 1.73,
+            "fractionBelow3": 0.5119,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-kutty",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "9fc942c11abfdd4506092f8cfee000c1d07ba3db62a3045c50fa9364e7b02b9e",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "0c6684ca04f6a5a232a131b96367dc458465946071f4e1e69abad784c6eced77",
+        "fontSize": 183,
+        "facePixels": 47716,
+        "nonzeroAlphaPixels": 87593,
+        "faceToAlphaRatio": 0.5447,
+        "edgeSamples": 6396,
+        "medianFaceToOpaqueEdgeRatio": 6.41,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 2.84,
+            "median": 5.39,
+            "fractionBelow3": 0.1626,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.62,
+            "median": 2.39,
+            "fractionBelow3": 0.5156,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 1.44,
+            "median": 2.65,
+            "fractionBelow3": 0.5474,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.33,
+            "median": 2.62,
+            "fractionBelow3": 0.6094,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "47adb3f4650da1a7e7e68ce9b9ed907b3ae1b8d04235c7d83030d4202c0c261f",
+        "fontSize": 183,
+        "facePixels": 47716,
+        "nonzeroAlphaPixels": 85004,
+        "faceToAlphaRatio": 0.5613,
+        "edgeSamples": 6303,
+        "medianFaceToOpaqueEdgeRatio": 9.9,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.14,
+            "median": 8.59,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.22,
+            "median": 1.5,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.08,
+            "median": 4.19,
+            "fractionBelow3": 0.0709,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 3.01,
+            "fractionBelow3": 0.4992,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-sundar",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "f88949a7685e34fca1858ba6acc9caf3e0d42c92ef0727262a06dc763b30c07e",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "bc4573e516aafd885e848118af94a070224ab9b29dff3827fb568ae6a4912a96",
+        "fontSize": 183,
+        "facePixels": 41583,
+        "nonzeroAlphaPixels": 91610,
+        "faceToAlphaRatio": 0.4539,
+        "edgeSamples": 8458,
+        "medianFaceToOpaqueEdgeRatio": 14.83,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.53,
+            "median": 12.58,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.16,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.32,
+            "median": 6.38,
+            "fractionBelow3": 0.018,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.18,
+            "median": 1.95,
+            "fractionBelow3": 0.5059,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "bc4573e516aafd885e848118af94a070224ab9b29dff3827fb568ae6a4912a96",
+        "fontSize": 183,
+        "facePixels": 41583,
+        "nonzeroAlphaPixels": 91610,
+        "faceToAlphaRatio": 0.4539,
+        "edgeSamples": 8458,
+        "medianFaceToOpaqueEdgeRatio": 14.83,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 6.53,
+            "median": 12.58,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.16,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 3.32,
+            "median": 6.38,
+            "fractionBelow3": 0.018,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.18,
+            "median": 1.95,
+            "fractionBelow3": 0.5059,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-uroob",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "47e6155a36b8380302748725cca48215d4abba0caf19bbbab46d704405a2ef7b",
+      "artChanged": false,
+      "before": {
+        "pngSha256": "ea013c8026c41163d6e4cfabd03a241a23d033fbc9d4885fb5dd9c9aaa6625fc",
+        "fontSize": 183,
+        "facePixels": 42520,
+        "nonzeroAlphaPixels": 85404,
+        "faceToAlphaRatio": 0.4979,
+        "edgeSamples": 7397,
+        "medianFaceToOpaqueEdgeRatio": 14.95,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 9.25,
+            "median": 12.8,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.05,
+            "median": 1.22,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.7,
+            "median": 6.42,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.11,
+            "median": 1.9,
+            "fractionBelow3": 0.5068,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "ea013c8026c41163d6e4cfabd03a241a23d033fbc9d4885fb5dd9c9aaa6625fc",
+        "fontSize": 183,
+        "facePixels": 42520,
+        "nonzeroAlphaPixels": 85404,
+        "faceToAlphaRatio": 0.4979,
+        "edgeSamples": 7397,
+        "medianFaceToOpaqueEdgeRatio": 14.95,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 9.25,
+            "median": 12.8,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.05,
+            "median": 1.22,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.7,
+            "median": 6.42,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.11,
+            "median": 1.9,
+            "fractionBelow3": 0.5068,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    },
+    {
+      "style": "rit-keraleeyam",
+      "profile": "1080x1920",
+      "geometryUnchanged": true,
+      "fontSize": 183,
+      "sourceFaceMaskSha256": "e003a5b0f75d9b934bd3a9330f366ebfb338501156bc34007d196df4ec244483",
+      "artChanged": true,
+      "before": {
+        "pngSha256": "a28ef40b9235840907edc37dcdeacb00725120dcb3b470df1fdebd018ae445df",
+        "fontSize": 183,
+        "facePixels": 54348,
+        "nonzeroAlphaPixels": 86478,
+        "faceToAlphaRatio": 0.6285,
+        "edgeSamples": 6559,
+        "medianFaceToOpaqueEdgeRatio": 10.73,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 4.11,
+            "median": 8.36,
+            "fractionBelow3": 0.0004,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.06,
+            "median": 1.54,
+            "fractionBelow3": 0.8502,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 2.1,
+            "median": 4.16,
+            "fractionBelow3": 0.4564,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.12,
+            "median": 2.46,
+            "fractionBelow3": 0.5953,
+            "reference": "underlying swatch"
+          }
+        ]
+      },
+      "after": {
+        "pngSha256": "585f3915a783d5206a62d72411e2a79d7246e8aeb5a6d879d21404a0b7431edd",
+        "fontSize": 183,
+        "facePixels": 54348,
+        "nonzeroAlphaPixels": 84757,
+        "faceToAlphaRatio": 0.6412,
+        "edgeSamples": 6443,
+        "medianFaceToOpaqueEdgeRatio": 13.44,
+        "contrast": [
+          {
+            "background": "charcoal",
+            "p10": 8.08,
+            "median": 10.89,
+            "fractionBelow3": 0.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "ivory",
+            "p10": 1.02,
+            "median": 1.18,
+            "fractionBelow3": 1.0,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "teal dusk",
+            "p10": 4.09,
+            "median": 5.41,
+            "fractionBelow3": 0.0012,
+            "reference": "underlying swatch"
+          },
+          {
+            "background": "high-detail",
+            "p10": 1.07,
+            "median": 3.86,
+            "fractionBelow3": 0.4964,
+            "reference": "underlying swatch"
+          }
+        ]
+      }
+    }
+  ]
+}

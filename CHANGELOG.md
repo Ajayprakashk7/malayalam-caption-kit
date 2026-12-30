@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2.2.0 candidate
+
+- Expand original licensed Malayalam collection: eleven distinct RIT families and two related revisions with 11 new original title effects; bounded display coverage labeled explicitly.
+- Add exact per-cue transparent PNG overlay packs, timing and frame receipts, actual Studio verification, optional ink detail, and local MCP export.
+- Native Glyph Clinic diagnoses actual Pango cluster fallback and offers measured licensed alternatives; explicit disclosure only.
+- Project-scoped connector setup, canonical entry paths, structured caption/title fit diagnostics, optional local-only creator feedback counts and refreshed task-led gallery.
+- No native CapCut plugin claim or remote connector deployment.
+
 ## 2.1.0
 
 - Malayalam Type Studio is the public-facing name; existing repository/CLI names are unchanged. All core tools and bundled licensed font assets remain free and open.

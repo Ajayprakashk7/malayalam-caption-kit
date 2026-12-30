@@ -167,3 +167,23 @@ test('RIT qualified families cover the full bounded corpus in actual native weig
   assert.ok(reports[4].lines.some((l,i)=>l.widthPx!==reports[5].lines[i].widthPx),'Cocolata variable normal and bold widths must differ');
  }
 });
+
+test('expanded RIT corpus uses actual declared family/weight; display-only refuses rare substituted glyphs and renders checked specimens',async()=>{
+ const {checkShapedWidth,parseSubtitles,VERTICAL_720,renderTitle,loadCatalog}=await import('../dist/index.js');
+ const evidence=JSON.parse(readFileSync(fileURLToPath(new URL('../docs/rit-expansion-evidence.json',import.meta.url)),'utf8'));
+ const corpus=readFileSync(fileURLToPath(new URL('../fonts/coverage-corpus.txt',import.meta.url)),'utf8').trimEnd().split('\n');
+ const doc=parseSubtitles(cue(corpus.join('\n')),'rit-expanded.srt');const catalog=loadCatalog();
+ for(const fact of evidence.records){
+  for(const size of [32,48]){
+   const report=checkShapedWidth(doc,{...VERTICAL_720,fontSize:size},fact.family,fact.weight);
+   assert.equal(report.fontIntegrity,'verified-bundled');assert.equal(report.lines.length,46);
+   const failures=report.lines.filter(l=>l.unknownGlyphs||l.fallback).map(l=>l.line);
+   assert.deepEqual(failures,fact.failed_cases.map(f=>f[0]),fact.family);
+  }
+  const style=catalog.title_styles.find(x=>x.font===fact.family&&x.id.startsWith('rit-'));
+  if(style){
+   assert.ok(renderTitle('നിഴലിന്റെ\nദേശങ്ങൾ',style.id).png.length>1000);
+   if(fact.failed_cases.length)assert.throws(()=>renderTitle(fact.failed_cases[0][1],style.id),e=>e.details.code==='TITLE_GLYPH_COVERAGE');
+  }
+ }
+});

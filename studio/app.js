@@ -8,12 +8,12 @@ const diagnostics=MCKFeedback.create(({enabled,actions})=>{
 el("feedback-opt-in").checked=false;
 el("feedback-opt-in").addEventListener("change",e=>diagnostics.setEnabled(e.target.checked));
 el("feedback-clear").addEventListener("click",()=>diagnostics.clear());
-el("feedback-download").addEventListener("click",()=>{const report=diagnostics.report();if(report)downloadText("type-studio-feedback-summary.json",JSON.stringify({...report,surface:hosted?"public-gallery":"local-studio",engineVersion:"2.1.0"},null,2)+"\n");});
+el("feedback-download").addEventListener("click",()=>{const report=diagnostics.report();if(report)downloadText("type-studio-feedback-summary.json",JSON.stringify({...report,surface:hosted?"public-gallery":"local-studio",engineVersion:"2.2.0"},null,2)+"\n");});
 
-let catalog,token,kind="font",searchSeq=0,titleBlob,captionBlob,packBlob,titleRev=0,captionRev=0,packRev=0;
+let catalog,token,kind="font",fontFacet="all",searchSeq=0,titleBlob,captionBlob,packBlob,titleRev=0,captionRev=0,packRev=0;
 const aliases=new Map();
 const spriteTitleIds=new Set(["ember","noir","heritage","electric","ink","graphic","monsoon","press","archive","brush"]);
-const individualTitleIds=new Set(["kinetic","etched","risograph","lumen"]);
+const individualTitleIds=new Set(["kinetic","etched","risograph","lumen","rit-ala","rit-keram","rit-lasya","rit-indira","rit-thaara","rit-lekha","rit-ezhuthu","rit-kutty","rit-sundar","rit-uroob","rit-keraleeyam"]);
 let filmTitleRefs=new Map();
 function titleReference(id){
   if(spriteTitleIds.has(id))return {sample:"നിഴലിന്റെ ദേശങ്ങൾ",profile:"720x1280",sprite:true};
@@ -37,7 +37,7 @@ function updateTitleReference(id){
   setTitleArtwork(el("stage-poster"),id);
   const ref=titleReference(id);
   notice("title-reference-description",ref?
-    `Native fixed sample: ${ref.sample} · ${ref.profile}. ${hosted?"Download input and render locally; this is not your text.":"Render to replace this fixed sample with your own output."}`:
+    `${titleName(id)} · native fixed sample: ${ref.sample} · ${ref.profile}. ${hosted?"Download input and render locally; this is not your text.":"Render to replace this fixed sample with your own output."}`:
     "No native reference artwork available for this treatment. "+(hosted?"Render locally.":"Render your own title."));
 }
 async function loadFilmTitleRefs(){
@@ -45,7 +45,7 @@ async function loadFilmTitleRefs(){
     const data=await json("./film-title-references.json");
     if(data.schema_version!==1||!Array.isArray(data.records))throw Error("Invalid title references");
     for(const r of data.records){
-      if(individualTitleIds.has(r.id)&&r.file==="film-title-"+r.id+".png"&&typeof r.sample==="string"&&r.profile==="720x1280"&&/^[a-f0-9]{64}$/u.test(r.sha256))filmTitleRefs.set(r.id,r);
+      if(individualTitleIds.has(r.id)&&catalog.title_styles.some(t=>t.id===r.id&&(!r.font||r.font===t.font))&&r.file==="film-title-"+r.id+".png"&&typeof r.sample==="string"&&r.profile==="720x1280"&&/^[a-f0-9]{64}$/u.test(r.sha256))filmTitleRefs.set(r.id,r);
     }
   }catch{/* Keep legacy reference sheet; never substitute an unrelated sprite. */}
   const grid=el("film-title-reference-grid");grid.replaceChildren();
@@ -109,7 +109,7 @@ function setupHosted(){
   const jsonLink=document.querySelector('a[href^="./api/find"], .ai a');if(jsonLink){jsonLink.href="./catalog.json";jsonLink.textContent="Open catalog JSON";}
   hostedCommands();
 }
-function titleName(s){return s.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());}
+function titleName(s){return s.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase()).replace(/^Rit /,"RIT ");}
 function setTheme(dark){
   document.documentElement.dataset.theme=dark?'dark':'light';
   el('theme-toggle').setAttribute('aria-pressed',String(dark));
@@ -172,8 +172,14 @@ function featureFont(step){
   featuredIndex=(featuredIndex+step+catalog.fonts.length)%catalog.fonts.length;
   const r=catalog.fonts[featuredIndex],poster=document.querySelector(".poster-word");
   el("featured-family").textContent=r.family;
+  el("featured-index").textContent="SPECIMEN / "+String(featuredIndex+1).padStart(2,"0")+" OF "+catalog.fonts.length;
   if(aliases.has(r.family)){poster.style.fontFamily=aliases.get(r.family);poster.style.fontWeight=r.weights.includes("bold")?"700":"400";poster.textContent="അക്ഷരങ്ങൾ";}
   else poster.textContent="Preview unavailable";
+}
+function arrangeStudioPreview(){
+  const core=el("studio-preview-core"),workspace=document.querySelector(".editor-workspace"),stage=document.querySelector(".editor-stage");
+  const parent=compactGallery.matches&&activeMode==="title"?workspace:stage;
+  if(core.parentElement!==parent)parent.prepend(core);
 }
 function showEditor(mode){
   if(mode!==activeMode)diagnostics.event("mode_"+mode);
@@ -181,11 +187,11 @@ function showEditor(mode){
   if(mode==="handoff"&&!handoffReady){handoffReady=true;setupEditorHandoff();}
   if(mode==="lockup"&&!lockupReady){lockupReady=true;setupLockup();}
   for(const b of document.querySelectorAll('.editor-nav button'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-  for(const m of ['title','lockup','caption','pack','handoff'])el('panel-'+m).hidden=m!==mode;updateStage();
+  for(const m of ['title','lockup','caption','pack','handoff'])el('panel-'+m).hidden=m!==mode;updateStage();arrangeStudioPreview();
 }
 function selectStyle(kind,id){
   if(location.hash!=="#editor")location.hash="editor";showView("editor");showEditor(kind);
-  if(kind==="title"){el("title-style").value=id;resetTitle();resetPack();updateStage();el("title-style").focus();}
+  if(kind==="title"){el("title-style").value=id;resetTitle();resetPack();updateStage();if(compactGallery.matches){el("stage-title").focus({preventScroll:true});el("stage-title").scrollIntoView({block:"start",behavior:"instant"});}else el("title-style").focus();}
   if(kind==="caption"){el("caption-style").value=id;resetCaption();resetPack();updateStage();el("caption-style").focus();}
 }
 async function loadFonts(){
@@ -199,24 +205,65 @@ async function loadFonts(){
     }
   }
 }
+const facetLabels=[["all","All typefaces"],["reading","Text & captions"],["heritage","Heritage"],["display","Display"],["handwriting","Handwriting"],["variable","Variable"],["related","Related variants"]];
+function fontSegments(font){
+  const use=String(font.use??"").toLowerCase();
+  const related=typeof font.related_family==="string"&&font.related_family.length>0;
+  const displayOnly=font.capabilities?.native_title_supported===false||font.capabilities?.caption_recommended===false||
+    /(?:not a reading|display.only|not suitable for (?:reading|captions)|not recommended for (?:reading|captions))/.test(use);
+  const roles=new Set(["all"]);
+  if(related)roles.add("related");
+  // Negative display-only/related qualification takes precedence over word matches.
+  if(!related&&!displayOnly&&(/\b(?:body|text|reading|editorial|caption)s?\b/.test(use)||catalog.caption_styles.some(s=>s.font===font.family)))roles.add("reading");
+  if(/heritage|traditional|archiv|historical|old.lipi/.test(use))roles.add("heritage");
+  if(related||displayOnly||/display|headline|film|cinema|title|lettering/.test(use)||catalog.title_styles.some(s=>s.font===font.family))roles.add("display");
+  if(/handwrit|handwritten|calligraph/.test(use))roles.add("handwriting");
+  if(Array.isArray(font.axes)&&font.axes.length&&font.capabilities?.browser_variable_preview)roles.add("variable");
+  return roles;
+}
+function qualificationLabel(font){
+  if(font.related_family)return "Related to "+font.related_family+(font.release_status?" · "+font.release_status:"");
+  if(font.capabilities?.native_title_supported===false)return "Browser/display use only";
+  if(font.capabilities?.caption_recommended===false||/not a reading|display.only|not recommended for (?:reading|captions)/i.test(font.use??""))return "Display-oriented · not caption recommendation";
+  return fontSegments(font).has("variable")?"Variable preview":"Bundled typeface";
+}
+function setupFontFacets(){
+  const group=el("font-facets");group.replaceChildren();
+  for(const [id,label] of facetLabels){
+    const count=catalog.fonts.filter(f=>fontSegments(f).has(id)).length;if(!count&&id!=="all")continue;
+    const b=node("button","facet",label+" ");b.dataset.facet=id;b.setAttribute("aria-pressed",String(id===fontFacet));b.append(node("span","facet-count",String(count)));
+    b.addEventListener("click",()=>{fontFacet=id;updateFacet();search();});group.append(b);
+  }
+  if(catalog.browser_only_fonts?.length){
+    const link=node("a","facet facet-external","Browser color ("+catalog.browser_only_fonts.length+") ↗");link.href="#variation";group.append(link);
+  }
+}
+function updateFacet(){
+  el("font-facets").hidden=kind!=="font";
+  for(const b of el("font-facets").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.facet===fontFacet));
+}
 function addCard(match){
   const {kind,record:r}=match,family=kind==="font"?r.family:r.font;
   const font=catalog.fonts.find(f=>f.family===family);
   const card=node("article","card");card.dataset.kind=kind;const head=node("div","card-top"),label=node("h3","",kind==="font"?r.family:titleName(r.id));
-  head.append(label,node("span","tag",kind));card.append(head);
+  head.append(label,node("span","tag",kind==="font"?qualificationLabel(r):kind==="title"?(titleReference(r.id)?"Native reference":"Render locally"):"Caption preset"));card.append(head);
   if(kind==="title"&&titleReference(r.id)){
     const reference=node("div","title-thumb");setTitleArtwork(reference,r.id);
     card.append(reference);
   }
   const sample=node("div","specimen",el("specimen").value);sample.lang="ml";
-  if(aliases.has(family)){sample.dataset.loaded="true";sample.style.fontFamily=aliases.get(family);sample.style.fontWeight=r.weight==="bold"?"700":"400";}
+  if(aliases.has(family)){sample.dataset.loaded="true";sample.style.fontFamily=aliases.get(family);sample.style.fontWeight=(kind==="font"?!r.weights.includes("normal"):r.weight==="bold")?"700":"400";}
   else sample.textContent="Font preview unavailable";
   card.append(sample);
   const body=node("div","card-body");
-  body.append(node("span","meta",kind==="font"?r.license:family+" · "+r.weight+(kind==="title"?" · live font specimen":"")),
+  body.append(node("span","meta",kind==="font"?(r.license_options||r.license)+" · "+r.weights.length+" selectable "+(r.weights.length===1?"weight":"weights"):family+" · "+r.weight+(kind==="title"?" · live font specimen":"")),
     node("p","",kind==="font"?r.use:kind==="title"?r.genre+" · "+r.effect:r.description));
+  if(kind==="font"&&r.coverage){
+    const checked=r.coverage.unknown_glyphs===0&&r.coverage.fallback_runs===0;
+    body.append(node("p","coverage-note",checked?"Native bounded corpus: "+r.coverage.corpus_cases+" cases · no missing/fallback glyphs":"Native bounded corpus: "+r.coverage.unknown_glyphs+" missing · "+r.coverage.fallback_runs+" fallback runs; exact text gate needed"));
+  }
   const actions=node("div","actions");
-  if(kind==="font"){const compare=node("button","outline","Compare");compare.setAttribute("aria-label","Compare "+r.family);compare.addEventListener("click",()=>startCompareFromCard(r.family));actions.append(compare);const src=new URL(r.source);if(src.protocol==="https:")actions.append(safeLink(src.href,"Source ↗"));actions.append(safeLink("./"+r.license_file,"License ↗"));for(const f of r.files){const a=safeLink("./"+f.path,"Font ↓");a.download=f.path.split("/").pop();actions.append(a);}}
+  if(kind==="font"){const compare=node("button","outline","Compare");compare.setAttribute("aria-label","Compare "+r.family);compare.addEventListener("click",()=>startCompareFromCard(r.family));actions.append(compare);const src=new URL(r.source);if(src.protocol==="https:")actions.append(safeLink(src.href,"Source ↗"));actions.append(safeLink("./"+r.license_file,"License ↗"));for(const f of r.files){const label=f.path.split("/").pop();const a=safeLink("./"+f.path,r.files.length===1?"Download font ↓":(/bold/i.test(label)?"Bold ↓":/regular/i.test(label)?"Regular ↓":label+" ↓"));a.download=label;a.setAttribute("aria-label","Download "+r.family+" "+label);actions.append(a);}}
   else{const choose=node("button","outline","Use "+kind);choose.addEventListener("click",()=>selectStyle(kind,r.id));actions.append(choose);
     const copy=node("button","outline","Copy CLI");copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(r.command);diagnostics.event("copy_local_command");copy.textContent="Copied";}catch{copy.textContent="Copy unavailable";}});actions.append(copy);if(kind==="title"&&filmTitleRefs.has(r.id))actions.append(safeLink("./title-references/"+filmTitleRefs.get(r.id).file,"Native PNG ↗"));if(font)actions.append(safeLink("./"+font.license_file,"License ↗"));}
   body.append(actions);card.append(body);el("cards").append(card);
@@ -376,19 +423,28 @@ function setupCompare(){
   if(hosted){notice("compare-method","Browser width estimate");notice("compare-scope","Estimates width using packaged browser fonts. Glyph coverage, fallback and native horizontal fit are not verified here. Open the local studio for native Pango evidence.");el("compare-run").textContent="Estimate both widths";}
   el("compare-run").addEventListener("click",runComparison);
 }
+const compactGallery=window.matchMedia("(max-width:760px)");
+function syncFacetSearch({reset=false}={}){
+  const hasQuery=!!el("query").value.trim(),panel=el("facet-search");
+  el("facet-search-state").hidden=!hasQuery;
+  if(!compactGallery.matches||hasQuery)panel.open=true;
+  else if(reset)panel.open=false;
+}
 function setGalleryKind(value){
   if(value!==kind)diagnostics.event("filter_"+(value||"all"));
-  kind=value;
+  kind=value;fontFacet="all";updateFacet();syncFacetSearch({reset:true});
   el("heritage-reading-guide").hidden=kind!=="title"&&kind!=="";
   for(const b of el("tabs").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.kind===kind));
+  el("gallery-scope").textContent=kind==="title"?"Native reference artwork is fixed; live font specimens are not final rendered titles. Choose a style to create your own.":kind==="caption"?"Caption presets have native export tools; inspect actual fit and footage before publishing.":"Live browser specimen is not native fit evidence. Compare typefaces or choose a style to open it in the studio.";
+  el("cards").dataset.galleryKind=kind||"all";
   el("query").placeholder=kind==="font"?"Search typefaces, e.g. Manjari":kind==="caption"?"Search caption styles, e.g. high contrast":kind==="title"?"Search titles, e.g. history":"Search fonts, genres and effects";
 }
 function jumpToGallery(){const heading=el("browse-title");heading.focus({preventScroll:true});heading.scrollIntoView({block:"start",behavior:"instant"});}
 async function search(){
   const current=++searchSeq;
   try{const q=new URLSearchParams({q:el("query").value});if(kind)q.set("kind",kind);
-    const results=hosted?searchStatic(el("query").value,kind):await json("./api/find?"+q);
-    if(current!==searchSeq)return;el("cards").replaceChildren();el("result-count").textContent=results.length+(results.length===1?" result":" results");
+    let results=hosted?searchStatic(el("query").value,kind):await json("./api/find?"+q);
+    if(current!==searchSeq)return;if(kind==="font"&&fontFacet!=="all")results=results.filter(m=>fontSegments(m.record).has(fontFacet));el("cards").dataset.galleryKind=kind||"all";el("cards").replaceChildren();el("result-count").textContent=results.length+(results.length===1?" result":" results");
     if(!kind&&results.length){
       const groups=[["font","Typefaces"],["caption","Caption styles"],["title","Rendered title treatments"]];
       for(const [k,label] of groups){
@@ -399,16 +455,16 @@ async function search(){
         for(const match of k==="title"?[...matches.filter(m=>filmTitleRefs.has(m.record.id)),...matches.filter(m=>!filmTitleRefs.has(m.record.id))]:matches)addCard(match);
       }
     }else if(kind==="title"&&results.length){
-      const newTitles=results.filter(m=>filmTitleRefs.has(m.record.id)),originalTitles=results.filter(m=>!filmTitleRefs.has(m.record.id));
-      for(const [label,matches] of [["New film-title treatments",newTitles],["Original title treatments",originalTitles]]){
+      const ritTitles=results.filter(m=>m.record.id.startsWith("rit-")&&filmTitleRefs.has(m.record.id)),newTitles=results.filter(m=>!m.record.id.startsWith("rit-")&&filmTitleRefs.has(m.record.id)),originalTitles=results.filter(m=>!filmTitleRefs.has(m.record.id));
+      for(const [label,matches] of [["RIT film-title treatments",ritTitles],["Contemporary film-title treatments",newTitles],["Original title treatments",originalTitles]]){
         if(!matches.length)continue;
-        if(newTitles.length&&originalTitles.length){
+        if([ritTitles,newTitles,originalTitles].filter(x=>x.length).length>1){
           const heading=node("div","gallery-group");heading.setAttribute("role","heading");heading.setAttribute("aria-level","3");
           heading.append(node("span","",label),node("span","gallery-group-count",String(matches.length)));el("cards").append(heading);
         }
         for(const match of matches)addCard(match);
       }
-    }else for(const r of results)addCard(r);
+    }else for(const r of kind==="font"?[...results.filter(m=>!m.record.related_family),...results.filter(m=>m.record.related_family)]:results)addCard(r);
     if(!results.length)el("cards").append(node("p","","No matching fonts or styles. Try a different term."));
   }catch(e){if(current===searchSeq)notice("result-count",e.message);}
 }
@@ -465,9 +521,12 @@ async function exportPack(){
 }
 (async()=>{
   try{if(hosted)catalog=await json("./catalog.json");else [catalog,{token}]=await Promise.all([json("./api/catalog"),json("./api/session")]);
-    for(const [id,n] of [["font-count",catalog.fonts.length],["browser-color-count",(catalog.browser_only_fonts??[]).length],["caption-count",catalog.caption_styles.length],["title-count",catalog.title_styles.length]])el(id).textContent=n;
+    for(const [id,n] of [["font-count",catalog.fonts.filter(f=>!f.related_family).length],["browser-color-count",(catalog.browser_only_fonts??[]).length],["caption-count",catalog.caption_styles.length],["title-count",catalog.title_styles.length]])el(id).textContent=n;
     for(const [id,records] of [["title-style",catalog.title_styles],["caption-style",catalog.caption_styles]])for(const r of records){const o=node("option","",titleName(r.id)+" · "+r.font);o.value=r.id;el(id).append(o);}
-    await loadFilmTitleRefs();await loadFonts();setupCompare();await search();featureFont(0);updateStage();setupHosted();
+    await loadFilmTitleRefs();await loadFonts();setupCompare();setupFontFacets();updateFacet();syncFacetSearch({reset:true});
+    compactGallery.addEventListener("change",()=>{syncFacetSearch({reset:true});arrangeStudioPreview();});
+    const related=catalog.fonts.filter(f=>f.related_family).length;el("related-count").textContent=related;el("related-label").textContent=related===1?"related variant":"related variants";el("related-inventory").hidden=!related;
+    await search();featureFont(0);updateStage();arrangeStudioPreview();setupHosted();
     el("prev-font").addEventListener("click",()=>featureFont(-1));el("next-font").addEventListener("click",()=>featureFont(1));
     setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
     showView(routeView());
@@ -484,11 +543,11 @@ async function exportPack(){
     for(const id of ['title-style','title-text','title-profile'])el(id).addEventListener('input',()=>{resetTitle();resetPack();updateStage();});
     for(const id of ['caption-style','caption-format','caption-text','caption-profile'])el(id).addEventListener('input',()=>{resetCaption();resetPack();updateStage();});
     el("mood").addEventListener("input",()=>{resetTitle();resetCaption();});
-    el("query").addEventListener("input",()=>{el("quick-query").value=el("query").value;search();});el("specimen").addEventListener("input",()=>{for(const sample of el("cards").querySelectorAll('.specimen'))if(sample.dataset.loaded==='true')sample.textContent=el('specimen').value;});
+    el("query").addEventListener("input",()=>{el("quick-query").value=el("query").value;syncFacetSearch();search();});el("specimen").addEventListener("input",()=>{for(const sample of el("cards").querySelectorAll('.specimen'))if(sample.dataset.loaded==='true')sample.textContent=el('specimen').value;});
     el('specimen-size').addEventListener('input',()=>{const size=el('specimen-size').value;el('size-value').value=size;document.documentElement.style.setProperty('--specimen-size',size+'px');});
     for(const b of document.querySelectorAll('.editor-nav button'))b.addEventListener('click',()=>showEditor(b.dataset.mode));
     for(const b of el("tabs").querySelectorAll("button"))b.addEventListener("click",()=>{setGalleryKind(b.dataset.kind);search();});
-    el("hero-titles").addEventListener("click",()=>{el("query").value="";el("quick-query").value="";setGalleryKind("title");search();jumpToGallery();});
+    for(const b of document.querySelectorAll(".discovery-path"))b.addEventListener("click",()=>{el("query").value="";el("quick-query").value="";setGalleryKind(b.dataset.task);search();jumpToGallery();});
     el("quick-query").disabled=false;el("quick-submit").disabled=false;
     el("quick-search").addEventListener("submit",e=>{e.preventDefault();diagnostics.event("search_submitted");el("query").value=el("quick-query").value;setGalleryKind("");search();jumpToGallery();});
     el("render").addEventListener("click",renderTitle);el("recommend-title").addEventListener("click",()=>recommend("title"));el("recommend-caption").addEventListener("click",()=>recommend("caption"));el("pack").addEventListener("click",exportPack);el("caption-check").addEventListener("click",()=>caption("check"));el("caption-export").addEventListener("click",()=>caption("export"));

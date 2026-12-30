@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cue overlays · Malayalam Type Studio</title><link rel="stylesheet" href="./overlays.css"><script defer src="./overlays.js"></script></head>
+<body>
+<header><a class="brand" href="./"><span lang="ml">മ</span> Malayalam Type Studio</a><a href="./#editor">Back to studio ↗</a><span id="mode">Checking environment</span></header>
+<main>
+<section class="head"><p class="eyebrow">PRODUCTION / CAPTIONS</p><h1>Type that travels.</h1><p>Build transparent caption artwork without relying on your editor's Malayalam shaping. Keep editable subtitles, exact source timing and an explicit frame-placement receipt together.</p></section>
+<div class="workspace">
+<section id="local-controls" class="source" hidden><p class="eyebrow">01 / Your subtitle source</p><h2>Make a cue pack.</h2><p>Everything renders on this computer. No footage required or uploaded.</p>
+<label for="caption-source">Plain UTF-8 subtitle text</label><textarea id="caption-source" rows="11" maxlength="16000" spellcheck="false">1
+00:00:00,001 --> 00:00:03,800
+കേരളത്തിന്റെ കഥകൾ
+കാലം മറന്നിട്ടില്ല.
+
+2
+00:00:04,100 --> 00:00:08,000
+അവൾ ഒരു കഥ പറഞ്ഞു.
+
+3
+00:00:08,250 --> 00:00:12,000
+കേരളത്തിന്റെ കഥകൾ
+കാലം മറന്നിട്ടില്ല.</textarea>
+<div class="fields"><label>Input format<select id="format"><option value="srt">SRT</option><option value="vtt">WebVTT</option></select></label><label>Caption preset<select id="style"></select></label><label>Vertical frame<select id="profile"><option>720x1280</option><option>1080x1920</option></select></label><label>Exact frame rate<select id="fps"><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option><option>24000/1001</option><option selected>30000/1001</option><option>60000/1001</option></select></label><label>Footage duration (ms)<input id="duration" type="number" min="1" max="600000" step="1" value="12000"></label></div>
+<p class="note">100 cues, 24 distinct artworks, 48 KiB source and ten-minute maximum. Plain text only; no reflow, retiming or source overwrite.</p>
+<button class="primary" id="build" disabled>Render &amp; verify ZIP</button><p id="status" role="status" aria-live="polite">Loading native tools…</p>
+<button id="sample-reset">View fixed synthetic example</button>
+</section>
+<section id="public-controls" class="source" hidden><p class="eyebrow">01 / Native sample</p><h2>See the real output.</h2><p>Published synthetic fixture: three Malayalam cues at 30000/1001 fps; repeated words reuse the same transparent artwork. The browser verifies the archive and its members before inspection. No custom input is accepted on this public page.</p><p>To build your own on a computer with Node and the optional native Pango/Cairo tools, obtain this source revision and run:</p><pre>npm ci
+npm run build
+npm run build:shape
+node dist/cli.js cue-overlays captions.srt new-overlays.zip classic 720x1280 30000/1001 12000</pre><p>Replace the subtitle path, preset, frame and exact footage duration as needed. Use a new output path.</p><a href="https://github.com/Ajayprakashk7/malayalam-caption-kit">Source and build guide ↗</a><p id="sample-status" role="status"></p></section>
+<section class="result" aria-labelledby="proof-heading"><div class="proof-title"><div><p class="eyebrow">02 / Inspect artwork</p><h2 id="proof-heading">Native frame proof.</h2></div><span id="proof-kind">Awaiting archive</span></div>
+<div id="proof" hidden>
+<div class="composition"><div class="preview"><div class="canvas" id="canvas" data-bg="checker"><img id="cue-image" hidden alt="Native transparent cue artwork"></div><div class="backgrounds" role="group" aria-label="Preview background"><button data-bg="checker" aria-pressed="true">Alpha</button><button data-bg="dark" aria-pressed="false">Dark</button><button data-bg="light" aria-pressed="false">Light</button></div><p class="note">Backgrounds are for inspection only.</p></div>
+<div class="inspector"><p class="eyebrow">FRAME <output id="frame-number">0</output></p><p id="active-cue" class="active-cue"></p><p id="cue-text" lang="ml"></p><label for="frame">Scrub exact frame index</label><input id="frame" type="range" min="0" max="0" value="0"><div class="scrub"><button id="prev" aria-label="Previous frame">−1</button><button id="next" aria-label="Next frame">+1</button></div><dl id="fit"></dl><p class="note">Frames are zero-based; end is exclusive. A gap shows no artwork.</p></div></div>
+<details id="ink-detail" class="ink-detail">
+<summary>Inspect caption ink <span>Native PNG crop · optional</span></summary>
+<div class="ink-detail-body"><div id="ink-view" class="ink-view" data-bg="checker"><canvas id="ink-canvas" hidden role="img" aria-label="Unmodified native caption pixels, cropped around measured alpha bounds"></canvas><p id="ink-gap" role="status">No artwork on this frame.</p></div>
+<p class="note" id="ink-description">The full-frame preview above stays visible for placement context. Crop is for inspection only; exported PNG stays full frame.</p></div>
+</details>
+<div class="ledger"><h3>Placement ledger</h3><p>Select a cue to inspect its first visible frame. Source milliseconds remain unchanged.</p><table><thead><tr><th>Cue</th><th>Source ms</th><th>Frame [start, end)</th></tr></thead><tbody id="placements"></tbody></table></div>
+<div class="export"><div><p class="eyebrow">03 / Verified handoff</p><h3>Artwork + editable source</h3><p id="receipt"></p><details><summary>SHA-256 archive receipt</summary><code id="digest"></code></details></div><a id="download" download="cue-overlays.zip" class="primary">Download verified ZIP ↓</a></div><p class="note">Includes original source, editable SRT, per-cue PNGs, rational frame placements, fit evidence and original licensed fonts. Manually align full-frame images above footage in a compatible editor; avoid displaying both layers. Destination-editor import and contrast are not certified. No CapCut plugin or native timeline integration.</p>
+</div><p id="proof-status" role="status" aria-live="polite">Verifying the fixed native sample…</p></section>
+</div>
+</main>
+<footer><a href="./">Malayalam Type Studio</a><span>Open source · <a href="https://ajayprakash.dev/">Ajay Prakash</a> · <a href="https://github.com/Ajayprakashk7/malayalam-caption-kit">GitHub</a></span></footer>
+</body></html>

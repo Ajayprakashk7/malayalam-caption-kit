@@ -1,6 +1,6 @@
 # Malayalam Caption Kit — desktop plugin candidate
 
-Local MCP over stdio, with the same reviewed engine and exact locked runtime dependencies. This is a buildable source candidate, **not an installed or marketplace-approved plugin**.
+Local MCP over stdio, with the same reviewed engine and exact locked runtime dependencies. This is a buildable source candidate, **not an installed or marketplace-approved plugin**. The current unreleased 2.2.0 source packages 16 MCP tools; published 2.1.0 packages 14.
 
 From the source checkout, with Node 20+ and npm installed:
 

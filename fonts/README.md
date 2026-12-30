@@ -120,3 +120,43 @@ Raghu Malayalam Sans remains a candidate: the official release archive contains 
 [SMC Nupuram Dots 1.000-beta.2](https://smc.org.in/fonts/nupuram-dots/) is included as a related dotted display variant, not counted as an independent design family. The upstream static TTF has its actual family name Nupuram Dots and embedded version 1.000. Its [official release archive](https://smc.org.in/downloads/fonts/nupuram/Nupuram-Dots.zip) SHA-256 is `9673624cb4c2f1341d961ccc558bf62692508ad7dde806bef8b0a55428bdb6f7`; the original OFL file is byte-for-byte identical to the already bundled [Nupuram OFL](licenses/Nupuram-OFL.txt), and therefore shared with no notice changes. Embedded copyright says 2024, license header 2023; both preserved. This is a normal-weight, dotted outline (not COLR paint) suitable for display experiments; it is not a general caption recommendation. Pango measured each of 46 corpus lines at 32 and 48 px without fallback or missing glyph, maximum 570/861 px. A static Chromium preview verified the actual custom font, normal-only selection, and visible dotted glyph geometry. This is a beta font and production visual review remains necessary.
 
 For future candidates and contribution checks, see the [qualification guide](../docs/font-qualification.md).
+
+## Expanded RIT type collection (official tagged releases)
+
+Eleven distinct RIT families and two related revisions are redistributed as
+fourteen unmodified TTF binaries under the original complete SIL OFL 1.1
+notices. No source font is modified or installed globally. Each official
+source/artifact URL, release tag, embedded face version, font hash, license
+hash, archive hash and actual bounded corpus result are recorded in
+[catalog.json](../catalog.json) and
+[qualification evidence](../docs/rit-expansion-evidence.json).
+
+| Font | Official release | Native scope |
+|---|---|---|
+| RIT Ala | [1.0](https://gitlab.com/rit-fonts/Ala/-/jobs/artifacts/1.0/download?job=build-tag) | Display-only; rare fallback |
+| RIT Keram | [1.0](https://gitlab.com/rit-fonts/Keram/-/jobs/artifacts/1.0/download?job=build-tag) | Display-only; rare fallback |
+| RIT Lasya | [1.0](https://gitlab.com/rit-fonts/Lasya/-/jobs/artifacts/1.0/download?job=build-tag) | Display-only; two rare fallback lines |
+| RIT Indira | [1.0](https://gitlab.com/rit-fonts/Indira/-/jobs/artifacts/1.0/download?job=build-tag) | Display-only; rare fallback; embedded version 0.9 |
+| RIT Thaara | [1.0](https://gitlab.com/rit-fonts/Thaara/-/jobs/artifacts/1.0/download?job=build-tag) | 46-case corpus qualified |
+| RIT Lekha | [1.0](https://gitlab.com/rit-fonts/Lekha/-/jobs/artifacts/1.0/download?job=build-tag) | Display-only in this release; rare fallback |
+| RIT Ezhuthu | [1.4](https://gitlab.com/rit-fonts/ezhuthu/-/jobs/artifacts/1.4/download?job=build-tag) | 46-case corpus qualified |
+| RIT Kutty | [1.3.2](https://gitlab.com/rit-fonts/Kutty/-/jobs/artifacts/1.3.2/download?job=build-tag) | 46-case corpus qualified |
+| RIT Sundar | [2.2](https://gitlab.com/rit-fonts/Sundar/-/jobs/artifacts/2.2/download?job=build-tag) | 46-case corpus qualified |
+| RIT Uroob | [3.0](https://gitlab.com/rit-fonts/rit-uroob/-/jobs/artifacts/3.0/download?job=build-tag) | 46-case corpus qualified |
+| RIT Keraleeyam | [3.2.2](https://gitlab.com/rit-fonts/rit-keraleeyam/-/jobs/artifacts/3.2.2/download?job=build-tag) | 46-case corpus qualified |
+| RIT Meera New | [1.6.2](https://gitlab.com/rit-fonts/MeeraNew/-/jobs/artifacts/1.6.2/download?job=build-tag) | Related redesign of Meera, corpus qualified |
+| RIT Rachana | [1.4.7](https://gitlab.com/rit-fonts/RIT-Rachana/-/jobs/artifacts/1.4.7/download?job=build-tag) | Related Rachana revision, corpus qualified in supported regular and bold |
+
+Only supported upright normal/bold releases are shipped; italic faces are not
+silently simulated. Pango's private bundled font map measured all 46 static
+Malayalam corpus lines at 32/48 px in each shipped weight. The five display-only
+families lack coverage on one or two rare corpus lines. In a final title render,
+any actual unknown or substituted glyph is rejected; browser font loading
+does not prove every character is supported. No caption presets were added
+for these fonts. Width measurements on rare fallback lines are not a native
+family qualification. The proper decision is based on the exact requested
+text, not a blanket judgment of creative quality.
+
+![Original RIT browser specimens](../docs/images/rit-font-specimens.png)
+
+![Native original title treatment specimens](../docs/images/rit-native-title-collection.png)

@@ -17,11 +17,11 @@ const call=(tool,args={},...flags)=>{
   assert.equal(p.stderr,"");assert.equal(p.status,0,p.stdout);return JSON.parse(p.stdout);
 };
 const sample="1\n00:00:00,000 --> 00:00:04,000\nകേരളം";
-test("schema is genuine 14-tool local MCP contract; JSON invoke matches real protocol result",async()=>{
+test("schema is genuine 16-tool local MCP contract; JSON invoke matches real protocol result",async()=>{
   const p=spawnSync(process.execPath,[invoke,"schema"],{encoding:"utf8",timeout:15_000});
   assert.equal(p.status,0,p.stdout);assert.equal(p.stderr,"");
   const tools=JSON.parse(p.stdout).tools,contract=JSON.parse(readFileSync(new URL("./tool-contract.json",import.meta.url),"utf8"));
-  assert.equal(tools.length,14);
+  assert.equal(tools.length,16);
   assert.deepEqual(tools.map(({name,title,description,inputSchema,annotations})=>({name,title,description,inputSchema,annotations})).sort((a,b)=>a.name.localeCompare(b.name)),contract.tools);
   const args={target:"browser-preview",role:"title",family:"Nupuram",axes:[{tag:"SOFT",value:77}]};
   const r=call("mck_plan_typography",args);
@@ -79,7 +79,7 @@ test("one-shot cancellation leaves only unrelated temp sentinel",{skip:!native||
 
 test("fixed film instances through one-shot capability, recipe and native title PNG",{skip:!native},()=>{
   const caps=call("mck_capabilities").result;
-  assert.equal(caps.titleStyles,14);assert.equal(caps.nativeCustomization.arbitraryAxisOverrides,false);
+  assert.equal(caps.titleStyles,25);assert.equal(caps.nativeCustomization.arbitraryAxisOverrides,false);
   assert.deepEqual(caps.nativeCustomization.fixedTitleStyles.map(s=>s.style).sort(),["etched","kinetic","risograph"]);
   const font=call("mck_font_details",{family:"Malini"}).result;
   assert.ok(font.nativeFixedTitleStyles.some(s=>s.style==="risograph"));
@@ -94,4 +94,44 @@ test("fixed film instances through one-shot capability, recipe and native title 
   }
   const denied=raw(JSON.stringify({tool:"mck_plan_typography",arguments:{target:"native",role:"title",style:"kinetic",axes:[{tag:"wght",value:700}]}}));
   assert.equal(denied.status,1);assert.equal(JSON.parse(denied.stdout).ok,false);
+});
+
+test("one-shot tool failure preserves bounded fit diagnosis without raw subtitle text",{skip:!native},()=>{
+  const canary="W".repeat(60);
+  const args={title:{kind:"legacy",text:"കേരളം",style:"heritage"},captions:"1\n00:00:00,000 --> 00:00:05,000\n"+canary,captionStyle:"classic"};
+  const result=raw(JSON.stringify({tool:"mck_build_editor_pack",arguments:args}));
+  assert.equal(result.status,1);
+  const {error}=JSON.parse(result.stdout);assert.equal(error.code,"TOOL_FAILED");
+  assert.equal(error.fitFailure.code,"CAPTION_HORIZONTAL_OVERFLOW");
+  assert.ok(error.fitFailure.lines[0].widthPx>error.fitFailure.usableWidthPx);
+  assert.equal(error.fitFailure.artifactCreated,false);assert.ok(!result.stdout.includes(canary));
+});
+
+test("one-shot title blocker includes typed native dimensions without source text",{skip:!native},()=>{
+  const text="അന്താരാഷ്ട്രീകരണത്തിന്റെ ഫലം",r=raw(JSON.stringify({tool:"mck_render_title",arguments:{text,style:"noir"}}),"--include-binary");
+  assert.equal(r.status,1);const {error}=JSON.parse(r.stdout);assert.equal(error.code,"TOOL_FAILED");
+  assert.equal(error.fitFailure.code,"TITLE_INK_OVERFLOW");assert.ok(error.fitFailure.inkWidthPx>error.fitFailure.usableWidthPx);
+  assert.equal(error.fitFailure.artifactCreated,false);assert.ok(!r.stdout.includes(text));
+});
+
+test("one-shot cue overlay archive requires explicit binary opt-in and returns exact digest",{skip:!native||!existsSync(fileURLToPath(new URL("../native/bin/mck-pango-cue-overlay",import.meta.url)))},()=>{
+  const args={captions:sample,format:"srt",captionStyle:"classic",profile:"720x1280",fps:"24",durationMs:4000};
+  const receipt=call("mck_build_cue_overlay_pack",args);assert.equal(receipt.result.archiveIncluded,false);assert.equal(receipt.artifact,undefined);
+  const binary=call("mck_build_cue_overlay_pack",{...args,includeArchive:true},"--include-binary");
+  const bytes=Buffer.from(binary.artifact.base64,"base64");assert.equal(sha(bytes),binary.result.sha256);assert.equal(sha(bytes),receipt.result.sha256);assert.equal(bytes.readUInt32LE(0),0x04034b50);
+  for(const [a,flags] of [[{...args,includeArchive:true},[]],[args,["--include-binary"]]]){const denied=raw(JSON.stringify({tool:"mck_build_cue_overlay_pack",arguments:a}),...flags);assert.equal(denied.status,2);assert.equal(JSON.parse(denied.stdout).error.code,"INVALID_REQUEST");}
+});
+
+test("one-shot Glyph Clinic default text-free, explicit dual text opt-in and safe errors",{skip:!native},()=>{
+  const subtitles="1\n00:00:00,000 --> 00:00:05,000\nA ഠ ൠ സ്ത്രീ ൻ ക്‍ മലയാളം";
+  const args={subtitles,family:"Dyuthi",weight:"normal"};
+  const r=call("mck_inspect_glyphs",args);assert.equal(r.result.textIncluded,false);assert.ok(!JSON.stringify(r).includes("ൠ"));assert.ok(!JSON.stringify(r).includes("codepoints"));
+  const y=call("mck_inspect_glyphs",{...args,includeText:true},"--include-text");
+  assert.equal(y.result.textIncluded,true);assert.ok(y.result.lines[0].issues.some(i=>i.sourceText==="ൠ"));
+  for(const [a,flags] of [[{...args,includeText:true},[]],[args,["--include-text"]],[args,["--include-binary"]]]){
+    const denied=raw(JSON.stringify({tool:"mck_inspect_glyphs",arguments:a}),...flags);
+    assert.equal(denied.status,2);assert.equal(JSON.parse(denied.stdout).error.code,"INVALID_REQUEST");
+  }
+  const malformed=raw(JSON.stringify({tool:"mck_inspect_glyphs",arguments:{...args,subtitles:"PRIVATE_CANARY\ninvalid"}}));
+  assert.equal(malformed.status,1);assert.ok(!malformed.stdout.includes("PRIVATE_CANARY"));assert.equal(malformed.stderr,"");
 });

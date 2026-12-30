@@ -2,14 +2,16 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio, StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadCatalog, searchCatalog, frameProfile, parseSubtitles, checkDocument, REEL_PROFILE,
-  checkShapedWidth, renderTitle, recommendTypography, fitCaption, productionPack, BUNDLED_FONTS,
-  typographyNames, TITLE_STYLES, graphemeCount, queryTypography, compareSpecimen, renderTitleLockup, LOCKUP_THEMES, editorPack, planTypographyRecipe, fixedNativeTitleAxes } from "../dist/index.js";
+  checkShapedWidth, inspectGlyphs, renderTitle, recommendTypography, fitCaption, productionPack, BUNDLED_FONTS,
+  typographyNames, TITLE_STYLES, graphemeCount, queryTypography, compareSpecimen, renderTitleLockup, LOCKUP_THEMES, editorPack, cueOverlayPack, OVERLAY_RATES, planTypographyRecipe, fixedNativeTitleAxes } from "../dist/index.js";
+import {CaptionFitError} from "../dist/fit-error.js";
+import {TitleFitError} from "../dist/title.js";
 const catalog=loadCatalog();
 const annotations={readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false};
 const profile=z.enum(["720x1280","1080x1920"]).default("720x1280");
@@ -23,7 +25,7 @@ const titleStyle=z.enum(Object.keys(TITLE_STYLES));
 const captionStyle=z.enum(typographyNames());
 const weight=z.enum(["normal","bold"]).default("normal");
 const pngLimit=4*1024*1024,zipLimit=7*1024*1024;
-const version="0.1.0";
+const version="0.3.0";
 function sha(bytes){return createHash("sha256").update(bytes).digest("hex");}
 function output(data){
   const text=JSON.stringify(data);
@@ -55,11 +57,11 @@ function fontDetails(family){
   return {...f,arbitraryNativeAxisOverrides:false,nativeFixedTitleStyles:fixedStyleList(family)};
 }
 const handlers=new Map();
-const heavy=new Set(["mck_compare_fonts","mck_recommend_typography","mck_render_title","mck_render_title_lockup","mck_export_captions","mck_build_production_pack","mck_build_editor_pack"]);
+const heavy=new Set(["mck_inspect_glyphs","mck_compare_fonts","mck_recommend_typography","mck_render_title","mck_render_title_lockup","mck_export_captions","mck_build_production_pack","mck_build_editor_pack","mck_build_cue_overlay_pack"]);
 let active=false;
 let activeOperation=null;
 const failure=text=>({isError:true,content:[{type:"text",text}]});
-function run(fn,args){try{return fn(args);}catch(error){return failure(error instanceof Error?error.message:"Operation failed");}}
+function run(fn,args){try{return fn(args);}catch(error){if(error instanceof CaptionFitError||error instanceof TitleFitError)return {...failure(error.message),structuredContent:{fitFailure:error.details}};return failure(error instanceof Error?error.message:"Operation failed");}}
 async function bounded(name,args,signal){
   if(active)return failure("One native operation is already running. Retry after it completes.");
   if(signal?.aborted)return failure("Request cancelled.");
@@ -129,7 +131,9 @@ export function createServer(){
     z.strictObject({}),()=>output({adapterVersion:version,catalogVersion:catalog.schema_version,transport:"stdio",network:false,
       profiles:catalog.profiles,fonts:catalog.fonts.length,browserOnlyFonts:catalog.browser_only_fonts?.length??0,titleStyles:catalog.title_styles.length,captionStyles:catalog.caption_styles.length,
       nativeCustomization:{namedWeights:["normal","bold"],arbitraryAxisOverrides:false,fixedTitleStyles:fixedStyleList(),scope:"Fixed axes are built into named title presets; no arbitrary native axes or new render evidence from capability listing."},
-      nativeHelpersPresent:{measure:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url))),title:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title",import.meta.url))),lockup:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title-lockup",import.meta.url)))},
+      nativeHelpersPresent:{measure:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url))),title:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title",import.meta.url))),lockup:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-title-lockup",import.meta.url))),cueOverlay:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-cue-overlay",import.meta.url)))},
+      glyphClinic:{nativeHelperPresent:existsSync(fileURLToPath(new URL("../native/bin/mck-pango-measure",import.meta.url))),sourceOffsets:"parsed-line-utf8",textDisclosedByDefault:false,maxCues:100,maxMeasuredLines:256,maxUniqueUtf8Bytes:16384,maxOccurrenceUtf8Bytes:65536,maxIssueOccurrences:4096,maxReportJsonCharacters:100000,scope:"Actual Pango clusters, family substitution and whole-input horizontal fit alternatives; no source rewrite or final video certification."},
+      cueOverlay:{frameRates:OVERLAY_RATES,durationMsMax:600000,cuesMax:100,uniqueArtworkMax:24,archiveBytesMax:zipLimit,scope:"Native PNG cue assets and exact editable source; manual destination placement only."},
       limitations:"No arbitrary file input/output, no network, no publishing. Native checks require the local build."}));
   register(server,"mck_search_catalog","Search licensed fonts and styles",
     "Search the canonical catalog by genre, font family, effect or use. Result includes exact font provenance or style commands. Page with offset and limit.",
@@ -157,6 +161,17 @@ export function createServer(){
       if(!e||e.status!=="measured"||!e.report){results.push({family,weight,measured:false,coveragePass:null,fits:null,integrity:e?.integrity??"failed",reason:e?.reason??"Measurement unavailable"});continue;}
       results.push({family,weight,measured:true,integrity:e.integrity,licenseSha256:e.licenseSha256,coveragePass:e.coverage==="supported-for-specimen",fits:e.horizontalFit,report:previewReport(e.report)});}
       return output({profile,engine:"Pango native",scope:"Submitted specimen only; no visual quality certification.",results});});
+  register(server,"mck_inspect_glyphs","Inspect actual native glyph cluster fallback",
+    "Diagnose unknown or substituted Pango shaping clusters in supplied plain SRT/WebVTT. Returns parsed-line UTF-8 byte/grapheme ranges, actual family, original fit and measured full-input alternatives with zero missing/fallback/overflow counts, line totals, same-size/frame metrics and verified local font/license hashes plus declared source/rights. These receipts already establish horizontal coverage for this exact submitted input; no repeated font details or glyph measurement is needed unless the input, size, profile, weight or font changes. No text or codepoints by default; includeText=true reveals affected source spans. No user filesystem inputs, source rewriting or final-render approval.",
+    z.strictObject({subtitles:input,format,family:z.enum(BUNDLED_FONTS),weight,profile,fontSizePx:z.number().int().min(8).max(256).optional(),includeText:z.boolean().default(false)},{error:"Invalid Glyph Clinic arguments."}),
+    ({subtitles,format,family,weight,profile,fontSizePx,includeText})=>{
+      const f=fontDetails(family);
+      if(!f.weights.includes(weight))throw Error("Requested nominal weight is not declared for this bundled family. Choose a supported weight.");
+      const doc=plainDoc(subtitles,format);
+      const p=frameProfile(profile);
+      const report=inspectGlyphs(doc,{...p,...(fontSizePx?{fontSize:fontSizePx}:{})},family,weight,{includeText});
+      return output({...report,profile,textIncluded:includeText,sourceChanged:false,artifactCreated:false,scope:"Actual local native diagnostic, parsed-line UTF-8; source preserved. Alternatives cover full input horizontally only."});
+    });
   register(server,"mck_check_captions","Check subtitle timing and text",
     "Check plain SRT or WebVTT for cue timing, overlap, grapheme reading rate, line length and QC problems. This is text QC, not shaped width or video review.",
     z.strictObject({subtitles:input,format}),
@@ -185,9 +200,19 @@ export function createServer(){
     "Generate editable UTF-8 SRT preserving exact millisecond cues, transparent native title PNG, verified original font files and licenses, placement and style recipes, and checksummed ZIP. Suitable for documented manual CapCut SRT/PNG imports where available, not a native CapCut project or certified editor rendering. Optional archive resource may contain submitted source text.",
     z.strictObject({title:z.discriminatedUnion("kind",[z.strictObject({kind:z.literal("legacy"),text:title,style:titleStyle}),z.strictObject({kind:z.literal("lockup"),lockup:z.strictObject({title:z.string().min(1).max(240),translation:z.string().min(1).max(240),metadata:z.string().max(120).optional(),theme:z.enum(Object.keys(LOCKUP_THEMES)).optional(),layout:z.enum(["center","lower-left"]).optional()})})]),captions:input,format,captionStyle,profile,titleStartMs:z.number().int().min(0).max(86400000).optional(),titleEndMs:z.number().int().min(1).max(86400000).optional(),includeAss:z.boolean().default(false),includeArchive:z.boolean().default(false)}),
     ({includeArchive,...args})=>{const r=editorPack(args);if(r.zip.length>zipLimit)throw Error("Editor pack exceeds MCP archive size limit; use local CLI.");const receipt={filename:"editor-handoff.zip",mimeType:"application/zip",bytes:r.zip.length,sha256:sha(r.zip),manifest:r.manifest,archiveIncluded:includeArchive};if(!includeArchive)return output(receipt);return {structuredContent:receipt,content:[{type:"text",text:JSON.stringify(receipt)},{type:"resource",resource:{uri:"mck://editor/"+receipt.sha256+".zip",mimeType:"application/zip",blob:r.zip.toString("base64")}}]};});
+  register(server,"mck_build_cue_overlay_pack","Build native timed caption overlay handoff",
+    "Generate real transparent full-frame PNGs per unique source cue, exact editable SRT and original UTF-8 input, licensed fonts and frame-start placement ledger. Explicit profile, frame rate and footage duration required. Default is receipt only; opt in to the binary ZIP (contains submitted text). Manual editor handoff, not a native editor project or certified destination import.",
+    z.strictObject({captions:input,format,captionStyle,profile:z.enum(["720x1280","1080x1920"]),fps:z.enum(OVERLAY_RATES),durationMs:z.number().int().min(1).max(600000),includeArchive:z.boolean().default(false)}),
+    ({includeArchive,...args})=>{const r=cueOverlayPack(args);if(r.zip.length>zipLimit)throw Error("Cue overlay pack exceeds MCP archive size limit; use local CLI.");const receipt={filename:"cue-overlays.zip",mimeType:"application/zip",bytes:r.zip.length,sha256:sha(r.zip),manifest:r.manifest,archiveIncluded:includeArchive};if(!includeArchive)return output(receipt);return {structuredContent:receipt,content:[{type:"text",text:JSON.stringify(receipt)},{type:"resource",resource:{uri:"mck://cue-overlays/"+receipt.sha256+".zip",mimeType:"application/zip",blob:r.zip.toString("base64")}}]};});
   return server;
 }
-if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
+function isDirectEntry(){
+  // Node resolves the ESM import URL through symlinks, while argv keeps the
+  // caller's path. Compare both canonical paths without starting on import.
+  try{return Boolean(process.argv[1])&&realpathSync(fileURLToPath(import.meta.url))===realpathSync(process.argv[1]);}
+  catch{return false;}
+}
+if(isDirectEntry()){
   const handle=serveStdio(createServer,{transport:new StdioServerTransport(process.stdin,process.stdout,{maxBufferSize:256*1024})});
   // EOF or a normal termination of the local server must not orphan a detached
   // renderer. The regular close callback cleans after the child exits; exit is
