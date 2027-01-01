@@ -151,7 +151,8 @@ mck check captions.srt                      # QC report (exit 1 on errors)
 mck check captions.srt --format markdown    # or json
 mck fix captions.srt captions.fixed.srt     # conservative reflow + change log; no silent retiming
 mck convert captions.srt captions.vtt       # SRT ⇄ WebVTT ⇄ ASS
-mck ass captions.srt captions.ass           # 1080×1920 burned-in ASS
+mck ass captions.srt captions.ass           # 1080×1920 ASS for burn-in
+mck burn-in input.mp4 captions.ass output.mp4 # print FFmpeg command only
 mck ass captions.srt captions.ass --profile 720x1280 --karaoke
 mck stats captions.srt
 mck shape captions.srt --profile 720x1280 --font "Noto Sans Malayalam"
@@ -288,8 +289,25 @@ directory with the source and generated ASS files present:
 ffmpeg -i input.mp4 -vf "subtitles=captions.ass:fontsdir=fonts" -c:a copy output.mp4
 ```
 
-The package is not a video encoder and does not download/install FFmpeg.
-Check that the required filter is available on your machine.
+To generate a quoted command for a POSIX shell (e.g. bash or zsh) instead of
+entering the filter by hand:
+
+```bash
+mck burn-in 'my clip.mov' 'my captions.ass' 'finished clip.mp4'
+# For a separate folder containing licensed fonts:
+mck burn-in input.mp4 captions.ass output.mp4 --fonts-dir 'my fonts'
+```
+
+This prints one command, using absolute local paths and the bundled Malayalam
+font directory by default. The paths are escaped independently for FFmpeg
+filter parsing and the shell. Inspect the command, then copy it into your
+shell to render. It maps the first non-cover-art video and any audio tracks
+to a new H.264/AAC MP4 (audio is re-encoded); FFmpeg's `-n` refuses an existing
+output. It does **not** read inputs, create files, execute FFmpeg, check the
+final rendering, or download/install anything. The resulting command needs a
+build with libass (`subtitles`), libx264 and AAC. Native PowerShell/cmd quoting
+is not supported by this command generator; use the POSIX shell environment
+where you intend to run FFmpeg.
 
 ## One-place offline Typography Studio
 

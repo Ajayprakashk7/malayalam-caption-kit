@@ -17,6 +17,7 @@ import {renderTitleLockup,type TitleLockupInput} from "./title-lockup.js";
 import {breakLines} from "./reflow.js";
 import {checkShapedWidth} from "./shape.js";
 import {MAX_DOCUMENT_BYTES,assertProfileValue} from "./limits.js";
+import {burnInCommand} from "./burn-in.js";
 const VERSION="2.0.1";
 const HELP=`malayalam-caption-kit — offline Malayalam subtitle QC, conservative reflow and vertical ASS
 Usage:
@@ -37,6 +38,7 @@ Usage:
   mck lockup <lockup.json> <new-title.png> [720x1280|1080x1920]
   mck compare <input.srt|.vtt> [--profile 720x1280|1080x1920] [--format text|json]
   mck fonts-dir                              # bundled OFL fonts for renderers
+  mck burn-in <video> <captions.ass> <new.mp4> [--fonts-dir DIR] # print POSIX FFmpeg command
   mck ass <in> <new-out.ass> [--profile 1080x1920|720x1280] [--karaoke] [--font NAME]
                              [--typography STYLE] [--weight normal|bold] [--verify-fit|--fit]
                              [--font-size N] [--margin-x N] [--margin-bottom N] [--allow-lossy]
@@ -51,9 +53,10 @@ convert requires an output extension). Exit 0 success, 1 QC errors, 2 invalid in
 `;
 const profileFlags=["profile","max-line","max-lines","max-cps","min-gap","min-duration"];
 const verticalFlags=["font-size","margin-x","margin-bottom"];
-const values=new Set([...profileFlags,...verticalFlags,"format","font","weight","typography","title-style"]);
+const values=new Set([...profileFlags,...verticalFlags,"format","font","weight","typography","title-style","fonts-dir"]);
 const flagSets:Record<string,Set<string>>={
   check:new Set([...profileFlags,"format"]),stats:new Set(profileFlags),
+  "burn-in":new Set(["fonts-dir"]),
   shape:new Set([...profileFlags,"font","font-size","margin-x","weight","format","typography","reflow"]),
   compare:new Set([...profileFlags,"font-size","margin-x","format"]),
   title:new Set(["profile","title-style"]),
@@ -74,7 +77,7 @@ function parseArgs(command:string,args:string[]){
       }else options.set(f,true);
     }else files.push(a);
   }
-  const required=command==="check"||command==="stats"||command==="shape"||command==="compare"?1:2;
+  const required=command==="burn-in"?3:command==="check"||command==="stats"||command==="shape"||command==="compare"?1:2;
   if(files.length!==required)throw new Error("Wrong number of input/output arguments");
   return {files,options};
 }
@@ -198,6 +201,9 @@ async function main(argv:string[]):Promise<number>{
   }
   if(!flagSets[command])throw new Error("Unknown command: "+command);
   const {files,options}=parseArgs(command,args);
+  if(command==="burn-in"){
+    console.log(burnInCommand(files[0],files[1],files[2],options.get("fonts-dir") as string|undefined));return 0;
+  }
   if(command==="title"){
     if(extname(files[1]).toLowerCase()!==".png")throw new Error("Title output must be a new .png file");
     const res=options.get("profile")??"720x1280";
